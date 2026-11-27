@@ -6,4 +6,4 @@ Persoonlijk gitaarplan als installeerbare web-app (PWA): oortraining, intervalle
 - `sw.js`: offline werken, updates en meldingen
 - `.github/workflows/meldingen.yml` + `scripts/send-push.mjs`: dagelijkse meldingen rond 12:47, 18:47 en 21:47 (Nederlandse tijd)
 
-Secrets voor de meldingen: `VAPID_PUBLIC`, `VAPID_PRIVATE`, `PUSH_SUBSCRIPTIONS`.
+Secrets voor de meldingen: `VAPID_PRIVATE` en `PUSH_SUBSCRIPTIONS`.

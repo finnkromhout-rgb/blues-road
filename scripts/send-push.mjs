@@ -1,8 +1,9 @@
 // Stuurt een melding naar je telefoon. De app zelf bepaalt de tekst op basis van je voortgang.
 import webpush from "web-push";
 
-const { VAPID_PUBLIC, VAPID_PRIVATE, PUSH_SUBSCRIPTIONS, FORCE_SLOT } = process.env;
-if(!VAPID_PUBLIC || !VAPID_PRIVATE || !PUSH_SUBSCRIPTIONS){ console.log("Nog geen meldingssleutels of telefoon ingesteld; niets te doen."); process.exit(0); }
+const { VAPID_PRIVATE, PUSH_SUBSCRIPTIONS, FORCE_SLOT } = process.env;
+const VAPID_PUBLIC = "BMwW1sujIxx9I8j2r-HNU3bQL6sGLodMP-GPrO8bRanRyRPVYiccItucoth3T6o4za4j0uYUroBo1hlmVBxzYAI"; // openbaar deel, mag zichtbaar zijn
+if( !VAPID_PRIVATE || !PUSH_SUBSCRIPTIONS){ console.log("Nog geen meldingssleutels of telefoon ingesteld; niets te doen."); process.exit(0); }
 
 // Welk moment van de dag is het in Nederland? Alleen rond 12, 18 en 21 uur sturen.
 const hour = +new Intl.DateTimeFormat("en-GB", {timeZone: "Europe/Amsterdam", hour: "2-digit", hour12: false}).format(new Date());
