@@ -904,9 +904,9 @@ const LANES = [
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
 
 /* ---------------- dagelijkse oortraining ---------------- */
-const EARWARM = [["0:21","Geen goed oor? Iedereen begint ergens, en oefenen werkt altijd"],["2:24","De methode: neurie een noot, speel een noot, vraag je af of je noot hoger of lager is"],["3:38","Twijfel je? Neurie allebei de noten na elkaar"],["4:25","Zoek in kleine stapjes, fret voor fret"],["4:46","Niet springen en op één snaar blijven, anders hoor je niet of je dichterbij komt"],["8:57","Zorg dat je gitaar gestemd is"],["9:22","Daarna: melodieën, vanaf de eerste noot die je hebt gevonden"]];
+const EARWARM = [["0:21","Geen goed oor? Iedereen begint ergens, en oefenen werkt altijd"],["2:24","De methode: neurie een noot, speel een noot, vraag je af of je noot hoger of lager is"],["3:38","Twijfel je? Neurie allebei de noten na elkaar"],["4:25","Zoek in kleine stapjes, fret voor fret"],["4:46","Blijf op één snaar en schuif in kleine stapjes, niet met grote sprongen heen en weer: zo hoor je of je dichterbij komt"],["8:57","Zorg dat je gitaar gestemd is"],["9:22","Daarna: melodieën, vanaf de eerste noot die je hebt gevonden"]];
 const EARBLOCKS = [
- {title:"Eén noot terugvinden ¦ pitch matching", how:"Laat de noten-speler 1 noot spelen (klein bereik). Neurie hem, bepaal eerst: hoger of lager dan je startnoot? Zoek dan gericht, niet fret voor fret.", days:1,
+ {title:"Eén noot terugvinden ¦ pitch matching", how:"Laat de noten-speler 1 noot spelen (klein bereik). Neurie hem en bepaal eerst: hoger of lager dan je startnoot? Schuif dan op één snaar die kant op, eerst fret voor fret. Hoor je steeds beter hoe ver hij ligt, maak dan grotere stappen.", days:1,
   pass:"8 van de 10 noten gevonden binnen 3 pogingen. In één keer raden hoeft niet: zoeken mag, zolang je gericht zoekt.", tries:3, count:1},
  {title:"Twee en drie noten", how:"Zet de noten-speler op 2 noten, en als dat lukt op 3. Zoek ze één voor één: eerst de eerste, dan vanaf daar de volgende (hoger of lager, en hoeveel?).", days:1,
   pass:"8 van de 10 rondes met 3 noten goed, met hooguit 3 pogingen per noot.", tries:3, count:3},
