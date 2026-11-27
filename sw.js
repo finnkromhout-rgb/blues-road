@@ -1,0 +1,115 @@
+/* Blues Road service worker: offline, updates en meldingen. */
+const VERSION = "br-1";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/apple-touch-icon.png"];
+
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// Pagina zelf: eerst het netwerk (zodat updates direct binnenkomen), anders de opgeslagen versie.
+// Overige bestanden (iconen, lettertypes): eerst uit de cache, op de achtergrond verversen.
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if(req.method !== "GET") return;
+  const url = new URL(req.url);
+  const isPage = req.mode === "navigate" || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
+  if(isPage){
+    e.respondWith(fetch(req, {cache: "no-store"}).then(res => {
+      const copy = res.clone(); caches.open(VERSION).then(c => c.put("./index.html", copy)); return res;
+    }).catch(() => caches.match("./index.html")));
+    return;
+  }
+  if(url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
+  e.respondWith(caches.match(req).then(hit => {
+    const net = fetch(req).then(res => { if(res && (res.ok || res.type === "opaque")){ const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; }).catch(() => hit);
+    return hit || net;
+  }));
+});
+
+/* ---------- voortgang lezen (zelfde opslag als de app) ---------- */
+function readState(){
+  return new Promise(resolve => {
+    try{
+      const open = indexedDB.open("bluesroad", 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("kv");
+      open.onerror = () => resolve(null);
+      open.onsuccess = () => {
+        try{
+          const tx = open.result.transaction("kv", "readonly"), g = tx.objectStore("kv").get("state");
+          g.onsuccess = () => resolve(g.result || null); g.onerror = () => resolve(null);
+        }catch(err){ resolve(null); }
+      };
+    }catch(err){ resolve(null); }
+  });
+}
+const pad = n => String(n).padStart(2, "0");
+function amsDate(d){
+  const p = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
+  return p; // JJJJ-MM-DD
+}
+const GOAL = 40, XPW = {day: 10, ear: 20, iv: 50, step: 100};
+function xpByDay(state){
+  const m = {}; const add = (d, n) => { m[d] = (m[d] || 0) + n; };
+  const done = (state && state.done) || {};
+  for(const k in done){ const r = done[k]; if(!r || !r.on) continue;
+    if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
+    else if(k.startsWith("xpx:")) add(k.slice(4), r.v || 0);
+    else if(/^o[bs]\d+$/.test(k)) add(amsDate(new Date(r.t)), XPW.ear);
+    else if(/^lv\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.iv);
+    else if(/^[a-f]\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
+  }
+  return m;
+}
+function streak(m){
+  let d = new Date(), n = 0; if(!m[amsDate(d)]) d = new Date(d.getTime() - 86400000);
+  while(m[amsDate(d)] && n < 2000){ n++; d = new Date(d.getTime() - 86400000); }
+  return n;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function compose(slot, state){
+  const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
+  const dagen = n => n + (n === 1 ? " dag" : " dagen");
+  if(td >= GOAL){
+    return {title: "Dagdoel gehaald", body: pick([
+      "Je reeks staat op " + dagen(st) + ". Alles wat je nu nog speelt is bonus.",
+      "Lekker bezig vandaag. Reeks: " + dagen(st) + ". Speel nog iets leuks voor jezelf."])};
+  }
+  if(td > 0){
+    const rest = GOAL - td;
+    return {title: "Bijna je dagdoel", body: pick([
+      "Nog " + rest + " XP te gaan. Eén melodie of een quizje en je bent er.",
+      "Je hebt al " + td + " XP. Nog " + rest + " en het dagdoel is binnen."])};
+  }
+  if(slot === "laat" && st > 0){
+    return {title: "Je reeks staat op het spel", body: "Je reeks van " + dagen(st) + " eindigt vannacht. 5 minuten is genoeg: één rondje noten-speler en hij is gered."};
+  }
+  if(slot === "middag"){
+    return {title: "Even gitaar?", body: pick([
+      "10 minuten is genoeg: één melodie zoeken en een rondje intervallen.",
+      "Pak je gitaar er even bij. Blok 1 en 2 en je dagdoel is binnen."])};
+  }
+  return {title: st > 0 ? "Houd je reeks vast" : "Tijd om te oefenen", body: st > 0
+    ? "Je staat op " + dagen(st) + ". Maak er " + (st + 1) + " van: blok 1 en 2 zijn genoeg."
+    : pick(["Je gitaar wacht. Begin met de melodie van vandaag.", "10 minuten oortraining vandaag? Daar word je het snelst beter van."])};
+}
+
+self.addEventListener("push", e => {
+  let slot = "avond"; try{ const d = e.data ? e.data.json() : {}; if(d.slot) slot = d.slot; }catch(err){}
+  e.waitUntil(readState().then(state => {
+    const msg = compose(slot, state);
+    return self.registration.showNotification(msg.title, {
+      body: msg.body, icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road", renotify: true, data: {url: "./"}
+    });
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
+    for(const c of list){ if("focus" in c) return c.focus(); }
+    return self.clients.openWindow("./");
+  }));
+});

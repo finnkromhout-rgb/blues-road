@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17161d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blues Road">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Blues Road</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Blues Road: app-indeling met een dagroutine van 4 blokken; elk blok een eigen kleur. */
+:root{
+  --bg:#f3f1ec; --surface:#ffffff; --sunk:#f7f5f1; --ink:#17161d; --muted:#6a6675; --line:#e4e0d8;
+  --accent:#2f4fd8; --accent-soft:#e7ebfc;
+  --c-ear:#2f4fd8; --c-ear-s:#e7ebfc;
+  --c-iv:#7b3fd4;  --c-iv-s:#f0e8fc;
+  --c-fret:#0c8577; --c-fret-s:#dff3ef;
+  --c-tech:#c0661a; --c-tech-s:#fbeadb;
+  --good:#1d8657; --good-soft:#e0f3e9; --bad:#c0392b;
+  --yt:#d6312b;
+  --shadow:0 1px 2px rgba(23,22,29,.05), 0 6px 20px -10px rgba(23,22,29,.18);
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111017; --surface:#1b1a23; --sunk:#15141c; --ink:#eeecf3; --muted:#a29fb0; --line:#2d2b38;
+    --accent:#8ea2ff; --accent-soft:#232a52;
+    --c-ear:#8ea2ff; --c-ear-s:#232a52;
+    --c-iv:#bf98ff;  --c-iv-s:#33224f;
+    --c-fret:#4fd1bf; --c-fret-s:#123a35;
+    --c-tech:#f3a35a; --c-tech-s:#3f2a16;
+    --good:#55c995; --good-soft:#163424; --bad:#ff7b6e; --yt:#ff5a52;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+
+/* ---------- app-balk ---------- */
+.appbar{background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.appbar .wrap{display:flex;align-items:center;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:800;font-size:1.35rem;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
+.logo i svg{width:17px;height:17px;fill:var(--bg)}
+.prog{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted);min-width:220px;flex:1;max-width:420px}
+.prog b{color:var(--ink)}
+.bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:80px}
+.bar>i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .4s}
+
+/* ---------- tabbladen ---------- */
+.tabs{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;padding-top:8px;padding-bottom:8px}
+.tabs button{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:9px 16px;border-radius:11px;cursor:pointer;font-weight:700;color:var(--muted);font-size:.98rem}
+.tabs button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+@media (max-width:720px){
+  .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;background:color-mix(in srgb,var(--surface) 94%,transparent);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs .wrap{padding:6px 6px;gap:2px}
+  .tabs button{flex:1;flex-direction:column;gap:2px;font-size:.72rem;padding:7px 2px;border-radius:12px}
+  .tabs button svg{width:23px;height:23px}
+  .tabs button[aria-selected="true"]{box-shadow:none;background:var(--accent-soft);color:var(--accent)}
+  body{padding-bottom:84px}
+  .prog{min-width:0;max-width:none;flex-basis:100%;margin-left:0}
+}
+
+main{padding:22px 0 40px}
+.pane-head{margin:4px 0 18px}
+.pane-head h1{font-size:clamp(1.7rem,4.4vw,2.3rem);font-weight:800;letter-spacing:-.02em}
+.pane-head p{color:var(--muted);margin:6px 0 0;max-width:64ch}
+.kicker{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px}
+.lbl{font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
+
+/* ---------- vandaag: samenvatting ---------- */
+.daysum{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:.92rem;font-weight:600}
+.pill .dots{display:inline-flex;gap:4px}
+.pill .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.pill .dots i.on{background:var(--good)}
+
+/* ---------- blokken ---------- */
+.blocks{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.blk{--c:var(--accent);--cs:var(--accent-soft);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.blk.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
+.blk.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
+.blk.c-fret{--c:var(--c-fret);--cs:var(--c-fret-s)}
+.blk.c-tech{--c:var(--c-tech);--cs:var(--c-tech-s)}
+.bh{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--cs),transparent 70%)}
+.bn{flex:none;width:38px;height:38px;border-radius:12px;background:var(--c);color:var(--surface);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.15rem}
+.bh .bt{min-width:0;flex:1}
+.bh .bk{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c);margin:0}
+.bh h2{font-size:1.25rem;font-weight:800;margin-top:1px}
+.daychk{flex:none;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--muted)}
+.daychk i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.daychk i svg{width:13px;height:13px;stroke:transparent;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.daychk[aria-pressed="true"]{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.daychk[aria-pressed="true"] i{background:var(--good);border-color:var(--good)}
+.daychk[aria-pressed="true"] i svg{stroke:#fff}
+@media (max-width:520px){.daychk span{display:none}.daychk{padding:6px}}
+.blk.done .bh{background:linear-gradient(90deg,var(--good-soft),transparent 70%)}
+.bb{padding:18px}
+.bb>*:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.lead{font-size:1.05rem;margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.song{display:flex;align-items:center;gap:14px;background:var(--cs);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.song .sname{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.2}
+.song small{display:block;color:var(--muted);font-size:.9rem}
+.song .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.9rem;color:var(--muted);margin-top:12px}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- knoppen ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--c,var(--accent));background:var(--c,var(--accent));color:var(--surface);padding:11px 18px;border-radius:13px;font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2;min-height:46px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--c,var(--accent))}
+.btn.ghost:hover{background:var(--cs,var(--accent-soft))}
+.btn.small{padding:6px 12px;font-size:.9rem;border-radius:10px;min-height:36px}
+.btn.done{--c:var(--good)}
+.btn svg{width:15px;height:15px;fill:currentColor}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:700;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:34px}
+.chip:hover{border-color:var(--c,var(--accent));color:var(--c,var(--accent))}
+.chip svg{width:11px;height:11px;fill:currentColor}
+.chip.yt svg{fill:var(--yt)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button{border:1.5px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.9rem;min-height:38px}
+.seg button[aria-pressed="true"]{border-color:var(--c,var(--accent));color:var(--c,var(--accent));background:var(--cs,var(--accent-soft))}
+.tog{display:flex;align-items:center;gap:10px;font-size:.93rem;font-weight:600;margin:0 0 10px;cursor:pointer}
+.tog input{width:20px;height:20px;margin:0;accent-color:var(--c,var(--accent))}
+
+/* ---------- video ---------- */
+.vid{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--sunk);border:1.5px solid var(--line);border-radius:15px;padding:12px 14px}
+.vid:hover{border-color:var(--yt)}
+.vid .p{width:52px;height:38px;border-radius:11px;background:var(--yt);display:grid;place-items:center}
+.vid .p svg{width:15px;height:15px;fill:#fff}
+.vid b{display:block;font-size:1rem;line-height:1.3}
+.vid small{color:var(--muted);font-size:.84rem}
+.vid.mini{padding:8px 12px;border-radius:12px;gap:10px}
+.vid.mini .p{width:34px;height:25px;border-radius:8px}
+.vid.mini .p svg{width:10px;height:10px}
+.vid.mini b{font-size:.92rem;font-weight:600}
+.extras{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+ul.watch{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.watch li{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:baseline;font-size:.95rem}
+a.ts{font-family:var(--mono);font-size:.8rem;text-decoration:none;background:var(--cs,var(--accent-soft));color:var(--c,var(--accent));border-radius:7px;padding:2px 6px;text-align:center;font-weight:600}
+a.ts:hover{background:var(--c,var(--accent));color:var(--surface)}
+ul.todo{margin:0 0 14px;padding-left:20px}
+ul.todo li{margin:4px 0}
+.check{display:block;padding:12px 14px;border-radius:13px;background:var(--good-soft);font-size:.95rem;margin-bottom:14px}
+.check b{color:var(--good)}
+pre.tab{margin:6px 0 0;font-family:var(--mono);font-size:.8rem;line-height:1.45;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+.tag{display:inline-flex;font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--cs,var(--accent-soft));color:var(--c,var(--accent));text-transform:uppercase;letter-spacing:.06em}
+
+/* ---------- uitklapbare hulpmiddelen ---------- */
+details.tool{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;background:var(--sunk)}
+details.tool>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:700}
+details.tool>summary::-webkit-details-marker{display:none}
+details.tool>summary .ic{width:30px;height:30px;border-radius:9px;background:var(--cs);color:var(--c);display:grid;place-items:center}
+details.tool>summary .ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+details.tool>summary small{font-weight:500;color:var(--muted);font-size:.86rem}
+details.tool>summary .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+details.tool[open]>summary .chev{transform:rotate(90deg)}
+.toolb{padding:0 16px 16px}
+.nans{margin-top:12px;font-size:.95rem;min-height:1.4em}
+.nans div{padding:6px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.nans b{font-family:var(--mono)}
+.hint{font-size:.9rem;color:var(--muted);margin:0 0 12px}
+.tally{margin-top:12px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface)}
+.tscore .score{margin-top:10px}
+.easier{background:var(--good-soft);border-radius:13px;padding:12px 14px;font-size:.92rem;margin-top:14px}
+.easier ol{margin:6px 0 0;padding-left:20px}
+
+/* ---------- intervallen ---------- */
+.ivs{margin:0 0 12px;font-weight:600}
+.dgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 12px}
+.dg{border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;background:var(--sunk)}
+.dgt{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;font-size:.88rem;margin-bottom:4px}
+.dgt .en{display:block;margin-left:0}
+.dgbox{all:unset;display:block;position:relative;width:100%;cursor:default}
+.dgbox svg{display:block;width:100%;height:auto}
+.dg .fl{stroke:var(--line);stroke-width:1}
+.dg .st{stroke:var(--muted);stroke-width:.8;opacity:.6}
+.dg .fn{font-size:7px;fill:var(--muted);text-anchor:middle;font-family:var(--mono)}
+.dg .root{fill:var(--ink)}
+.dg .rt{font-size:7px;fill:var(--surface);text-anchor:middle;font-weight:700}
+.dg .tgt{fill:var(--c-iv)}
+.dg .alt{fill:var(--surface);stroke:var(--c-iv);stroke-width:1.6}
+.dgq{display:none}
+.hideshp .shp{display:none}
+.hideshp .dgbox{cursor:pointer}
+.hideshp .dgbox:not(.rev) svg{visibility:hidden}
+.hideshp .dgbox:not(.rev) .dgq{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;inset:0;font-weight:800;font-size:1.3rem;color:var(--c-iv);border:1.5px dashed var(--line);border-radius:9px}
+.dgq small{font-size:.7rem;font-weight:500;color:var(--muted)}
+.ivtip{background:var(--cs,var(--c-iv-s));border-radius:13px;padding:10px 14px;font-size:.9rem;margin:0 0 12px}
+.ivtip ul{margin:4px 0 0;padding-left:18px}
+.ivtip li{margin:3px 0}
+.ivsong,.ivwhy{margin:0 0 8px;font-size:.9rem;color:var(--muted)}
+.ivnote{margin:12px 0 0;font-size:.85rem;color:var(--muted)}
+.lvl-links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.iqq{margin:14px 0 8px;font-size:.95rem}
+.iqa{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.iqa button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 12px;font-size:.95rem;font-weight:700;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;cursor:pointer;min-height:54px}
+.iqa button:hover:not(:disabled){border-color:var(--c-iv)}
+.iqa button small{font-weight:500;color:var(--muted);font-style:italic;font-size:.8rem}
+.iqa button.good{border-color:var(--good);background:var(--good-soft)}
+.iqa button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.iqa button:disabled{cursor:default}
+.iqtip{margin:0 0 10px;font-size:.88rem;background:var(--c-iv-s);border-radius:10px;padding:8px 12px}
+.iqfb{margin:12px 0 8px;font-size:.95rem;font-weight:700}
+.iqfb.ok{color:var(--good)}.iqfb.no{color:var(--muted)}
+.score{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.score .big{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1}
+
+/* ---------- jaarplan ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.88rem;color:var(--muted);margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:4px}
+.phase{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.phase.cur{border-color:var(--c-tech)}
+.ph{display:flex;align-items:center;gap:14px;padding:16px 18px 6px}
+.ph .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.2rem}
+.phase.past .ph .n{background:var(--good)}
+.ph h2{font-size:1.25rem;font-weight:800}
+.ph .w{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.ph .tag{margin-left:auto}
+.phase-why{color:var(--muted);font-size:.95rem;margin:4px 18px 12px;max-width:70ch}
+.daily{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 18px 14px}
+@media (max-width:720px){.daily{grid-template-columns:1fr}}
+.dl{border-radius:12px;padding:9px 12px;font-size:.88rem;background:var(--cs);border-left:4px solid var(--c)}
+.dl.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
+.dl.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
+.dl.c-fret{--c:var(--c-fret);--cs:var(--c-fret-s)}
+.dl b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--c)}
+.dl span{display:block;line-height:1.35}
+.dl .th{margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--c) 30%,transparent)}
+.techl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--c-tech);margin:0 18px 6px}
+.tl{list-style:none;margin:0;padding:0 18px 16px;display:flex;flex-direction:column;gap:8px}
+.tl li{--c:var(--c-tech);--cs:var(--c-tech-s)}
+details.s{background:var(--sunk);border:1.5px solid var(--line);border-radius:14px}
+.tl li.cur details.s{border-color:var(--c-tech);background:var(--surface)}
+details.s>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:28px 1fr auto auto;gap:12px;align-items:center;padding:11px 14px}
+details.s>summary::-webkit-details-marker{display:none}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;background:var(--surface)}
+.dot svg{width:13px;height:13px;stroke:transparent;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tl li.ok .dot{background:var(--good);border-color:var(--good)}
+.tl li.ok .dot svg{stroke:#fff}
+.tl li.cur .dot{border-color:var(--c-tech);background:var(--c-tech-s)}
+.st{font-weight:700;line-height:1.3}
+.tl li.ok .st{color:var(--muted)}
+.wk{font-family:var(--mono);font-size:.78rem;color:var(--muted);white-space:nowrap}
+.tl li.cur .wk{color:var(--c-tech);font-weight:700}
+.chev{color:var(--muted);transition:transform .2s;font-size:.85rem}
+details.s[open] .chev{transform:rotate(90deg)}
+.sb{padding:4px 14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sb .full{grid-column:1/-1}
+@media (max-width:720px){.sb{grid-template-columns:1fr}details.s>summary{grid-template-columns:28px 1fr auto}.wk{grid-column:2;grid-row:2}}
+label.done{display:inline-flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;padding:9px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+label.done input{width:20px;height:20px;accent-color:var(--good);margin:0}
+.here{margin:0 18px 8px;font-size:.8rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+
+/* ---------- oortraining-lijsten ---------- */
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:1.2rem;font-weight:800;margin-bottom:4px}
+.card.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
+.card.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
+.edhead{display:flex;align-items:center;gap:12px;margin:10px 0 12px;font-size:.92rem;color:var(--muted)}
+.edhead b{color:var(--ink)}
+.grp{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 4px}
+.grp .chip{text-transform:none;letter-spacing:0}
+label.ed{display:grid;grid-template-columns:22px 50px 1fr auto;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:.94rem}
+label.ed:hover{background:var(--sunk)}
+label.ed input{width:19px;height:19px;margin:0;accent-color:var(--good)}
+label.ed .dn{font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+label.ed small{color:var(--muted)}
+label.ed.ok .dt{color:var(--muted);text-decoration:line-through}
+label.ed.cur{background:var(--c-ear-s)}
+.ivc{border:1.5px solid var(--line);border-radius:15px;padding:12px 14px;margin-top:10px;background:var(--sunk)}
+.ivc.cur{border-color:var(--c-iv);background:var(--surface)}
+.ivc.ok{border-color:var(--good)}
+.ivc .w{font-family:var(--mono);font-size:.76rem;color:var(--c-iv)}
+.ivc h3{font-size:1.02rem;margin:2px 0 4px}
+.ivc .ivs{font-size:.9rem;margin-bottom:8px}
+.en{font-weight:500;font-size:.8em;color:var(--muted);font-style:italic;margin-left:4px}
+
+/* ---------- meer ---------- */
+.gloss dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 20px;margin:8px 0 0}
+.gloss dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0;font-size:.92rem}
+.gloss dt{font-weight:700}.gloss dd{margin:0;color:var(--muted);text-align:right;font-style:italic}
+.routine{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media (max-width:720px){.routine{grid-template-columns:1fr 1fr}}
+.routine div{border-radius:14px;padding:12px;background:var(--cs);border-top:4px solid var(--c)}
+.routine .m{font-family:var(--mono);font-size:.78rem;color:var(--c);font-weight:600}
+.routine h3{font-size:1rem;margin:2px 0}
+.routine p{margin:0;font-size:.86rem;color:var(--muted)}
+.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)} .c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)} .c-fret{--c:var(--c-fret);--cs:var(--c-fret-s)} .c-tech{--c:var(--c-tech);--cs:var(--c-tech-s)}
+.settings{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.settings select,.settings input{border:1.5px solid var(--line);background:var(--sunk);border-radius:10px;padding:8px 10px;min-height:42px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.sync{font-size:.88rem;color:var(--muted)}
+
+
+/* ---------- punten & reeks ---------- */
+.stats{display:flex;gap:8px;align-items:center}
+.stat{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:.95rem;padding:5px 10px;border-radius:99px;background:var(--sunk);border:1px solid var(--line)}
+.stat svg{width:18px;height:18px}
+.stat.fire svg{fill:var(--line)} .stat.fire.on svg{fill:#f08a1c} .stat.fire.on{color:#d9730d}
+.stat.xp svg{fill:#f2b134}
+.stat.lvl{color:var(--c-iv)}
+@media (max-width:720px){.stats{margin-left:auto}.logo{font-size:1.15rem}}
+.goalcard{display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px 18px;margin-top:16px}
+@media (max-width:720px){.goalcard{grid-template-columns:auto 1fr auto}.goalcard .week{grid-column:1/-1}}
+.ring{position:relative;width:76px;height:76px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .rb{stroke:var(--line)} .ring .rf{stroke:#f2b134;stroke-linecap:round;transition:stroke-dashoffset .6s}
+.ring.full .rf{stroke:var(--good)}
+.ring .rt{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
+.ring .rt b{font-family:var(--display);font-size:1.4rem;font-weight:800}
+.ring .rt small{font-size:.66rem;color:var(--muted);font-weight:700}
+.gmsg{margin:2px 0 6px;font-weight:700;font-size:1.02rem}
+.gtxt .daysum{margin:0}
+.gstreak{display:flex;align-items:center;gap:6px;line-height:1.05}
+.gstreak b{font-family:var(--display);font-size:1.8rem;font-weight:800;display:block}
+.gstreak small{font-size:.75rem;color:var(--muted);font-weight:700}
+.flame svg{width:40px;height:40px;fill:var(--line);transition:fill .3s}
+.flame.on svg{fill:#f08a1c;filter:drop-shadow(0 2px 6px rgba(240,138,28,.45))}
+.week{display:flex;gap:6px;align-items:flex-end;height:64px}
+.wb{display:flex;flex-direction:column;align-items:center;gap:3px;width:22px;height:100%}
+.wb span{flex:1;width:12px;background:var(--sunk);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid var(--line)}
+.wb i{display:block;width:100%;background:#f2b134;border-radius:5px}
+.wb.full i{background:var(--good)}
+.wb small{font-size:.68rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+.wb.td small{color:var(--ink)}
+@media (max-width:720px){.week{justify-content:space-between}.wb{flex:1}}
+.tdots{display:flex;gap:5px;margin-top:8px}
+.tdots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.tdots i.ok{background:var(--good)} .tdots i.no{background:var(--bad);opacity:.7}
+.lvlrow{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.statrow{display:flex;gap:12px}
+.statrow div{flex:1;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.statrow b{display:block;font-family:var(--display);font-size:1.6rem;font-weight:800;line-height:1.1}
+.statrow small{color:var(--muted);font-size:.8rem;font-weight:700}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ach{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--sunk);opacity:.6}
+.ach.ok{opacity:1;background:var(--surface);border-color:#f2b134}
+.ach .medal{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
+.ach.ok .medal{background:#fdf0cf}
+.ach .medal svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2}
+.ach.ok .medal svg{fill:#f2b134;stroke:#d9960f}
+.ach b{display:block;font-size:.95rem}
+.ach small{color:var(--muted);font-size:.8rem}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);z-index:40}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:720px){.toast{bottom:96px}}
+.dialog{position:fixed;inset:0;background:rgba(5,8,20,.5);display:none;place-items:center;z-index:50;padding:16px}
+.dialog.show{display:grid}
+.dialog .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="appbar">
+  <div class="wrap">
+    <div class="logo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3z"/></svg></i>Blues Road</div>
+    <div class="stats"><span class="stat fire" id="stStreak" title="Reeks: dagen op rij geoefend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.4 9.6 7.6 12 2z"/></svg><b class="num">0</b></span><span class="stat xp" id="stXp" title="XP vandaag / dagdoel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><b class="num">0</b></span><span class="stat lvl" id="stLvl" title="Level">Lv 1</span></div>
+    <div class="prog"><span class="num"><b id="ovDone">0</b>/<span id="ovAll">0</span> lessen</span><div class="bar"><i id="ovBar" style="width:0"></i></div><span class="num" id="ovWeek">Week 1</span></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Onderdelen">
+  <div class="wrap" role="tablist">
+    <button type="button" role="tab" data-tab="vandaag" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>Vandaag</button>
+    <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Jaarplan</button>
+    <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oortraining</button>
+    <button type="button" role="tab" data-tab="meer" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Meer</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== VANDAAG ===================== -->
+<section id="p-vandaag" role="tabpanel">
+  <div class="pane-head">
+    <p class="kicker" id="todayDate"></p>
+    <h1>Je oefening van vandaag</h1>
+    <p>Vier blokken, van boven naar beneden. Samen ongeveer 30 minuten; heb je maar 10 minuten, doe dan blok 1 en 2. Vink een blok af als je het gedaan hebt. Je gaat pas door naar iets nieuws als je op "Gelukt" of "Ik kan dit" drukt; wat vandaag niet lukt, staat morgen gewoon weer klaar.</p>
+    <div class="goalcard">
+      <div class="ring" id="goalRing"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="rb"/><circle cx="32" cy="32" r="27" class="rf" id="goalArc"/></svg><div class="rt"><b class="num" id="goalXp">0</b><small id="goalOf">/ 40 XP</small></div></div>
+      <div class="gtxt"><p class="kicker" style="margin:0">Dagdoel</p><p class="gmsg" id="goalMsg">Verdien 40 XP vandaag.</p><div class="daysum"><span class="pill"><span class="dots" id="dayDots"></span><span id="dayCount">0 van 4 blokken</span></span></div></div>
+      <div class="gstreak"><span class="flame" id="bigFlame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.4 9.6 7.6 12 2z"/></svg></span><div><b class="num" id="streakN">0</b><small id="streakL">dagen op rij</small></div></div>
+      <div class="week" id="weekBars" aria-label="XP per dag deze week"></div>
+    </div>
+  </div>
+
+  <div class="blocks">
+    <!-- 1 melodie -->
+    <article class="blk c-ear" id="b-ear">
+      <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Oortraining · ± 10 min</p><h2 id="earTitle">Melodie van vandaag</h2></div>
+        <button type="button" class="daychk" data-day="ear" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+      <div class="bb">
+        <div id="tEar"></div>
+        <details class="tool" id="ntDet">
+          <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/></svg></span><span>Noten-speler <small>· raad losse noten</small></span><span class="chev">▶</span></summary>
+          <div class="toolb">
+            <p class="hint">Je hoort eerst je startnoot (E: D-snaar, 2e fret), daarna de noot om te zoeken. Neurie hem, vraag je af: hoger of lager? Daarna: hoeveel? Pas dan op "Toon antwoord".</p>
+            <div class="seg" role="group" aria-label="Aantal noten">
+              <button type="button" data-ncount="1" aria-pressed="true">1 noot</button>
+              <button type="button" data-ncount="2" aria-pressed="false">2 noten</button>
+              <button type="button" data-ncount="3" aria-pressed="false">3 noten</button>
+              <button type="button" data-ncount="5" aria-pressed="false">5 noten</button>
+            </div>
+            <div class="seg" role="group" aria-label="Bereik">
+              <button type="button" data-nrange="5" aria-pressed="true">Klein ±5</button>
+              <button type="button" data-nrange="9" aria-pressed="false">Middel ±9</button>
+              <button type="button" data-nrange="0" aria-pressed="false">Alles</button>
+            </div>
+            <label class="tog"><input type="checkbox" id="nRef" checked> Eerst de startnoot spelen</label>
+            <div class="btnrow">
+              <button class="btn" type="button" id="nNew"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Speel nieuwe noten</button>
+              <button class="btn ghost" type="button" id="nAgain">Nog eens</button>
+              <button class="btn ghost" type="button" id="nShow">Toon antwoord</button>
+            </div>
+            <div class="nans" id="nAns" aria-live="polite"></div>
+            <div class="tally" id="tally">
+              <p class="lbl" style="margin:0 0 6px">Teller · hoe ging deze ronde?</p>
+              <p class="hint" id="tallyHint" style="margin:0 0 8px">Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.</p>
+              <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1" disabled>Gevonden, max. 3 pogingen per noot</button><button class="btn small ghost" type="button" data-tally="0" disabled>Meer pogingen nodig</button></div>
+              <div class="tscore" id="tscore"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <!-- 2 intervallen -->
+    <article class="blk c-iv" id="b-iv">
+      <div class="bh"><span class="bn">2</span><div class="bt"><p class="bk">Intervallen · ± 5 min</p><h2 id="ivTitle">Interval-level</h2></div>
+        <button type="button" class="daychk" data-day="iv" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+      <div class="bb">
+        <label class="tog"><input type="checkbox" id="hideShapes"> Vormen verbergen, ik wil mezelf testen</label>
+        <div id="tIv"></div>
+        <details class="tool" id="iqDet" open>
+          <summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></span><span>Interval-quiz <small>· elke keer nieuwe vragen</small></span><span class="chev">▶</span></summary>
+          <div class="toolb">
+            <p class="hint">Dezelfde levels als de video, maar steeds andere noten, zodat je de antwoorden niet uit je hoofd leert. 5 stijgend, 5 dalend, 5 samen.</p>
+            <div class="seg" role="group" aria-label="Level" id="iqLv"></div>
+            <div class="btnrow"><button class="btn" type="button" id="iqStart"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Start 15 vragen</button><button class="btn ghost" type="button" id="iqAgain" disabled>Nog eens horen</button></div>
+            <div id="iqBody" aria-live="polite"></div>
+          </div>
+        </details>
+      </div>
+    </article>
+
+    <!-- 3 fretboard -->
+    <article class="blk c-fret" id="b-fret">
+      <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
+        <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+      <div class="bb"><div id="tFret"></div></div>
+    </article>
+
+    <!-- 4 les -->
+    <article class="blk c-tech" id="b-tech">
+      <div class="bh"><span class="bn">4</span><div class="bt"><p class="bk" id="techKicker">Les van deze week · rest van je tijd</p><h2 id="techTitle">Les</h2></div>
+        <button type="button" class="daychk" data-day="tech" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+      <div class="bb"><div id="tTech"></div></div>
+    </article>
+  </div>
+</section>
+
+<!-- ===================== JAARPLAN ===================== -->
+<section id="p-plan" role="tabpanel" hidden>
+  <div class="pane-head">
+    <h1>Je jaarplan</h1>
+    <p>Eén plan in zes fases. Elke fase heeft een reeks lessen (blok 4 van je dag). Daarnaast oefen je elke dag kort je oor, intervallen en fretboard (blok 1 tot 3); per fase zie je wat dat dan is.</p>
+  </div>
+  <div class="legend"><span><i style="background:var(--c-ear)"></i>1 Oortraining</span><span><i style="background:var(--c-iv)"></i>2 Intervallen</span><span><i style="background:var(--c-fret)"></i>3 Fretboard &amp; theorie</span><span><i style="background:var(--c-tech)"></i>4 Lessen</span></div>
+  <div id="planList"></div>
+</section>
+
+<!-- ===================== OORTRAINING ===================== -->
+<section id="p-oor" role="tabpanel" hidden>
+  <div class="pane-head">
+    <h1>Oortraining: alle lijsten</h1>
+    <p>Je oefent dit elke dag via Vandaag. Hier zie je de hele route en kun je zelf iets afvinken of terugzetten.</p>
+  </div>
+  <div class="two">
+    <div class="card c-ear"><h2>Melodieën, op volgorde</h2><p class="muted small" style="margin:0">Eén per keer; door naar de volgende als hij lukt. Dat mag ook meer dagen duren.</p><div id="earDaily"></div></div>
+    <div class="card c-iv"><h2>Interval-levels</h2><p class="muted small" style="margin:0">In de volgorde van 1 Hour of Intervals (Joe Luegers), met de vormen uit zijn PDF.</p><div id="ivPlan"></div></div>
+  </div>
+</section>
+
+<!-- ===================== MEER ===================== -->
+<section id="p-meer" role="tabpanel" hidden>
+  <div class="pane-head"><h1>Meer</h1></div>
+  <div class="stack">
+    <div class="card">
+      <h2 id="lvlName">Level 1</h2>
+      <div class="lvlrow"><div class="bar"><i id="lvlBar" style="width:0;background:var(--c-iv)"></i></div><span class="num muted small" id="lvlTxt"></span></div>
+      <div class="statrow"><div><b class="num" id="statTot">0</b><small>XP in totaal</small></div><div><b class="num" id="statBest">0</b><small>langste reeks</small></div></div>
+      <p class="lbl" style="margin-top:16px">Prestaties</p>
+      <div class="achs" id="achList"></div>
+      <p class="muted small" style="margin:12px 0 0">XP: blok gedaan +10 · melodie gevonden +20 · interval-level +50 · les afgerond +100 · goed quizantwoord +2 · noten-speler-ronde +3 · quiz af +5 (12 of meer goed: +15).</p>
+    </div>
+    <div class="card">
+      <h2>Zo bouw je je dag op</h2>
+      <div class="routine">
+        <div class="c-ear"><span class="m">± 10 min</span><h3>1 Melodie</h3><p>Neurie, zoek, speel. Dit traint je oor het meest.</p></div>
+        <div class="c-iv"><span class="m">± 5 min</span><h3>2 Intervallen</h3><p>Vormen leren en een quiz of video-level.</p></div>
+        <div class="c-fret"><span class="m">± 3 min</span><h3>3 Fretboard</h3><p>Noten opzeggen. Eén keer per week theorie.</p></div>
+        <div class="c-tech"><span class="m">rest</span><h3>4 Les</h3><p>De video van deze week en de oefeningen eruit.</p></div>
+      </div>
+      <p class="muted small" style="margin:12px 0 0">Eindig met iets leuks: een nummer dat je al kunt, of jammen over een bluesbacking track.</p>
+    </div>
+    <div class="card gloss">
+      <h2>Woordenlijst Nederlands → Engels</h2>
+      <p class="muted small" style="margin:0">Handig bij de Engelse video's.</p>
+      <dl id="glossList"></dl>
+    </div>
+    <div class="card">
+      <h2>Instellingen</h2>
+      <div class="settings">
+        <label for="setMonths">Tempo
+          <select id="setMonths"><option value="6">6 maanden</option><option value="9">9 maanden</option><option value="12">12 maanden</option></select>
+        </label>
+        <label for="setStart">Gestart op <input type="date" id="setStart"></label>
+        <div class="sync" id="sync">Je voortgang staat op dit apparaat</div>
+        <div><button class="btn ghost small" type="button" id="btnReset">Alle voortgang wissen</button></div>
+      </div>
+    </div>
+    <div class="card" id="notifCard">
+      <h2>Meldingen</h2>
+      <p class="muted small" style="margin:0 0 10px">Rond 12:47, 18:47 en 21:47 krijg je een seintje. De app kijkt zelf wat je vandaag al gedaan hebt: nog niets, bijna je dagdoel, of reeks in gevaar.</p>
+      <div id="notifInstall" class="check" hidden style="background:var(--c-tech-s)"><b style="color:var(--c-tech)">Eerst installeren:</b> op een iPhone kunnen meldingen alleen als de app op je beginscherm staat. Open deze pagina in Safari, tik op het deel-icoon en kies "Zet op beginscherm". Open daarna Blues Road vanaf je beginscherm en kom hier terug.</div>
+      <div class="btnrow" style="margin-top:0"><button class="btn" type="button" id="notifOn">Meldingen aanzetten</button><button class="btn ghost" type="button" id="notifTest">Test-melding</button></div>
+      <p class="hint" id="notifStatus" style="margin:10px 0 0"></p>
+      <div id="notifCodeBox" hidden>
+        <p class="lbl" style="margin:12px 0 6px">Jouw code</p>
+        <p class="hint" style="margin:0 0 8px">Kopieer deze code en plak hem in de chat met Claude. Daarmee weten de meldingen naar welke telefoon ze moeten. Er staan geen persoonlijke gegevens in.</p>
+        <textarea id="notifCode" readonly rows="4" style="width:100%;font-family:var(--mono);font-size:.75rem;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--sunk);color:var(--ink)"></textarea>
+        <div class="btnrow" style="margin-top:8px"><button class="btn small" type="button" id="notifCopy">Kopieer code</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Voortgang bewaren</h2>
+      <p class="muted small" style="margin:0 0 10px">Je voortgang staat op dit apparaat. Wil je een reservekopie, of overstappen naar een andere telefoon? Kopieer je voortgangscode en zet hem later terug.</p>
+      <div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" id="bkOut">Kopieer voortgangscode</button><button class="btn small ghost" type="button" id="bkIn">Voortgang terugzetten</button></div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box">
+    <h3 id="dlgT">Alle voortgang wissen?</h3>
+    <p style="color:var(--muted)">Alle afgevinkte lessen, melodieën en dagen gaan weg. Dit kun je niet terugdraaien.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn ghost" type="button" id="dlgNo">Annuleren</button>
+      <button class="btn" type="button" id="dlgYes">Ja, wis alles</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const YT = id => id.startsWith("http") ? id : "https://www.youtube.com/watch?v=" + id;
+const REMI = "https://www.youtube.com/@remij1992";
+
+const TAB = {
+barre:
+`E-vorm barré, hier A majeur en A mineur op de 5e fret (grondtoon = lage E-snaar)
+       A majeur        A mineur
+e|------5-------|------5-------|   wijsvinger (barré)
+B|------5-------|------5-------|   wijsvinger (barré)
+G|------6-------|------5-------|   middelvinger  /  barré (mineur)
+D|------7-------|------7-------|   pink
+A|------7-------|------7-------|   ringvinger
+E|------5-------|------5-------|   wijsvinger (barré)
+
+Opbouw (GuitarZero2Hero): eerst alleen de powerchord (E5-A7-D7),
+dan de middelvinger erbij (G6), dan pas de hele barré.
+Schuif de vorm: 3e fret = G, 5e = A, 7e = B, 8e = C, 1e = F (de zwaarste).`,
+shuffle:
+`Vorm in A: A A A A | D D A A | E D A E   (lang-kort swing)
+  A:                 D:                 E:
+D|-2-2-4-4-|     G|-2-2-4-4-|     A|-2-2-4-4-|
+A|-0-0-0-0-|     D|-0-0-0-0-|     E|-0-0-0-0-|`,
+pent1:
+`A mineur pentatonisch, patroon 1 (5e fret)
+e|-----------------------5-8-|
+B|-------------------5-8-----|
+G|---------------5-7---------|
+D|-----------5-7-------------|
+A|-------5-7-----------------|
+E|---5-8---------------------|
+Bluesladder: voeg A6 en G8 toe (de b5)`,
+pent2:
+`A mineur pentatonisch, patroon 2 (8e fret)
+e|----------------------8-10-|
+B|-----------------8-10------|
+G|-------------7-9-----------|
+D|--------7-10---------------|
+A|---7-10--------------------|
+E|-8-10----------------------|`,
+pent3:
+`A mineur pentatonisch, patroon 3 (10e fret)
+e|----------------------------10-12-|
+B|----------------------10-13-------|
+G|-----------------9-12-------------|
+D|-----------10-12------------------|
+A|-----10-12------------------------|
+E|-10-12----------------------------|`,
+pent45:
+`Patroon 4 (12e fret)              Patroon 5 (3e fret, zoals Justin)
+e|---------------12-15-|          e|---------------3-5-|
+B|------------13-15----|          B|-------------3-5---|
+G|---------12-14-------|          G|---------2-5-------|
+D|------12-14----------|          D|-----2-5-----------|
+A|---12-15-------------|          A|---3-5-------------|
+E|12-15----------------|          E|-3-5---------------|`,
+majbox:
+`A majeur pentatonisch rond de 5e fret (over patroon 1 heen)
+e|---------------------5-7-|
+B|-----------------5-7-----|
+G|-------------4-6---------|
+D|---------4-7-------------|
+A|-----4-7-----------------|
+E|-5-7---------------------|
+Majeur over het A-akkoord, mineur (patroon 1) over het D-akkoord`,
+slap:
+`T = duim op de bas, X = slap met de handpalm, f = vingers flicken
+tel:  1  &  2  &  3  &  4  &
+      T     X  f  T     X  f
+G|----------1--------------1--|
+D|------------------2---------|
+E|-0--------------------------|   (op een E-akkoord)`,
+emb:
+`A-triade bij de 5e fret, versierd met hammer-ons
+e|-5-----5-7-5-----5--|
+B|-5-----5-----5h7-5--|
+G|-4h6---6-----6---6--|`
+};
+
+const PHASES = [
+ {n:1, title:"Herstart & ritme", why:"Eerst je oor aanzetten en je vingers wakker maken, dan je timing terug op de 12-maats blues: het speelveld voor alles wat volgt.",
+  steps:[
+   {id:"a0", w:2, title:"Vingers wakker: top 5 oefeningen", goal:"De video die jij vond. Korte opwarmers die je linker- en rechterhand weer laten samenwerken.",
+    v:["jqw-BOxzRzE","Top 5 Exercises for Beginner Guitar Players (The Talent House, 8 min)"], ex:[],
+    watch:[["0:33","Oefening 1: vingers 1-2-3-4 per snaar, op je vingertoppen. Te groot? Begin op de 5e of 7e fret"],["2:16","Oefening 2: mineur pentatonisch (in G, 3e fret). Die ga je in fase 2 grondig leren"],["3:15","Oefening 3: majeurtoonladder met open snaren (C en G)"],["4:53","Oefening 4: G majeur in één positie. Duim achter de 4e fret, metronoom aan"],["6:25","Oefening 5: de ladder in groepjes van 4 (1234, 2345…), handig voor solo's"]],
+    keep:["Oefening 1 en 2 als warming-up van 2–3 minuten","Altijd met metronoom, eerst langzaam en elke noot schoon"],
+    done:"Oefening 1 schoon in achtsten op 60 bpm."},
+   {id:"a1", w:2, title:"De 12-maats bluesshuffle ¦ 12-bar blues shuffle", goal:"De basis van elk bluesnummer: drie akkoorden, een vaste vorm en het lang-kort shuffle-gevoel. Justin bouwt het op van heel makkelijk naar de echte shuffle.",
+    v:["xWexaS61NwY","Easy 12 Bar Blues Riffs | Guitar for Beginners (JustinGuitar, 12 min)"],
+    ex:[["SddCfXdRAuE","Daarna, op akoestisch: de shuffle in E met turnaround en fills (Alt Guitar School)"]],
+    watch:[["0:25","De makkelijkste versie in A, om de vorm te leren"],["1:10","De standaard 12-maats riff"],["3:04","De shuffle, deel 1"],["5:16","De shuffle, deel 2"],["7:22","Zo oefen je het: tips en trucs"],["9:47","Jammen: meespelen"]],
+    keep:["Eerst de makkelijke versie tot je de 12 maten uit je hoofd kent","Daarna de shuffle, met metronoom vanaf 60 bpm","Speel mee met het jamstuk aan het eind (9:47)"],
+    done:"3 rondes van 12 maten shuffle op 70 bpm zonder te stoppen.", tab:"shuffle"},
+   {id:"a3", w:1, title:"Eerste Mayer-nummer: Free Fallin'", goal:"Zijn live-versie van Tom Petty's nummer (Where the Light Is). Makkelijke akkoorden en je speelt meteen echte muziek.",
+    v:["dNlZSQCO92Q","Free Fallin' John Mayer-versie, met tabs (GuitarZero2Hero)"],
+    ex:[["xf7Qf1JXgnY","Makkelijker: alleen akkoorden en strumming (Guitar Legend)"]],
+    watch:[["1:17","De akkoordenreeks: die blijft het hele nummer gelijk"],["3:50","Het intro-riffje"],["10:15","Het picking-patroon"],["13:54","Playthrough om mee te spelen"]],
+    keep:["Eerst de akkoorden met simpele strum (of de makkelijke video)","Daarna het picking-patroon","Meespelen met de opname"],
+    done:"Het hele nummer meespelen zonder te stoppen."}
+  ]},
+ {n:2, title:"Pentatonisch & bluestaal ¦ pentatonic scale & blues licks", why:"Eén toonladdervorm, met de technieken en licks die er blues van maken. Daarna je eerste improvisatie.",
+  steps:[
+   {id:"b1", w:2, title:"A mineur pentatonisch, patroon 1 ¦ A minor pentatonic, shape 1 / box 1", goal:"De bluesladder. Alles wat je de komende maanden speelt, begint in deze vorm.",
+    v:["83GZUBdupaI","The Pentatonic Scale Explained: #1 Most Important Guitar Scale (16 min)"],
+    ex:[["1_YejKbs_WE","Korte demo van de ladder op akoestische gitaar"]],
+    watch:[["1:00","Wat de pentatonische ladder is en waarom hij werkt"],["5:38","De A mineur pentatonische ladder, noot voor noot"],["7:00","Op en neer oefenen"],["8:48","Improviseren met alleen de ladder"],["11:56","Hammer-ons en pull-offs"],["12:54","Een klassieke lick uit de ladder"]],
+    keep:["Op en neer met metronoom, start op 60 bpm","Zing de noten mee","Ook zonder naar de hals te kijken"],
+    done:"Op en neer in achtsten op 80 bpm, zonder kijken.", tab:"pent1"},
+   {id:"b2", w:1, title:"Bends die op toon uitkomen ¦ string bending in tune", goal:"Bends maken een gitaar vocaal. Justin laat precies zien hoe je hand moet staan en geeft een oefening om ze zuiver te krijgen.",
+    v:["xGl0urYSuug","Bending Strings: technique and exercises (JustinGuitar, 15 min)"],
+    ex:[["3rACLmS4roU","Daarna: 5 tips om te benden als de pro's (Sound Guitar Lessons)"]],
+    watch:[["0:56","Startpositie: ringvinger op de 7e fret van de G-snaar"],["1:44","Waarom duwen met alleen je vinger niet werkt"],["2:31","De handpositie: kracht uit je pols en hand"],["3:21","Help je ringvinger met je middelvinger"],["4:09","De oefening om je bends zuiver te krijgen"],["4:58","Begin met een halve-toon bend"],["7:06","Daarna een hele toon"],["8:04","Andere snaren dempen met je handpalm"]],
+    keep:["Elke dag: doelnoot spelen, dan ernaartoe benden en vergelijken","Op akoestisch: eerst halve tonen, hele tonen pas als dat zuiver gaat"],
+    done:"Je bends klinken gelijk aan de gefrette doelnoot."},
+   {id:"b3", w:1, title:"Vibrato op akoestische gitaar", goal:"Vibrato is je handtekening. Deze les is speciaal voor akoestisch: met je wijsvinger, je ringvinger en op een bend.",
+    v:["Fpc_ixGVbZk","How to Add Vibrato to Your Acoustic Blues (Blues Guitar Institute, 9 min)"],
+    ex:[["eevoI7NCLqk","Extra: vibrato-techniek met een herhaalbare lick (Active Melody)"],["ck2uxWh4qvo","Verdieping: vibrato op bends (JustinGuitar)"]],
+    watch:[["0:35","Waarom vibrato het verschil maakt"],["2:10","Wijsvinger op de 10e fret van de B-snaar"],["2:33","Hefboom: je knokkel en de beweging"],["3:33","Snel of langzaam, afhankelijk van de sfeer"],["4:01","Hetzelfde met je ringvinger"],["5:05","Houd het tempo van je vibrato gelijk"],["6:18","Vibrato op een bend"]],
+    keep:["Vibrato met wijsvinger en ringvinger, elke dag even","Bend eerst zuiver, pas dan vibrato"],
+    done:"Gelijkmatig vibrato op een noot en op een bend."},
+   {id:"b4", w:3, title:"Je eerste 5 blueslicks ¦ 5 blues licks", goal:"Licks zijn de woorden van de bluestaal. Je leert ze in patroon 1, de vorm die je al kent.",
+    v:["Gu2esZ-PzFM","5 Blues Guitar Licks from Minor Pentatonic Scales (JustinGuitar, 15 min)"],
+    ex:[["hAuPpjcpZSU","Daarna: je eerste bluessolo met 8 makkelijke licks (Marc Guitar)"]],
+    watch:[["0:33","Overzicht van de 5 licks"],["1:12","Lick 1: met een kwarttoon 'curl'"],["2:30","Muten na de bend"],["7:32","Picking: down, mute, up"],["13:29","Oefenen: lick 1 steeds herhalen over een backing track en variëren"],["14:11","Daarna lick 1 en 2 combineren"]],
+    keep:["Zing een lick voordat je hem speelt (Justins tip)","Eén lick per paar dagen, over een backing track","Speel elke lick ook in E"],
+    done:"Alle 5 licks uit je hoofd, op tempo."},
+   {id:"b6", w:1, title:"Je eerste solo improviseren ¦ improvising your first solo", goal:"Jouw video: begin simpel, met drie akkoorden en een paar noten.",
+    v:["ea2g6P0pCKg","How do I START improvising on guitar? Keep it simple (Active Melody, 12 min)"],
+    ex:[["a7339efsChE","Daarna: een mineur pentatonische blues alleen spelen"],["4OVqL3YWr_s","Niet overdenken: een hele solo met alleen mineur pentatonisch"]],
+    watch:[["1:34","De akkoorden: G (I), C (IV), D7 (V)"],["3:12","De paar noten die je nodig hebt"],["4:21","Er een simpel melodietje mee maken"],["4:51","Dezelfde noten over het IV-akkoord"],["6:23","Landen op een noot van het akkoord"],["6:33","Double stops: twee snaren tegelijk"],["9:34","Variëren met timing"],["10:29","Uitbreiden naar mineur pentatonisch"]],
+    keep:["Improviseer elke dag 3 minuten met alleen die paar noten","Speel ritme, laat stiltes vallen"],
+    done:"3 minuten improviseren over een backing track."}
+  ]},
+ {n:3, title:"Oor koppelen & Mayer-rechterhand", why:"Nu ga je dingen zelf uitzoeken in plaats van tabs volgen, en leer je de percussieve rechterhand van Mayers akoestische sound.",
+  steps:[
+   {id:"c1", w:2, title:"Akkoorden van gehoor uitzoeken ¦ working out chords by ear", goal:"Het doel van je hele plan: dingen van gehoor uitzoeken. Je begint met de akkoorden van makkelijke nummers.",
+    v:["xt4H2zQjNBM","Beginners Transcribing Tips (JustinGuitar, 10 min)"],
+    ex:[["aTDzh6ZyZbU","Stop met riffs leren van tabs: makkelijke riffs om mee te beginnen"]],
+    watch:[["1:51","Eerst luisteren: welke instrumenten, hoeveel gitaren?"],["2:20","Pak pen en papier, schrijf alles op"],["3:17","Luister naar het eerste akkoord, stop voor de wissel, probeer akkoorden tot het klopt"],["4:15","2 van de 10 goed is prima voor de eerste keer"],["6:12","Begin langzaam en met makkelijke nummers"]],
+    keep:["Elke week een makkelijk nummer","Pas als je klaar bent een akkoordenschema checken"],
+    done:"De akkoorden van één simpel nummer helemaal zelf gevonden."},
+   {id:"c2", w:2, title:"Slap-flick: Mayers akoestische groove", goal:"Duim op de bas, handpalm als snaredrum, vingers flicken. Dit hoor je in bijna al zijn akoestische nummers. Deze les legt de techniek zelf het helderst uit.",
+    v:["FcPHiaj-ZCk","Slap Flick Fingerstyle Technique (Ben Wright, 7 min)"],
+    ex:[["_NoEb-3K9_8","Daarna in Mayer-stijl: de slap met zijn akkoordvormen (Your Guitar Academy)"],["J9k8tYuxCIA","Korte demo: Heart of Life / Who Says"]],
+    watch:[["0:48","De slap: waar het geluid vandaan komt"],["1:12","Eerst alleen de slap, tot het als een snaredrum klinkt"],["1:58","De flick: het geluid komt van je middelvinger"],["2:35","Vingers tussen de snaren, niet gekruld erbovenop"],["3:03","Slap en flick samen"],["3:41","Met een strumpatroon: down, up, slap, flick, up"],["4:46","Met fingerpicking op een D-akkoord"]],
+    keep:["Elke dag 2 minuten: eerst alleen slap op tel 2 en 4 met metronoom","Dan de flick erbij, dan op een akkoordwissel E–A"],
+    done:"2 minuten slap-flick in de maat over twee akkoorden.", tab:"slap"},
+   {id:"c3", w:1, title:"Pentatonisch patroon 2 ¦ pentatonic shape 2", goal:"Je tweede vorm, die direct op patroon 1 aansluit. Zo ontsnap je uit de box.",
+    v:["DCbqWevnhuo","Exploring the minor pentatonic pattern 2 (JustinGuitar, 15 min)"],
+    ex:[["Ni6cU7hH5ts","5 licks in patroon 2"]],
+    watch:[["0:43","Leer de vorm heel langzaam"],["1:58","Grondtoon: 10e fret op de B-snaar"],["2:55","Hoe hij aansluit op patroon 1"],["5:41","Vingerzetting"],["8:28","Bends zijn het belangrijkst, met je ringvinger"],["11:42","Metronoom: 60, 65, 70 bpm…"],["13:05","Welke noten wel en niet goed zijn om te benden"]],
+    keep:["Zoek de grondtonen, speel er een lickje omheen (Justins tip)","Zoek waar die lick aansluit op patroon 1"],
+    done:"Vloeiend schuiven tussen patroon 1 en 2.", tab:"pent2"},
+   {id:"c4", w:2, title:"Daughters", goal:"Prachtig nummer met mooie akkoorden. Justin legt de akkoordvormen geduldig uit, ook de lastige rek.",
+    v:["JFimkHUAB8w","Daughters by John Mayer (JustinGuitar, 20 min)"],
+    ex:[["iWBNfPs6kFI","Daarna: het complete nummer incl. leadpartijen (GuitarZero2Hero)"]],
+    watch:[["2:50","De akkoordvormen"],["8:54","Akkoorden en ritme van het couplet"],["18:19","De bridge samengevat"]],
+    keep:["Eerst de akkoordvormen los, dan het ritme","Daarna de leads uit de GuitarZero2Hero-les (14:31 intro-lead)"],
+    done:"Daughters van begin tot eind."}
+  ]},
+ {n:4, title:"Fretboard & het majeur-geluid ¦ fretboard & the major sound", why:"Mayer schakelt voortdurend tussen donker mineur en zoet majeur. Daarvoor moet je de hele hals kennen.",
+  steps:[
+   {id:"d0", w:2, title:"Barré-akkoorden, eindelijk zonder gevecht ¦ barre chords", goal:"Je struikelblok van vroeger, nu met de techniek erbij. Het is vooral techniek, geen kracht. Begin niet met F op de 1e fret maar rond de 5e fret (A), dat is veel lichter. De noten op de lage E-snaar ken je al van je fretboard-oefening, dus je weet meteen welk akkoord je speelt.",
+    v:["IxXG5S8vSd8","Fail-Proof Guide To Easy Barre Chords on Guitar (JustinGuitar, 31 min)"],
+    ex:[["y5FSu_WqJhg","5 Simple Barre Chord Tips (GuitarZero2Hero, 7 min): bouw het akkoord op vanuit een powerchord"],["BkUwCSRmlEw","Week 2: mineur barré-akkoorden in 3 stappen (JustinGuitar, 11 min)"]],
+    watch:[["4:01","Welk akkoord speel je? De grondtoon op de lage E-snaar"],["6:49","Op een akoestische gitaar is het zwaarder dan elektrisch: dat is normaal"],["9:11","Tip 1: wijsvinger vlak achter de fret en iets op zijn kant rollen, licht gebogen"],["13:40","Tip 2: duim ongeveer achter je wijsvinger"],["14:35","Tip 3: een piepklein draaitje in je pols geeft extra druk"],["15:37","Tip 4: pols plat en licht terugtrekken met je arm, in plaats van knijpen"],["21:44","Nog steeds te zwaar? Misschien ligt het aan je gitaar (hoge snaarligging)"],["22:48","Oefenen: zet hem neer, strum, check elke snaar los en zoek per snaar de fout"],["27:12","Daarna nummers spelen met alleen barré-akkoorden, tot je hand moe is"]],
+    keep:["5 minuten: akkoord neerzetten met alle stappen, strum, elke snaar los checken, loslaten, hand schudden, opnieuw","5 minuten: een nummer met alleen barré-akkoorden, zo lang als je kunt, dan even rust","Begin rond de 5e fret; schuif pas later naar F op de 1e fret","Klinkt het nog niet? Powerchord, dan middelvinger erbij, dan pas de hele barré","Daarna in elke fase 2 minuten per dag: blijf ze bijhouden"],
+    done:"Een majeur barré-akkoord rond de 5e fret staat binnen een paar seconden en alle zes snaren klinken. In week 2 hetzelfde voor mineur.", tab:"barre"},
+   {id:"d1", w:2, title:"Pentatonisch patroon 3 ¦ pentatonic shape 3", goal:"Patroon 3 rond de 10e fret, plus waar de blue note zit.",
+    v:["4DV9cskraBY","How to play pattern 3 of the minor pentatonic (JustinGuitar, 19 min)"], ex:[],
+    watch:[["1:09","Begin en eindig op de laagste grondtoon"],["2:09","Vingerzetting per snaar"],["3:18","Langzaam, gelijkmatig, geen andere snaren laten meeklinken"],["6:58","Probeer het over een backing track"],["15:12","Maak een beeld van de vorm in je hoofd"],["16:15","Gebruik je licks uit patroon 1 en 2 en schuif door naar 3"]],
+    keep:["Patroon 1, 2 en 3 achter elkaar","Een lick uit 1 of 2 verplaatsen naar 3"],
+    done:"Patronen 1, 2 en 3 aan elkaar spelen.", tab:"pent3"},
+   {id:"d2", w:2, title:"Patronen 4 en 5: de hele hals ¦ shapes 4 & 5: the whole neck", goal:"Hiermee heb je alle vijf de vormen. Na patroon 5 begin je weer bij 1.",
+    v:["EkiBNoWD39M","Minor pentatonic pattern 5 (JustinGuitar, 15 min)"],
+    ex:[["mPD0AaqkAxc","Patroon 4 via 5 licks"],["KGnqVasabKk","5 blueslicks in patroon 5"]],
+    watch:[["1:49","Pinky op de 5e fret van de lage E: dat is de grondtoon A"],["4:30","Vingerzetting: soms 1-3, niet altijd de pink"],["5:55","Welke noten je wel en niet bendt"],["7:32","De kleine terts: een 'curl'"],["13:10","Vingerzetting hangt af van de lick die je speelt"]],
+    keep:["Alle 5 vormen in A achter elkaar","Een frase die over 2 patronen loopt"],
+    done:"Alle 5 patronen in A, over de hele hals.", tab:"pent45"},
+   {id:"d3", w:2, title:"Majeur en mineur mengen ¦ mixing major & minor pentatonic", goal:"Hét Mayer/B.B. King-geluid: zoet majeur op het I-akkoord, bluesy mineur bij het IV-akkoord. Justin legt uit hoe, waarom en wat je moet oefenen.",
+    v:["Fi1BWmg3JUk","Mixing Major & Minor Pentatonics In Blues: How, Why and What To Practice (JustinGuitar, 18 min)"],
+    ex:[["sstkCIhhstE","Daarna: de 'sweet spot' om te wisselen (Active Melody)"],["QUcwt8IKlzA","Extra voorbeelden en licks (Marty Music, in D)"]],
+    watch:[["2:27","Waar je wisselt: majeur op het I-akkoord, mineur bij het IV-akkoord"],["3:48","Wat er over het D-akkoord (IV) gebeurt"],["5:11","Over de IV gewoon A mineur pentatonisch"],["9:50","Het draait erom dat je weet waar de wissel komt"],["11:08","Oefenroutine: eerste 4 maten majeur, dan mineur bij de IV"],["13:41","Licks zijn taal, maar snap ook het concept"]],
+    keep:["Improviseer over een A-blues met bewuste wissels","Speel het met de majeur box en patroon 1 (zie tab)"],
+    done:"Een chorus van 12 maten waarin je majeur en mineur bewust wisselt.", tab:"majbox"},
+   {id:"d4", w:2, title:"Triaden over de hele hals ¦ triads across the neck", goal:"Kleine akkoordjes op twee of drie snaren: de basis van Mayers akkoordspel. Deze les vindt ze zonder theorie, met een simpel systeem.",
+    v:["8Ou9-S-mDTs","TRIADS all across the fretboard - No theory (Learning Guitar Secrets, 17 min)"],
+    ex:[["W4ZeaKoynv4","Daarna dieper: Demystifying Triads and CAGED (Fret Science)"],["pJ1dvXUR7EY","Oefeningen: triaden met CAGED (Molly Miller)"]],
+    watch:[["1:34","Het enige wat je moet snappen: de twee-snaren-aanpak"],["3:04","Per snarenpaar: twee fretten opschuiven"],["7:04","Uitgaan van een C-akkoordvorm"],["10:22","Doorschuiven naar de dunnere snaren"],["11:11","En naar de dikkere snaren"],["13:36","Drie verschillende kleuren = een triade"]],
+    keep:["Vind A, D en E als triade op de bovenste 3 snaren","Speel een blues met alleen triaden"],
+    done:"Een 12-maats blues spelen met triaden in één gebied van de hals."},
+   {id:"d5", w:3, title:"Gravity: akoestisch", goal:"Zijn meest geliefde bluesnummer, hier in de akoestische versie (VH1). Zartimus is dé Mayer-docent op YouTube; probeer de intro eerst zelf van gehoor.",
+    v:["M7PhjQEuq4A","Gravity (Acoustic VH1 performance) met tab (Zartimus, 42 min)"],
+    ex:[["g0YBC1Ukwks","Justin: de akkoorden en het ritme"],["GNdBnPyCUTs","Justin: beide solo's (elektrische versie)"]],
+    watch:[["0:57","Intro, met je vingers"],["8:48","Couplet 1"],["12:40","Refrein 1"],["16:59","Couplet 2, met plectrum"],["26:43","Solo"],["38:28","Outro"]],
+    keep:["Week 1: probeer de intro eerst zelf van gehoor","Daarna per deel, solo als laatste","Zacht en dynamisch spelen"],
+    done:"Gravity met intro en solo meespelen."}
+  ]},
+ {n:5, title:"Mayer-stijl: versieringen & fingerstyle ¦ chord embellishments & fingerstyle", why:"Nu je triaden kent, kun je akkoorden versieren zoals Mayer van Hendrix leerde, en worden de grote akoestische nummers speelbaar.",
+  steps:[
+   {id:"e1", w:2, title:"Akkoorden versieren als Hendrix en Mayer ¦ Hendrix-style chord embellishments", goal:"Hammer-ons en kleine fills rond een akkoordvorm: zo klinkt zijn slaggitaar.",
+    v:["Y2hwtJZ5BuI","Embellishing guitar chords like Hendrix and Mayer (Marty Music, 11 min)"],
+    ex:[["eWV8n2CuqHU","Triaden mengen met pentatonisch (Active Melody)"],[REMI,"Remi J: kanaal met breakdowns en theorie van Mayers spel (vanaf nu wekelijks een video)"]],
+    watch:[["2:51","Het 'boxje' boven een majeur akkoordvorm"],["3:37","Hetzelfde boxje een hele toon hoger"],["5:14","De progressie met alleen A-vormen: het Hendrix-majeurakkoord"],["7:01","Barré plus hammer-on"],["8:19","Omkeringen van D en A"],["9:33","Denken in 'de wereld van' een akkoord"]],
+    keep:["De versieringen op A, D en E","Twee akkoorden afwisselen met fills ertussen"],
+    done:"2 minuten versierd spelen over A–D zonder te haperen.", tab:"emb"},
+   {id:"e2", w:3, title:"Slow Dancing in a Burning Room (akoestisch)", goal:"Eerst de makkelijke versie, daarna de live-versie.",
+    v:["ygqjB6uWZ6c","Slow Dancing in a Burning Room acoustic lesson (GuitarZero2Hero)"],
+    ex:[["oGTuAbCroxU","Justin: de riffs uitgelegd (elektrische versie, 1 miljoen weergaven)"],["KMa-_IXKXfs","Zartimus: live akoestische versie"]],
+    watch:[["1:46","Intro en couplet (makkelijke versie)"],["5:25","Refrein (makkelijke versie)"],["8:11","De break"]],
+    keep:["Makkelijke versie eerst helemaal","Daarna de live-versie uit dezelfde les"],
+    done:"Het hele nummer, makkelijke versie of beter."},
+   {id:"e3", w:3, title:"Heart of Life", goal:"Slap-flick plus duimbas in een echt nummer. Let op: Mayer stemt hier alle snaren een halve toon lager.",
+    v:["ws0hjCJjSBQ","Heart of Life (live) met tab (Zartimus, 45 min)"],
+    ex:[["dgEQvqHTQbw","Snelle start: intro en couplet heel helder uitgelegd (Six String Fingerpicking)"]],
+    watch:[["0:53","De slap-flick techniek"],["2:53","Intro en couplet"],["8:58","Refrein"],["13:47","Laatste refrein en outro"],["38:34","Waarom de akkoorden zo werken"]],
+    keep:["Begin met de Six String Fingerpicking-les voor intro en couplet","Daarna Zartimus voor de rest van het nummer"],
+    done:"Heart of Life van begin tot eind."},
+   {id:"e4", w:3, title:"Stop This Train", goal:"Zijn beroemdste akoestische stuk. Justin zegt het zelf: geen beginnersmateriaal, dus neem de tijd.",
+    v:["s-XS84Ivlxc","How to play Stop This Train, part 1 (JustinGuitar, 18 min)"],
+    ex:[["2_plihlQLNA","Het complete nummer incl. slap-flick (GuitarZero2Hero)"],["J5VlMMKAiBo","Paul Davids: waarom dit nummer zo moeilijk en zo mooi is"],["pE53mKhUfmE","Zartimus: de live-versie"]],
+    watch:[["4:41","De akkoorden"],["5:26","Vingerzetting die halverwege wisselt"],["6:59","De magie zit in de rechterhand"],["7:56","Wat de duim doet"],["8:46","De duim dempt ook een snaar"],["11:22","Samen aanslaan met een hammer-on"],["12:07","Kleine upstrum met de wijsvinger"],["16:43","Oefen de 'thud' van de duim"]],
+    keep:["Rechterhand eerst los, heel langzaam","Per akkoord, dan aan elkaar"],
+    done:"Stop This Train volledig spelen."}
+  ]},
+ {n:6, title:"Zelfstandig spelen", why:"Alles komt samen: liedjes zelf uitzoeken en erover improviseren, zonder eerst een tutorial te zoeken.",
+  steps:[
+   {id:"f1", w:2, title:"Hoe je een solo transcribeert ¦ how to transcribe a solo", goal:"Het proces van gehoor naar spelen, nu voor een hele solo.",
+    v:["xNlyoGud2A0","The transcribing process (JustinGuitar, 12 min)"],
+    ex:[["WF4s8txqDYA","Transcriptie in 7 stappen"],[REMI,"Remi J: vergelijk je resultaat met zijn breakdown"]],
+    watch:[["0:55","Ken de melodie eerst zo goed dat je hem kunt zingen"],["1:47","Stem je gitaar gelijk met de opname"],["2:44","Zoek een noot, schrijf hem op, luister één noot verder"],["3:37","Waarom opschrijven zo belangrijk is"],["5:31","Korte sessies met pauzes"],["10:04","Analyseer wat je hebt uitgezocht"]],
+    keep:["Elke week 8 maten van een Mayer-solo","Pas na afloop vergelijken met een tab of breakdown"],
+    done:"8 maten solo zelf uitgezocht."},
+   {id:"f2", w:2, title:"De juiste noten vinden op gehoor ¦ target notes", goal:"Weten welke noot goed klinkt op welk akkoord, puur op je oor. Hiermee improviseer je in elk nummer.",
+    v:["3F0U1kXlaUQ","Ear training: simple formula for finding the right notes (Active Melody, 18 min)"],
+    ex:[["ayT3VPZyI1U","Zangmelodieën transcriberen"]],
+    watch:[["1:14","Achtergrond: de akkoorden in A"],["6:58","Hoe je noten hoort ten opzichte van het akkoord"],["7:47","Klinkt het onaf? Eén stap omhoog of omlaag in de toonladder"],["13:56","Level 2: chromatische tussennoten"],["17:05","Alles samen in een voorbeeld"]],
+    keep:["Zoek de akkoorden van een nieuw nummer zelf (bijv. Waiting on the World to Change)","Improviseer erover met deze methode","Speel dezelfde blues in E, A, G, C en D"],
+    done:"Een nieuw nummer zelf uitzoeken én erover improviseren."},
+   {id:"f3", w:1, title:"Free Fallin', de volledige live-versie", goal:"Terug naar je eerste nummer, nu zoals hij het live speelt.",
+    v:["wUqA6tFr3gE","Free Fallin' (Where the Light Is) met tab"], ex:[],
+    watch:[["1:41","Fingerpicking en strumming"],["2:23","Intro"],["10:56","Couplet"],["20:30","Slide-break (optioneel)"]],
+    keep:["Per deel leren, dan aan elkaar"],
+    done:"De live-versie spelen."},
+   {id:"f4", w:3, title:"Neon: de meesterproef", goal:"Lastige riff in een andere stemming: lage E naar C (C-A-D-G-B-E). Justin legt hem stap voor stap uit; de andere twee lessen zijn de makkelijke en de volledige versie.",
+    v:["z6oDmSANUOg","Neon Guitar Lesson (JustinGuitar, 24 min)"],
+    ex:[["SVlgOGtsOI4","Volgens de reacties de makkelijkste uitleg van Neon (Six String Fingerpicking)"],["Y1OQgMfQp48","Daarna: de complete live acoustic versie (Zartimus)"]],
+    watch:[["1:34","De linkerhand"],["6:33","Het picking-patroon van de intro"],["12:22","Oefentips"],["13:22","De akkoorden"],["15:16","Close-up"]],
+    keep:["Stem je lage E naar C","Elke dag een paar minuten, heel langzaam"],
+    done:"Neon spelen. Gefeliciteerd: je bent er."}
+  ]}
+];
+
+const EAR = [
+ {w:[1,1], title:"Een noot terugvinden ¦ pitch matching", v:"ErMMQiKmNoU", vt:"#1 Ear Training Exercise (YourGuitarSage)", t:"2:24",
+  what:"De basis: neurie een noot en vind hem op je gitaar, eerst los, dan 2, 3 en 5 noten."},
+ {w:[2,8], title:"Melodieën zoeken ¦ learning melodies by ear", v:"JshGz3DIscU", vt:"Play What You Hear (JustinGuitar)", t:"0:50",
+  what:"Elke dag één melodie uit de dagenlijst, daarna 5 minuten intervallen: vormen leren en het level uit de video doen (rechts in de dagelijkse lijst)."},
+ {w:[9,20], title:"Intervallen herkennen ¦ interval recognition", v:"W1lN1qdrCtY", vt:"1 Hour of Intervals (Joe Luegers)", t:"3:17",
+  what:"Melodieën en intervallen lopen door. Nu de lastige levels: 7 tot en met 10. Zie de dagelijkse lijst.",
+  levels:[["3:17","1"],["9:16","2"],["15:16","3"],["20:19","4"],["25:50","5"],["31:22","6"],["36:25","7"],["41:28","8"],["46:31","9"],["51:48","10"]]},
+ {w:[21,28], title:"Liedjes uitzoeken via de basnoten ¦ learning songs by ear via the bass notes", v:"B6T1nMvMy4k", vt:"How To Learn Songs By Ear (GuitarZero2Hero)", t:"0:23",
+  what:"Jouw video. Zoek eerst de basnoten van een nummer, dan of de akkoorden majeur of mineur zijn. Elke week één nummer.",
+  watch:[["0:23","Begin bij de basnoten van de akkoordenreeks"],["2:00","Oefening: één noot zoeken"],["3:24","Een echt nummer uitzoeken"],["5:03","Basnoten checken met powerchords"],["6:04","Majeur of mineur?"],["9:42","Melodieën neuriën en zoeken"]]},
+ {w:[29,36], title:"Akkoorden vinden via de toonsoort ¦ chords in a key", v:"kmAK4tRmLec", vt:"Find The Chords To Any Song In 3 Steps (Andrew Clarke)", t:"8:31",
+  what:"Ken je de toonsoort, dan weet je welke akkoorden er kunnen komen. Valt samen met de theorielijn.",
+  watch:[["3:13","De majeur/mineur-formule"],["4:55","De verschuifbare 'roadmap'"],["8:31","Stap 1: de toonsoort vinden"],["11:01","Stap 2: de roadmap toepassen"],["11:34","Stap 3: luisteren en zoeken"],["12:07","Voorbeeld met een echt nummer"]]},
+ {w:[37,52], title:"Solo's en doeltonen ¦ solos & target notes", v:"xNlyoGud2A0", vt:"The Transcribing Process (JustinGuitar)", t:"2:44",
+  what:"Elke week 8 maten solo uitzoeken. Tijdens improviseren: hoor je of een noot 'landt' op het akkoord?"}
+];
+const FRET = [
+ {w:[1,4], title:"Noten op de lage E- en A-snaar ¦ note names on the low E & A strings", v:"jTCyiq5mjn8", vt:"Learn The Fretboard (GuitarZero2Hero)", t:"1:34",
+  what:"2 à 3 minuten per dag, alleen de lage E- en de A-snaar. Speel de noten omhoog en omlaag en zeg ze hardop. Handig bij het noten zoeken: zo weet je waar je bent. Onthoud ook: dezelfde noot zit één snaar lager, 5 fretten verder.",
+  watch:[["1:34","Het muzikale alfabet: A B C D E F G, en waar de halve stappen zitten (B-C en E-F)"],["3:07","Toepassen op de hals"],["7:31","Oefening 1: noten hardop opzeggen per snaar"]]},
+ {w:[5,12], title:"Het muzikale alfabet op de hals ¦ musical alphabet / note names on the neck", v:"jTCyiq5mjn8", vt:"Learn The Fretboard (GuitarZero2Hero)", t:"1:34",
+  what:"Jouw video, met 2,1 miljoen weergaven. Eén aanpak voor het hele jaar. De lage E- en A-snaar ken je al; nu dezelfde oefening op alle snaren.",
+  watch:[["0:00","Kennen versus echt verinnerlijken"],["1:34","Het muzikale alfabet"],["3:07","Toepassen op de hals"],["7:31","Oefening 1: noten hardop opzeggen per snaar"]]},
+ {w:[13,20], title:"Octaafsnelkoppelingen ¦ octave shapes", v:"jTCyiq5mjn8", vt:"Learn The Fretboard (GuitarZero2Hero)", t:"4:45",
+  what:"Met vier vormen vind je dezelfde noot overal op de hals. Daarna noot voor noot op elke snaar, met metronoom.",
+  watch:[["4:45","De octaafvormen"],["10:50","Oefening 2: één noot op elke snaar, op de tel"],["12:42","Oefening 2A"]]},
+ {w:[21,32], title:"Twee noten tegelijk", v:"jTCyiq5mjn8", vt:"Learn The Fretboard (GuitarZero2Hero)", t:"13:21",
+  what:"Sneller schakelen: twee noten afwisselend op alle snaren.",
+  watch:[["13:21","Oefening 3"],["14:13","Oefening 3A"],["14:48","Oefening 4"],["15:29","Oefening 4A"]]},
+ {w:[33,52], title:"Kruisen, mollen en onderhoud ¦ sharps & flats", v:"jTCyiq5mjn8", vt:"Learn The Fretboard (GuitarZero2Hero)", t:"16:08",
+  what:"Ook de kruisen en mollen, daarna af en toe herhalen zodat je het niet kwijtraakt.",
+  watch:[["15:52","Test jezelf met kruisen en mollen"],["16:08","Oefening 5"]],
+  extra:["LiObYU-C6LM","Toets jezelf: noten per snaar raden (Joe Luegers)"]}
+];
+const THEORY = [
+ {w:[9,20], title:"Hoe de pentatonische ladder echt werkt ¦ how the pentatonic scale works", v:"xJFNSRX3rcc", vt:"HOW I WISH Pentatonics were EXPLAINED to me (Rustys Guitar, 13 min)", t:"0:32",
+  what:"Grondtonen, een handige uitbreiding en waarom A mineur en C majeur pentatonisch dezelfde noten zijn.",
+  watch:[["0:32","Mineur pentatonisch vanuit de grondtonen"],["3:16","Zo oefen je met een backing track"],["3:49","De 'house of blues'-uitbreiding"],["7:09","Majeur pentatonisch: dezelfde noten, ander thuis"]]},
+ {w:[21,28], title:"De akkoorden van een toonsoort ¦ the chords of a key", v:"40WtL0Ehe9c", vt:"The Most Important Piece of Music Theory: Chords of a Key (Marty Music, 11 min)", t:"1:03",
+  what:"Waarom bepaalde akkoorden samen klinken. 1,6 miljoen weergaven en uitgelegd in G, de toonsoort van Gravity.",
+  watch:[["1:03","De majeurtoonladder"],["4:30","Akkoorden op elke noot: 2 en 3 zijn mineur"],["5:02","De 5 wordt een dominant 7 (D7)"],["8:07","1-4-5 en andere progressies herkennen"]],
+  extra:["q_0X6b_MFGw","Kort: Understanding Chords in a Key (JustinGuitar, 5 min)"],
+  task:"Schrijf de akkoorden op van G, D, A en E: de toonsoorten van de meeste Mayer-nummers."},
+ {w:[29,40], title:"De toonsoort van een nummer vinden ¦ finding the key of a song", v:"8Ldj9PLhI1I", vt:"How To Figure Out The KEY Of A Song by EAR (Samjamguitar, 5 min)", t:"0:23",
+  what:"Met één snaar en zonder theorie. 2,9 miljoen weergaven; de populairste reactie noemt hem 'straight to the point'.",
+  watch:[["0:23","Eén snaar, geen theorie nodig"],["0:48","Klim omhoog terwijl het nummer speelt"],["1:10","Klinkt het 'af' als de muziek zou stoppen? Dan is dat de toonsoort"],["3:19","Voel de trek naar de toonsoort"],["3:42","Checken met de mineur pentatonische ladder"]],
+  task:"Zoek bij elk nieuw nummer eerst zelf de toonsoort, voordat je een les kijkt."},
+ {w:[41,52], title:"Toepassen", v:"3F0U1kXlaUQ", vt:"Finding the right notes by ear (Active Melody)", t:"6:58",
+  what:"Geen nieuwe theorie meer: je past alles toe in fase 6. Deze les verbindt akkoorden, toonsoort en je oor."}
+];
+const LANES = [
+ {key:"ear", name:"Oortraining", dose:"5 min per dag", items:EAR},
+ {key:"fret", name:"Fretboard", dose:"2 min per dag", items:FRET},
+ {key:"theory", name:"Theorie", dose:"± 10 min per week", items:THEORY}
+];
+const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
+
+/* ---------------- dagelijkse oortraining ---------------- */
+const EARWARM = [["0:21","Geen goed oor? Iedereen begint ergens, en oefenen werkt altijd"],["2:24","De methode: neurie een noot, speel een noot, vraag je af of je noot hoger of lager is"],["3:38","Twijfel je? Neurie allebei de noten na elkaar"],["4:25","Zoek in kleine stapjes, fret voor fret"],["4:46","Niet springen en op één snaar blijven, anders hoor je niet of je dichterbij komt"],["8:57","Zorg dat je gitaar gestemd is"],["9:22","Daarna: melodieën, vanaf de eerste noot die je hebt gevonden"]];
+const EARBLOCKS = [
+ {title:"Eén noot terugvinden ¦ pitch matching", how:"Laat de noten-speler 1 noot spelen (klein bereik). Neurie hem, bepaal eerst: hoger of lager dan je startnoot? Zoek dan gericht, niet fret voor fret.", days:1,
+  pass:"8 van de 10 noten gevonden binnen 3 pogingen. In één keer raden hoeft niet: zoeken mag, zolang je gericht zoekt.", tries:3, count:1},
+ {title:"Twee en drie noten", how:"Zet de noten-speler op 2 noten, en als dat lukt op 3. Zoek ze één voor één: eerst de eerste, dan vanaf daar de volgende (hoger of lager, en hoeveel?).", days:1,
+  pass:"8 van de 10 rondes met 3 noten goed, met hooguit 3 pogingen per noot.", tries:3, count:3},
+ {title:"Test: vijf noten", how:"Noten-speler op 5 noten. Elke noot die je uitprobeert telt als een poging. Probeer per noot in te schatten hoe ver hij ligt.", days:1,
+  pass:"7 van de 10 rondes met 5 noten goed, met hooguit 3 pogingen per noot. Dan ben je klaar voor melodieën.", tries:3, count:5}
+];
+const MEL = {
+ "Happy Birthday":[[62,.75],[62,.25],[64,1],[62,1],[67,1],[66,2],[62,.75],[62,.25],[64,1],[62,1],[69,1],[67,2]],
+ "Ode to Joy (Beethoven)":[[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,.5],[62,2]],
+ "Jingle Bells":[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]],
+ "Tetris-thema":[[64,1],[59,.5],[60,.5],[62,1],[60,.5],[59,.5],[57,1],[57,.5],[60,.5],[64,1],[62,.5],[60,.5],[59,1.5],[60,.5],[62,1],[64,1],[60,1],[57,1],[57,2]],
+ "Nokia-ringtone":[[64,.5],[62,.5],[54,1],[56,1],[61,.5],[59,.5],[50,1],[52,1],[59,.5],[57,.5],[49,1],[52,1],[57,3]],
+ "Für Elise (Beethoven)":[[64,.5],[63,.5],[64,.5],[63,.5],[64,.5],[59,.5],[62,.5],[60,.5],[57,1.5],[48,.5],[52,.5],[57,.5],[59,1.5],[52,.5],[56,.5],[59,.5],[60,1.5]]
+};
+const EARSONGS = [
+ ["Seven Nation Army (White Stripes)","riff"],["Smoke on the Water (Deep Purple)","riff"],["Lang zal hij leven","begin"],["Happy Birthday","begin"],
+ ["Ode to Joy (Beethoven)","eerste regel"],["Jingle Bells","refrein"],["Come As You Are (Nirvana)","riff"],["Iron Man (Black Sabbath)","riff"],
+ ["Nokia-ringtone",""],["Super Mario-thema","eerste regel"],["Tetris-thema","eerste regel"],["Star Wars-hoofdthema","eerste regel"],
+ ["HERHAAL","Speel 3 melodieën die je al gevonden hebt, zonder te zoeken"],
+ ["Pirates of the Caribbean","eerste regel"],["Für Elise (Beethoven)","eerste regel"],["Pink Panther","eerste regel"],["Mission Impossible","eerste regel"],
+ ["Game of Thrones","intro"],["Harry Potter: Hedwig's Theme","eerste regel"],
+ ["HERHAAL","Speel 3 melodieën die je al gevonden hebt, zonder te zoeken"],
+ ["Another One Bites the Dust (Queen)","baslijn"],["Sunshine of Your Love (Cream)","riff"],["Wilhelmus","eerste regel"],
+ ["Free Fallin' (Mayer-versie)","refrein, zanglijn"],["Gravity (John Mayer)","eerste zangregel"],["Waiting on the World to Change (John Mayer)","refrein"],
+ ["HERHAAL","Speel 3 melodieën die je al gevonden hebt, zonder te zoeken"],
+ ["Slow Dancing in a Burning Room (John Mayer)","refrein"],["Daughters (John Mayer)","refrein"],["Your Body Is a Wonderland (John Mayer)","refrein"],["Who Says (John Mayer)","refrein"],
+ ["EIGEN KEUZE","Een nummer dat je deze week vaak hoorde"],["EIGEN KEUZE","Een nummer dat je deze week vaak hoorde"],["EIGEN KEUZE","Een nummer dat je deze week vaak hoorde"],
+ ["TEST","Kies 3 nummers uit deze lijst en speel ze zonder te zoeken"]
+];
+const IVPLAN = [
+ {id:"lv1", w:[1,2], title:"Level 1: kleine majeur- en reine intervallen", en:"small major & perfect intervals",
+  ivs:"Prime (unison), grote secunde (major 2nd), grote terts (major 3rd), kwart (perfect 4th)",
+  lv:[["1","3:17"]],
+  songs:"Grote secunde: begin van You Really Got Me (The Kinks). Grote terts: baslijn Ob-La-Di Ob-La-Da. Kwart: Smells Like Teen Spirit.",
+  why:"Prime = twee keer dezelfde noot. Dat ken je al van je noot-zoek-oefening.",
+  tip:["Zing de toonladder omhoog vanaf de lage noot: do-re = grote secunde, do-re-mi = grote terts, do-re-mi-fa = kwart. Tel hoeveel stapjes je nodig hebt om bij de hoge noot te komen.",
+       "Grote secunde: buurnoten, klinkt als een stapje in een melodie. Omhoog: Hap-py BIRTH-day. Omlaag: Ma-ry (Mary Had a Little Lamb).",
+       "Grote terts: helder en blij. Omhoog: Oh When the Saints. Omlaag: Swing Low, Sweet Chariot.",
+       "Kwart: open, hol, een echte sprong. Omhoog: Here Comes the Bride of Amazing Grace. Omlaag: begin van Eine kleine Nachtmusik.",
+       "Samen gespeeld: secunde schuurt, terts klinkt zoet, kwart klinkt leeg."]},
+ {id:"lv2", w:[3,4], title:"Level 2 en 3: grote majeur- en reine intervallen", en:"large major & perfect intervals",
+  ivs:"Kwint (perfect 5th), grote sext (major 6th), grote septiem (major 7th), octaaf (octave)",
+  lv:[["2","9:16"],["3","15:16"]],
+  songs:"Kwint: Crazy Train. Grote sext: Two of Us. Grote septiem: refrein van Take on Me. Octaaf: My Sharona.",
+  why:"Level 3 voegt geen nieuwe vormen toe: het mixt alles uit level 1 en 2. Doe level 2 tot het lukt, dan level 3."},
+ {id:"lv3", w:[5,6], title:"Level 4: kleine mineur-intervallen", en:"small minor intervals",
+  ivs:"Kleine secunde (minor 2nd), kleine terts (minor 3rd), plus herhaling van de kwart",
+  lv:[["4","20:19"]],
+  songs:"Kleine secunde: begin van Misirlou (Dick Dale). Kleine terts: Smoke on the Water.",
+  why:"De kleine terts is hét mineur- en bluesgeluid. Let op het verschil met de grote terts uit level 1."},
+ {id:"lv4", w:[7,8], title:"Level 5 en 6: grote mineur-intervallen", en:"large minor intervals",
+  ivs:"Kleine sext (minor 6th), kleine septiem (minor 7th), plus kwint en octaaf",
+  lv:[["5","25:50"],["6","31:22"]],
+  songs:"Kleine sext: In My Life. Kleine septiem: Can't Stop (RHCP).",
+  why:"De kleine septiem zit in elk bluesakkoord (A7, D7, E7). Level 6 mixt alle mineur- en reine intervallen."},
+ {id:"lv5", w:[9,12], title:"Level 7, 8 en 9: per soort, plus de tritonus", en:"perfect, imperfect consonant & dissonant intervals",
+  ivs:"Level 7: reine intervallen. Level 8: tertsen en sexten. Level 9: secundes, septiemen en de nieuwe tritonus (tritone, b5)",
+  lv:[["7","36:25"],["8","41:28"],["9","46:31"]],
+  songs:"Tritonus: YYZ (Rush). Dit is de blue note in de blues.",
+  why:"Nu worden groot en klein door elkaar gevraagd. Luister naar hoe 'zacht' of 'schurend' het samen klinkt."},
+ {id:"lv6", w:[13,20], title:"Level 10: alles door elkaar", en:"all chromatic intervals",
+  ivs:"Alle 12 intervallen",
+  lv:[["10","51:48"]],
+  songs:"Gebruik de herkenningsliedjes van de eerdere levels als geheugensteun.",
+  why:"De eindbaas. Blijf deze een paar keer per week doen; het is ongeveer 10 minuten."}
+];
+// vormen: grondtoon op de A-snaar, 5e fret (D). p = [snaren hoger, fretten verschil]; tweede positie = alternatief
+const DG = {
+ lv1:[{n:"Prime",en:"unison / 1st",s:0,p:[[-1,5]]},{n:"Grote secunde",en:"major 2nd",s:2,p:[[0,2]]},{n:"Grote terts",en:"major 3rd",s:4,p:[[0,4],[1,-1]]},{n:"Kwart",en:"perfect 4th",s:5,p:[[1,0]]}],
+ lv2:[{n:"Kwint",en:"perfect 5th",s:7,p:[[1,2]]},{n:"Grote sext",en:"major 6th",s:9,p:[[2,-1]]},{n:"Grote septiem",en:"major 7th",s:11,p:[[2,1]]},{n:"Octaaf",en:"octave",s:12,p:[[2,2]]}],
+ lv3:[{n:"Kleine secunde",en:"minor 2nd",s:1,p:[[0,1]]},{n:"Kleine terts",en:"minor 3rd",s:3,p:[[0,3],[1,-2]]}],
+ lv4:[{n:"Kleine sext",en:"minor 6th",s:8,p:[[2,-2]]},{n:"Kleine septiem",en:"minor 7th",s:10,p:[[2,0]]}],
+ lv5:[{n:"Tritonus (b5)",en:"tritone",s:6,p:[[1,1]]}]
+};
+function fretSvg(d){
+  const F0=3, NF=8, W=180, H=86, x0=14, y0=8, fw=(W-x0-6)/NF, sh=(H-y0-20)/5;
+  const sy = i => y0 + (5-i)*sh;           // i: 0 = lage E ... 5 = hoge E (hoge E boven, zoals in tab)
+  const fx = f => x0 + (f-F0+0.5)*fw;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(d.n)+' vorm">';
+  for(let k=0;k<=NF;k++) s += '<line x1="'+(x0+k*fw)+'" y1="'+y0+'" x2="'+(x0+k*fw)+'" y2="'+sy(0)+'" class="fl"/>';
+  for(let i=0;i<6;i++) s += '<line x1="'+x0+'" y1="'+sy(i)+'" x2="'+(x0+NF*fw)+'" y2="'+sy(i)+'" class="st"/>';
+  [3,5,7,9].forEach(f => { if(f>=F0 && f<F0+NF) s += '<text x="'+fx(f)+'" y="'+(H-2)+'" class="fn">'+f+'</text>'; });
+  s += '<circle cx="'+fx(5)+'" cy="'+sy(1)+'" r="6.5" class="root"/><text x="'+fx(5)+'" y="'+(sy(1)+3.2)+'" class="rt">R</text>';
+  d.p.forEach((q,j) => { s += '<circle cx="'+fx(5+q[1])+'" cy="'+sy(1+q[0])+'" r="6.5" class="'+(j? 'alt':'tgt')+'"/>'; });
+  return s + '</svg>';
+}
+function dgHtml(id){
+  const list = DG[id]; if(!list) return '';
+  return '<div class="dgs">'+list.map(d => '<div class="dg"><div class="dgt"><span><b>'+esc(d.n)+'</b><span class="en">'+esc(d.en)+'</span></span><button type="button" class="chip" data-ivs="'+d.s+'" aria-label="Speel '+esc(d.n)+'">▶</button></div>'+
+    '<button type="button" class="dgbox" aria-label="Toon vorm '+esc(d.n)+'">'+fretSvg(d)+'<span class="dgq">?<small>klik om te tonen</small></span></button></div>').join("")+'</div>';
+}
+function T(s){ const i = s.indexOf(" ¦ "); return i<0 ? esc(s) : esc(s.slice(0,i))+' <span class="en">'+esc(s.slice(i+3))+'</span>'; }
+const GLOSS = [["toonladder","scale"],["pentatonische toonladder","pentatonic scale"],["mineur / majeur","minor / major"],["patroon / vorm","shape, box, position"],["grondtoon","root (note)"],["akkoord","chord"],["akkoordenschema","chord progression"],["drieklank","triad"],["toonsoort","key"],["maat","bar / measure"],["12-maats blues","12-bar blues"],["halve toon / hele toon","half step / whole step"],["kruis / mol","sharp / flat"],["interval","interval"],["prime","unison"],["secunde, terts","2nd, 3rd"],["kwart, kwint","4th, 5th"],["sext, septiem","6th, 7th"],["octaaf","octave"],["tritonus","tritone / flat five"],["doeltoon","target note"],["versiering","embellishment"],["hamer-aan / aftrekken","hammer-on / pull-off"],["glijden","slide"],["snaar / fret / hals","string / fret / neck"],["aanslaghand","picking / strumming hand"],["vingerzetting","fingering"],["riff / lick","riff / lick"],["op gehoor","by ear"],["uitschrijven","transcribing"]];
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
+const short = s => s.split(" ¦ ")[0];
+const today = () => dkey(new Date());
+const dayId = (d,k) => "day:"+d+":"+k;
+const DAYK = ["ear","iv","fret","tech"];
+function scaled(e){ const f = state.months/12; const a = Math.round((e.w[0]-1)*f)+1; return [a, Math.max(a, Math.round(e.w[1]*f))]; }
+function overlap(items, a, b){ return items.filter(e => { const r = scaled(e); return r[0] <= b && r[1] >= a; }); }
+
+/* ---------- oortraining: data ---------- */
+function earItems(){
+  const items = []; let n = 0;
+  EARBLOCKS.forEach((b,bi) => { for(let i=0;i<b.days;i++){ n++; items.push({id:"ob"+n, day:n, block:bi}); } });
+  let sn = 0; EARSONGS.forEach(s => { n++; sn++; items.push({id:"os"+sn, day:n, song:s}); });
+  return items;
+}
+const SPECIAL = /^(HERHAAL|EIGEN KEUZE|TEST)$/;
+function earLabel(x){
+  if(x.song){ const s = x.song; return SPECIAL.test(s[0]) ? {label: s[0].charAt(0)+s[0].slice(1).toLowerCase(), sub: s[1]} : {label: s[0], sub: s[1]}; }
+  return {label: EARBLOCKS[x.block].title, sub: ""};
+}
+function earAct(x){
+  if(!x.song || SPECIAL.test(x.song[0])) return "";
+  return MEL[x.song[0]] ? '<button type="button" class="chip" data-mel="'+esc(x.song[0])+'" aria-label="Speel '+esc(x.song[0])+'">'+PLAY+' Speel af</button>'
+    : '<a class="chip yt" href="https://www.youtube.com/results?search_query='+encodeURIComponent(x.song[0])+'" target="_blank" rel="noopener">'+PLAY+' YouTube</a>';
+}
+const EASIER = '<details class="easier"><summary><b>Gaat het te makkelijk?</b></summary><ol><li>Speel de hele melodie in plaats van alleen het begin.</li><li>Speel hem nog een keer vanaf een andere startnoot, op een andere snaar (Justin bij 1:58).</li><li>Speel hem over twee snaren in plaats van één.</li><li>Doe twee melodieën per dag.</li></ol></details>';
+
+function renderEarDaily(){
+  const items = earItems(), next = items.findIndex(x => !isDone(x.id)), doneN = items.filter(x=>isDone(x.id)).length;
+  const row = x => { const ok = isDone(x.id), cur = items.indexOf(x)===next, L = earLabel(x);
+    return '<label class="ed'+(ok?' ok':'')+(cur?' cur':'')+'" for="ed-'+x.id+'"><input type="checkbox" id="ed-'+x.id+'" data-ear="'+x.id+'"'+(ok?' checked':'')+'><span class="dn num">'+(x.song ? '#'+(x.day-EARBLOCKS.length) : 'Stap '+x.day)+'</span><span class="dt">'+T(L.label)+(L.sub?' <small>'+esc(L.sub)+'</small>':'')+(cur?' <span class="tag">vandaag</span>':'')+'</span>'+earAct(x)+'</label>'; };
+  let h = '<div class="edhead"><span class="num"><b>'+doneN+'</b> van '+items.length+'</span><div class="bar"><i style="width:'+(doneN/items.length*100)+'%"></i></div></div>';
+  h += '<p class="grp">Stap 1–3 · basis: noten vinden <a class="chip yt" style="margin-left:6px" href="'+tlink("ErMMQiKmNoU","2:24")+'" target="_blank" rel="noopener">'+PLAY+' uitleg</a></p><p class="hint" style="margin:0 0 4px">Een stap mag meer dan één dag duren. Vink hem af als je het doel haalt.</p>'+items.filter(x=>!x.song).map(x => row(x)+'<p class="hint" style="margin:0 0 6px 80px;font-size:.84rem"><b>Door als:</b> '+esc(EARBLOCKS[x.block].pass)+'</p>').join("");
+  h += '<p class="grp">Daarna · melodieën zoeken <a class="chip yt" style="margin-left:6px" href="'+tlink("JshGz3DIscU","0:50")+'" target="_blank" rel="noopener">'+PLAY+' uitleg</a></p>'+items.filter(x=>x.song).map(row).join("");
+  h += EASIER;
+  $("earDaily").innerHTML = h;
+}
+
+/* ---------- intervallen ---------- */
+function ivBody(p){
+  return '<p class="ivs">'+esc(p.ivs)+'</p>'+dgHtml(p.id)+
+    '<div class="lvl-links">'+p.lv.map(l=>'<a class="chip yt" href="'+tlink("W1lN1qdrCtY",l[1])+'" target="_blank" rel="noopener">'+PLAY+' Video level '+l[0]+' <span class="muted num">'+l[1]+'</span></a>').join("")+'</div>'+
+    (p.tip ? '<div class="ivtip"><b>Verschil horen</b><ul>'+p.tip.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>' : '')+
+    '<p class="ivsong"><b>Herkenning:</b> '+esc(p.songs)+'</p><p class="ivwhy">'+esc(p.why)+'</p>';
+}
+const IVNOTE = '<p class="ivnote">In de diagrammen staat de hoge E-snaar bovenaan, net als in tab. R is de grondtoon (A-snaar, 5e fret), de gevulde stip het interval, de open stip een tweede plek voor hetzelfde interval. ▶ speelt de twee noten na elkaar en dan samen. Gaat een vorm op of over de B-snaar, schuif de hoge noot dan één fret omhoog.</p>';
+function renderIvPlan(){
+  const curIv = IVPLAN.findIndex(p => !isDone(p.id));
+  $("ivPlan").innerHTML = IVPLAN.map((p,i) => { const r = scaled(p), ok = isDone(p.id);
+    return '<div class="ivc'+(ok?' ok':'')+(i===curIv?' cur':'')+'"><span class="w num">'+(i===curIv?'NU · ':'')+'week '+r[0]+'–'+r[1]+'</span><h3>'+esc(p.title)+' <span class="en">'+esc(p.en)+'</span></h3><p class="ivs">'+esc(p.ivs)+'</p>'+
+      '<label class="done" for="cb-'+p.id+'"><input type="checkbox" id="cb-'+p.id+'" data-iv="'+p.id+'"'+(ok?' checked':'')+'> Gehaald: 12 van 15 goed</label></div>'; }).join("")+
+    '<p class="ivnote">De vormen, tips en de quiz voor je huidige level staan bij Vandaag, blok 2.</p>';
+}
+
+/* ---------- vandaag ---------- */
+function streakDays(){
+  const anyOn = d => DAYK.some(k => isDone(dayId(d,k)));
+  let d = new Date(), n = 0; if(!anyOn(dkey(d))) d.setDate(d.getDate()-1);
+  while(anyOn(dkey(d)) && n < 1000){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function renderToday(S, ci, wn, total){
+  const td = today();
+  let dn = 0;
+  document.querySelectorAll(".daychk").forEach(b => { const on = isDone(dayId(td, b.dataset.day)); if(on) dn++; b.setAttribute("aria-pressed", String(on)); b.closest(".blk").classList.toggle("done", on); });
+  $("dayDots").innerHTML = DAYK.map(k => '<i class="'+(isDone(dayId(td,k))?'on':'')+'"></i>').join("");
+  $("dayCount").textContent = dn+" van 4 blokken";
+  let dt = ""; try{ dt = new Date().toLocaleDateString("nl-NL",{weekday:"long", day:"numeric", month:"long"}); }catch(e){}
+  $("todayDate").textContent = dt + " · week " + Math.min(wn,total) + " van " + total;
+
+  /* 1 oor */
+  const items = earItems(), ni = items.findIndex(x => !isDone(x.id));
+  if(ni < 0){
+    $("earTitle").textContent = "Alle melodieën gedaan";
+    $("tEar").innerHTML = '<p class="lead">Kies nu elke dag zelf een melodie die je die week vaak hoorde, en zoek hem op.</p>';
+  } else {
+    const x = items[ni], L = earLabel(x), doneN = items.filter(y=>isDone(y.id)).length;
+    const meta = '<div class="meta"><span class="num">'+(x.song ? 'Melodie '+(x.day-EARBLOCKS.length)+' van '+(items.length-EARBLOCKS.length) : 'Basisstap '+x.day+' van '+EARBLOCKS.length)+'</span><div class="bar" style="max-width:160px"><i style="width:'+(doneN/items.length*100)+'%"></i></div><button type="button" class="linkbtn" data-goto="oor">Hele lijst</button></div>';
+    if(!x.song){
+      const B = EARBLOCKS[x.block];
+      $("earTitle").innerHTML = "Basis: "+T(B.title);
+      $("tEar").innerHTML = '<div class="cols"><div><p class="lead">'+esc(B.how)+'</p><div class="check"><b>Door als:</b> '+esc(B.pass)+'</div><p class="hint">Gebruik de teller in de noten-speler hieronder. Lukt het nog niet? Doe deze stap morgen gewoon nog een keer; dat mag een paar dagen duren.</p>'+
+        '<div class="btnrow"><button class="btn" type="button" data-earok="'+x.id+'">'+CHECK.replace('<svg','<svg style="stroke:currentColor;fill:none;stroke-width:3;width:17px;height:17px"')+'Gehaald, volgende stap</button></div>'+meta+'</div>'+
+        '<div><p class="lbl">Zo zoek je (YourGuitarSage)</p><ul class="watch">'+EARWARM.map(w=>'<li><a class="ts" href="'+tlink("ErMMQiKmNoU",w[0])+'" target="_blank" rel="noopener">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul></div></div>';
+      if(renderToday._blk !== x.block){ renderToday._blk = x.block; $("ntDet").open = true; setCount(B.count); }
+    } else {
+      const sp = SPECIAL.test(x.song[0]);
+      $("earTitle").textContent = sp ? L.label : "Melodie van vandaag";
+      $("tEar").innerHTML = '<div class="song"><div><div class="sname">'+esc(sp ? L.sub : L.label)+'</div>'+(!sp && L.sub ? '<small>'+esc(L.sub)+'</small>' : '')+'</div><div class="acts">'+earAct(x)+'</div></div>'+
+        '<p class="hint" style="margin-bottom:0">Luister hem eerst, neurie hem en zoek hem dan op één snaar vanaf je startnoot. Lukt hij niet binnen 5 minuten? Probeer hem morgen opnieuw.</p>'+
+        '<div class="btnrow"><button class="btn" type="button" data-earok="'+x.id+'">Gelukt, volgende melodie</button><a class="btn ghost" href="'+tlink("JshGz3DIscU","0:50")+'" target="_blank" rel="noopener">Uitleg (Justin)</a></div>'+meta+EASIER;
+    }
+  }
+
+  /* 2 intervallen */
+  const cv = IVPLAN.find(p => !isDone(p.id));
+  if(!cv){ $("ivTitle").textContent = "Alle levels gehaald"; $("tIv").innerHTML = '<p class="lead">Blijf af en toe de quiz op level 10 doen, zodat het blijft hangen.</p>'; }
+  else {
+    $("ivTitle").innerHTML = esc(cv.title)+' <span class="en">'+esc(cv.en)+'</span>';
+    $("tIv").innerHTML = ivBody(cv)+'<p class="hint" style="margin:14px 0 0">Haal je in de quiz of de video 12 van de 15, een paar dagen achter elkaar? Dan ben je klaar voor het volgende level.</p><div class="btnrow" style="margin-top:8px"><button class="btn" type="button" data-ivok="'+cv.id+'">Level gehaald, volgende</button></div>'+IVNOTE;
+  }
+
+  /* 3 fretboard (+ theorie) */
+  const fi = laneIdx(FRET, wn), F = FRET[Math.max(0,fi)];
+  $("fretTitle").innerHTML = T(F.title);
+  let fh = '<div class="cols"><div><p class="lead">'+esc(F.what)+'</p>'+vidT(F.v, F.t, F.vt, "Start op "+F.t+" · opent op YouTube")+
+    (F.extra ? '<div class="extras">'+vid(F.extra[0], F.extra[1], "Extra", "mini")+'</div>' : '')+'</div>'+
+    '<div>'+(F.watch ? '<p class="lbl">Volg in de video</p><ul class="watch">'+F.watch.map(x=>'<li><a class="ts" href="'+tlink(F.v,x[0])+'" target="_blank" rel="noopener">'+x[0]+'</a><span>'+esc(x[1])+'</span></li>').join("")+'</ul>' : '')+'</div></div>';
+  const ti = laneIdx(THEORY, wn);
+  if(ti >= 0){ const Th = THEORY[ti];
+    fh += '<details class="tool"><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 1.5zM4 19.5A2 2 0 0 0 6 21h14"/></svg></span><span>Eén keer deze week: theorie <small>· ± 10 min</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+      '<h3 style="margin-bottom:6px">'+T(Th.title)+'</h3><p>'+esc(Th.what)+'</p>'+vidT(Th.v, Th.t, Th.vt, "Start op "+Th.t)+
+      (Th.watch ? '<ul class="watch" style="margin-top:12px">'+Th.watch.map(x=>'<li><a class="ts" href="'+tlink(Th.v,x[0])+'" target="_blank" rel="noopener">'+x[0]+'</a><span>'+esc(x[1])+'</span></li>').join("")+'</ul>' : '')+
+      (Th.task ? '<div class="check"><b>Opdracht:</b> '+esc(Th.task)+'</div>' : '')+
+      (Th.extra ? vid(Th.extra[0], Th.extra[1], "Extra", "mini") : '')+'</div></details>';
+  }
+  $("tFret").innerHTML = fh;
+
+  /* 4 les */
+  if(ci < 0){
+    $("techKicker").textContent = "Alle lessen klaar"; $("techTitle").textContent = "Je hebt de hele route afgerond";
+    $("tTech").innerHTML = '<p class="lead">Kies nu zelf nummers, zoek ze uit op gehoor en improviseer erover. Daar was het allemaal voor.</p>';
+  } else {
+    const s = ALL[ci];
+    $("techKicker").textContent = "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
+    $("techTitle").innerHTML = T(s.title);
+    $("tTech").innerHTML = '<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
+      (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
+      '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
+      '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
+      (s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+
+      '<button class="btn" type="button" data-finish="'+s.id+'">Ik kan dit, volgende les</button>'+
+      (ALL[ci+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(ALL[ci+1].title))+(ALL[ci+2]?', dan '+esc(short(ALL[ci+2].title)):'')+'. <button type="button" class="linkbtn" data-goto="plan">Jaarplan</button></p>' : '')+
+      '</div></div>';
+  }
+}
+
+/* ---------- jaarplan ---------- */
+function renderPlan(S, ci, planIdx){
+  const openNow = new Set(Array.from(document.querySelectorAll("details.s[open]")).map(d=>d.dataset.id));
+  let h = "";
+  PHASES.forEach(p => {
+    const first = S[p.steps[0].id][0], last = S[p.steps[p.steps.length-1].id][1];
+    const isCur = ci>=0 && p.steps.includes(ALL[ci]), past = p.steps.every(s=>isDone(s.id));
+    const ear = overlap(EAR, first, last).map(e=>short(e.title)), iv = overlap(IVPLAN, first, last).map(e=>e.title.split(":")[0]),
+          fr = overlap(FRET, first, last).map(e=>short(e.title)), th = overlap(THEORY, first, last).map(e=>short(e.title));
+    h += '<div class="phase'+(isCur?' cur':'')+(past?' past':'')+'"><div class="ph"><span class="n">'+(past?'✓':p.n)+'</span><div><h2>'+T(p.title)+'</h2><span class="w">week '+first+'–'+last+'</span></div>'+(isCur?'<span class="tag c-tech">Nu</span>':'')+'</div>'+
+      '<p class="phase-why">'+esc(p.why)+'</p>'+
+      '<div class="daily"><div class="dl c-ear"><b>1 Oortraining</b><span>'+esc(ear.join(" → ")||"—")+'</span></div>'+
+      '<div class="dl c-iv"><b>2 Intervallen</b><span>'+esc(iv.length ? iv.join(" → ") : "Af en toe de quiz op level 10")+'</span></div>'+
+      '<div class="dl c-fret"><b>3 Fretboard</b><span>'+esc(fr.join(" → "))+'</span>'+(th.length?'<span class="th"><b>Theorie, 1× per week</b>'+esc(th.join(" → "))+'</span>':'')+'</div></div>'+
+      '<p class="techl">4 Lessen</p><ol class="tl">';
+    p.steps.forEach(s => {
+      const i = ALL.indexOf(s), ok = isDone(s.id), cur = i===ci;
+      h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'NU · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
+        '<div class="sb"><div><p style="margin-top:0">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
+        (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+'</div>'+
+        '<div>'+watchList(s)+keepList(s)+'<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
+        '<label class="done" for="cb-'+s.id+'"><input type="checkbox" id="cb-'+s.id+'" data-step="'+s.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div>'+
+        (s.tab ? '<div class="full"><p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre></div>' : '')+
+        '</div></details></li>';
+    });
+    h += '</ol></div>';
+  });
+  $("planList").innerHTML = h;
+}
+
+/* ---------------- state ---------------- */
+const KEY = "bluesroad.v2";
+const pad = n => String(n).padStart(2,"0");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function fresh(){ return {done:{}, months:12, start:dkey(new Date()), set_t:0}; }
+let state = fresh();
+const SEED = {"done":{"ob1":{"on":true,"t":1795798938229},"ob2":{"on":false,"t":1795805442901}},"months":12,"set_t":0,"start":"2026-11-19"};
+try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = Object.assign(fresh(), JSON.parse(JSON.stringify(SEED)));
+     if(false){ const old = JSON.parse(localStorage.getItem("bluesroad.v1")||"null"); if(old){ state.start = old.start||state.start; state.months = old.months||12; } } }catch(e){}
+
+let cloudRef = null, busy = false, dirty = false, tmr = null;
+function idbPut(v){ try{ const o = indexedDB.open("bluesroad", 1); o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onsuccess = () => { try{ o.result.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(v)), "state"); }catch(e){} }; }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} idbPut(state); if(cloudRef){ dirty = true; clearTimeout(tmr); tmr = setTimeout(flush, 1000); } }
+async function flush(){
+  if(!cloudRef || busy || !dirty) return; busy = true; dirty = false;
+  try{ await cloudRef.set({state: JSON.parse(JSON.stringify(state)), updatedAt: Date.now()}); setSync("Opgeslagen in je account"); }
+  catch(e){ setSync("Opslaan in je account lukte niet, wel in deze browser"); }
+  busy = false; if(dirty) flush();
+}
+function merge(r){
+  if(!r) return;
+  for(const k in (r.done||{})){ if(!state.done[k] || (r.done[k].t||0) > (state.done[k].t||0)) state.done[k] = r.done[k]; }
+  if((r.set_t||0) > (state.set_t||0)){ state.months = r.months; state.start = r.start; state.set_t = r.set_t; }
+}
+function setSync(t){ document.getElementById("sync").textContent = t; }
+async function initCloud(){
+  if(!window.claude || typeof window.claude.use !== "function") return;
+  try{
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!db || !user) return; const uid = await user.id(); if(!uid) return;
+    const ref = db.doc("data/users/" + uid + "/plan");
+    setSync("Voortgang ophalen…");
+    const snap = await Promise.race([ref.get(), new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+    if(snap.exists){ const d = snap.data(); merge(d && d.state); }
+    cloudRef = ref; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    render(); dirty = true; flush();
+  }catch(e){ setSync("Je voortgang staat op dit apparaat"); }
+}
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isDone = id => !!(state.done[id] && state.done[id].on);
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),3000); }
+function parseDay(k){ const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); }
+function weekNo(){ return Math.max(1, Math.floor((new Date()-parseDay(state.start))/86400000/7)+1); }
+function sched(){
+  const f = state.months/12; let w = 0; const out = {};
+  ALL.forEach(s => { const from = Math.floor(w*f)+1; w += s.w; const to = Math.max(from, Math.round(w*f)); out[s.id] = [from,to]; });
+  return out;
+}
+const wl = r => r[0]===r[1] ? "week "+r[0] : "week "+r[0]+"–"+r[1];
+function curIdx(){ const i = ALL.findIndex(s => !isDone(s.id)); return i; }
+const sec = t => t.split(":").reduce((a,x)=>a*60+(+x),0);
+const tlink = (id,t) => YT(id) + (id.startsWith("http") ? "" : "&t=" + sec(t) + "s");
+function watchList(s){ return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
+function keepList(s){ return '<p class="lbl">Blijf herhalen</p><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>'; }
+function laneIdx(items, wn){ const f = state.months/12; if(wn < Math.round((items[0].w[0]-1)*f)+1) return -1; for(let i=0;i<items.length;i++){ if(wn <= Math.round(items[i].w[1]*f)) return i; } return items.length-1; }
+const playSvg = PLAY;
+function vid(id, title, sub, cls){ return '<a class="vid '+(cls||'')+'" href="'+YT(id)+'" target="_blank" rel="noopener"><span class="p">'+playSvg+'</span><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></a>'; }
+function vidT(id, t, title, sub){ return '<a class="vid" href="'+tlink(id,t)+'" target="_blank" rel="noopener"><span class="p">'+playSvg+'</span><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></a>'; }
+
+
+/* ---------------- punten, reeks, levels ---------------- */
+const GOAL = 40;
+const XPW = {day:10, ear:20, iv:50, step:100};
+const LEVELS = [[0,"Zolderkamer"],[150,"Kampvuur"],[400,"Open podium"],[800,"Kroegoptreden"],[1400,"Bluesclub"],[2200,"Clubtour"],[3200,"Festivalpodium"],[4500,"Where the Light Is"]];
+function xpByDay(){
+  const m = {}; const add = (d,n) => { m[d] = (m[d]||0) + n; };
+  for(const k in state.done){ const r = state.done[k]; if(!r || !r.on) continue;
+    if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
+    else if(k.startsWith("xpx:")) add(k.slice(4), r.v||0);
+    else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
+    else if(/^lv\d$/.test(k)) add(dkey(new Date(r.t)), XPW.iv);
+    else if(/^[a-f]\d$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
+  }
+  return m;
+}
+function addXp(n, msg){
+  const k = "xpx:"+today(), before = xpByDay()[today()]||0, lvB = levelOf(totalXp());
+  const r = state.done[k] || {on:true, v:0}; state.done[k] = {on:true, t:Date.now(), v:(r.v||0)+n}; save(); renderStats();
+  afterXp(before, lvB, msg);
+}
+function afterXp(before, lvB, msg){
+  const now = xpByDay()[today()]||0, lvA = levelOf(totalXp());
+  if(lvA.i > lvB.i){ toast("Level omhoog! Je bent nu: "+lvA.name); celebrate(); }
+  else if(before < GOAL && now >= GOAL){ toast("Dagdoel gehaald! Je reeks staat op "+streakDays()+"."); celebrate(); }
+  else if(msg) toast(msg);
+}
+const totalXp = () => Object.values(xpByDay()).reduce((a,b)=>a+b,0);
+function levelOf(x){ let i = 0; LEVELS.forEach((L,j) => { if(x >= L[0]) i = j; }); const next = LEVELS[i+1]; return {i, n:i+1, name:LEVELS[i][1], from:LEVELS[i][0], to: next ? next[0] : null}; }
+function streakDays(){
+  const m = xpByDay(); let d = new Date(), n = 0; if(!m[dkey(d)]) d.setDate(d.getDate()-1);
+  while(m[dkey(d)] && n < 2000){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function bestStreak(){
+  const days = Object.keys(xpByDay()).filter(d=>xpByDay()[d]>0).sort(); let best = 0, run = 0, prev = null;
+  days.forEach(d => { const t = parseDay(d); if(prev && (t - prev) <= 86400000*1.5) run++; else run = 1; best = Math.max(best, run); prev = t; });
+  return best;
+}
+const ACH = [
+ {id:"s3", t:"Op gang", d:"3 dagen op rij geoefend", ok:s=>s.best>=3},
+ {id:"s7", t:"Een hele week", d:"7 dagen op rij", ok:s=>s.best>=7},
+ {id:"s30", t:"Gewoonte", d:"30 dagen op rij", ok:s=>s.best>=30},
+ {id:"s100", t:"Onstopbaar", d:"100 dagen op rij", ok:s=>s.best>=100},
+ {id:"basis", t:"Oor aan", d:"De 3 basisstappen gehaald", ok:()=>["ob1","ob2","ob3"].every(isDone)},
+ {id:"mel10", t:"Melodiejager", d:"10 melodieën gevonden", ok:()=>Object.keys(state.done).filter(k=>/^os\d+$/.test(k)&&isDone(k)).length>=10},
+ {id:"lv1", t:"Intervallen", d:"Je eerste interval-level gehaald", ok:()=>isDone("lv1")},
+ {id:"perfect", t:"Perfect gehoor", d:"15 van 15 in de interval-quiz", ok:()=>isDone("ach:perfect")},
+ {id:"les1", t:"Eerste les", d:"Je eerste les afgerond", ok:()=>ALL.some(s=>isDone(s.id))},
+ {id:"blues", t:"Blues in de vingers", d:"Fase 2 afgerond", ok:()=>PHASES[1].steps.every(s=>isDone(s.id))},
+ {id:"barre", t:"Barré-baas", d:"De les barré-akkoorden afgerond", ok:()=>isDone("d0")},
+ {id:"xp1000", t:"1000 XP", d:"In totaal 1000 XP verdiend", ok:s=>s.total>=1000}
+];
+function renderStats(){
+  const m = xpByDay(), td = m[today()]||0, st = streakDays(), tot = totalXp(), L = levelOf(tot);
+  $("stStreak").querySelector("b").textContent = st; $("stStreak").classList.toggle("on", td>0);
+  $("stXp").querySelector("b").textContent = td+" XP";
+  $("stLvl").textContent = "Lv "+L.n;
+  const pct = Math.min(1, td/GOAL), C = 2*Math.PI*27;
+  $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
+  $("goalRing").classList.toggle("full", td>=GOAL);
+  $("goalXp").textContent = td; $("goalOf").textContent = "/ "+GOAL+" XP";
+  $("goalMsg").textContent = td>=GOAL ? "Dagdoel gehaald. Alles wat je nu nog doet is bonus." : td>0 ? "Nog "+(GOAL-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+GOAL+" XP vandaag. Blok 1 en 2 zijn al genoeg.");
+  $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0);
+  const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
+  const mx = Math.max(GOAL, ...days.map(d=>m[dkey(d)]||0));
+  $("weekBars").innerHTML = days.map(d => { const x = m[dkey(d)]||0, k = dkey(d)===today(); let lab = ""; try{ lab = d.toLocaleDateString("nl-NL",{weekday:"narrow"}); }catch(e){}
+    return '<div class="wb'+(k?' td':'')+(x>=GOAL?' full':'')+'" title="'+x+' XP"><span><i style="height:'+Math.round(x/mx*100)+'%"></i></span><small>'+lab+'</small></div>'; }).join("");
+  // prestaties
+  const S = {best: Math.max(bestStreak(), st), total: tot};
+  $("lvlName").textContent = "Level "+L.n+": "+L.name;
+  $("lvlTxt").textContent = L.to ? (tot-L.from)+" / "+(L.to-L.from)+" XP naar "+LEVELS[L.i+1][1] : "Hoogste level bereikt";
+  $("lvlBar").style.width = (L.to ? (tot-L.from)/(L.to-L.from)*100 : 100)+"%";
+  $("statTot").textContent = tot; $("statBest").textContent = S.best;
+  $("achList").innerHTML = ACH.map(a => { const ok = a.ok(S); return '<div class="ach'+(ok?' ok':'')+'"><span class="medal">'+(ok?STARI:LOCKI)+'</span><div><b>'+esc(a.t)+'</b><small>'+esc(a.d)+'</small></div></div>'; }).join("");
+}
+const STARI = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const LOCKI = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function celebrate(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.createElement("canvas"); c.className = "confetti"; document.body.appendChild(c);
+  const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext("2d");
+  const cols = ["#2f4fd8","#7b3fd4","#0c8577","#c0661a","#1d8657","#f2b134"];
+  const P = Array.from({length:140}, () => ({x:W/2+(Math.random()-.5)*80, y:H*.35, vx:(Math.random()-.5)*12, vy:-Math.random()*12-4, r:Math.random()*6+4, c:cols[Math.floor(Math.random()*cols.length)], a:Math.random()*6}));
+  let f = 0; (function step(){ x.clearRect(0,0,W,H); P.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2); x.restore(); });
+    if(++f < 110) requestAnimationFrame(step); else c.remove(); })();
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
+  const doneN = ALL.filter(s=>isDone(s.id)).length;
+  $("ovDone").textContent = doneN; $("ovAll").textContent = ALL.length; $("ovBar").style.width = (doneN/ALL.length*100)+"%";
+  let planIdx = ALL.findIndex(s => wn <= S[s.id][1]); if(planIdx<0) planIdx = ALL.length-1;
+  let wtxt = "Week " + Math.min(wn,total) + "/" + total;
+  if(ci>=0){ if(planIdx > ci) wtxt += " · " + (planIdx-ci) + (planIdx-ci===1?" les":" lessen") + " achter, geen stress"; else if(planIdx < ci) wtxt += " · voor op schema"; else wtxt += " · op schema"; }
+  $("ovWeek").textContent = wtxt;
+  renderToday(S, ci, wn, total);
+  renderPlan(S, ci, planIdx);
+  renderEarDaily(); renderIvPlan(); renderStats();
+  $("setMonths").value = String(state.months); $("setStart").value = state.start;
+}
+
+/* ---------------- tabbladen ---------------- */
+function showTab(name, scroll){
+  if(!$("p-"+name)) name = "vandaag";
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab===name)));
+  document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== "p-"+name);
+  try{ localStorage.setItem("bluesroad.tab", name); }catch(e){}
+  if(scroll !== false) window.scrollTo({top:0});
+}
+$("glossList").innerHTML = GLOSS.map(g => '<div><dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd></div>').join("");
+
+/* ---------------- events ---------------- */
+function setStep(id, on){
+  const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
+  state.done[id] = {on, t:Date.now()}; save(); render();
+  if(on && (levelOf(totalXp()).i > lv0.i || (b0 < GOAL && (xpByDay()[today()]||0) >= GOAL))){ afterXp(b0, lv0, null); return; }
+  if(on){ const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
+}
+function mark(id, on){ const b = xpByDay()[today()]||0, lv = levelOf(totalXp()); state.done[id] = {on, t:Date.now()}; save(); render(); if(on) afterXp(b, lv, null); }
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-tab]"); if(tb){ showTab(tb.dataset.tab); return; }
+  const go = e.target.closest("[data-goto]"); if(go){ showTab(go.dataset.goto); return; }
+  const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
+  const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on);
+    if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= GOAL; if(n===4){ toast("Alle vier gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(4-n)+" blok"+(4-n===1?"":"ken")+" te gaan."); } } return; }
+  const eo = e.target.closest("[data-earok]"); if(eo){ const g0 = (xpByDay()[today()]||0) >= GOAL; mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < GOAL) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
+  const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald! +50 XP"); celebrate(); return; }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.dataset.step) setStep(t.dataset.step, t.checked);
+  else if(t.dataset.ear){ mark(t.dataset.ear, t.checked); if(t.checked) toast("Afgevinkt."); }
+  else if(t.dataset.iv){ mark(t.dataset.iv, t.checked); iqLevel = iqDefault(); iqRenderLv(); if(t.checked) toast("Level afgevinkt!"); }
+  else if(t.id==="setMonths"){ state.months = +t.value; state.set_t = Date.now(); save(); render(); }
+  else if(t.id==="setStart" && t.value){ state.start = t.value; state.set_t = Date.now(); save(); render(); }
+});
+$("btnReset").addEventListener("click", () => $("dlg").classList.add("show"));
+$("dlgNo").addEventListener("click", () => $("dlg").classList.remove("show"));
+$("dlgYes").addEventListener("click", () => {
+  const now = Date.now(); const st = fresh(); for(const k in state.done) st.done[k] = {on:false, t:now}; st.set_t = now;
+  state = st; save(); $("dlg").classList.remove("show"); render(); toast("Alles gewist. Frisse start.");
+});
+
+/* ---------------- audio ---------------- */
+let AC = null;
+let audioUnlocked = false;
+function silentWav(){ const n=800, buf=new ArrayBuffer(44+n*2), v=new DataView(buf); const w=(o,s)=>{for(let i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,"RIFF"); v.setUint32(4,36+n*2,true); w(8,"WAVE"); w(12,"fmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,8000,true); v.setUint32(28,16000,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,"data"); v.setUint32(40,n*2,true);
+  let s=""; const u=new Uint8Array(buf); for(let i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return "data:audio/wav;base64,"+btoa(s); }
+function ensureAudio(){
+  try{
+    if(navigator.audioSession){ try{ navigator.audioSession.type = "playback"; }catch(e){} }
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state!=="running") AC.resume();
+    if(!audioUnlocked){
+      audioUnlocked = true;
+      // iPhone: een stil HTML-audiobestand zet het geluid op "media", zodat het ook klinkt als de stilschakelaar aan staat
+      try{ const el = new Audio(silentWav()); el.setAttribute("playsinline",""); el.loop = true; el.volume = 0.01; const p = el.play(); if(p && p.catch) p.catch(()=>{}); window._keepAlive = el; }catch(e){}
+      try{ const b = AC.createBuffer(1,1,22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); }catch(e){}
+    }
+  }catch(e){ AC = null; }
+  return AC;
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden && window._keepAlive){ try{ window._keepAlive.pause(); }catch(e){} } else if(!document.hidden && window._keepAlive && audioUnlocked){ const p = window._keepAlive.play(); if(p && p.catch) p.catch(()=>{}); } });
+const midiHz = m => 440*Math.pow(2,(m-69)/12);
+function pluck(midi, when, gain){
+  const ctx = AC; if(!ctx) return;
+  const sr = ctx.sampleRate, dur = 2.0, len = Math.floor(sr*dur), buf = ctx.createBuffer(1,len,sr), d = buf.getChannelData(0);
+  const period = sr/midiHz(midi), N = Math.floor(period), frac = period - N, L = N+1;
+  const ring = new Float32Array(L); for(let i=0;i<L;i++) ring[i] = Math.random()*2-1;
+  const c = (1-frac)/(1+frac); let apX = 0, apY = 0, idx = 0;
+  for(let i=0;i<len;i++){ const a = ring[idx], b = ring[(idx+1)%L]; let v = 0.5*(a+b)*0.996; const y = c*v + apX - c*apY; apX = v; apY = y; ring[idx] = y; d[i] = a; idx = (idx+1)%L; }
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 3000;
+  const g = ctx.createGain(); g.gain.value = gain||0.5;
+  src.connect(f).connect(g).connect(ctx.destination); src.start(when);
+}
+function playSeq(seq, beat){ if(!ensureAudio()) { toast("Geluid afspelen lukt niet in deze browser."); return; } let t = AC.currentTime + 0.08; seq.forEach(([m,du]) => { pluck(m, t); t += du*beat; }); }
+
+/* noten-speler */
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const OPEN = [[40,"lage E"],[45,"A"],[50,"D"],[55,"G"],[59,"B"],[64,"hoge E"]];
+let nCount = 1, nCur = [], nRange = 5; const REF = 52;
+function where(m){ return OPEN.filter(([o])=>m-o>=0 && m-o<=12).map(([o,n])=>n+"-snaar "+(m-o===0?"open":(m-o)+"e fret")).slice(0,3).join(", "); }
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-nrange]"); if(r){ nRange = +r.dataset.nrange; document.querySelectorAll("[data-nrange]").forEach(b=>b.setAttribute("aria-pressed", String(b===r))); return; }
+  const c = e.target.closest("[data-ncount]"); if(c){ nCount = +c.dataset.ncount; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(b===c))); return; }
+  const iv = e.target.closest("[data-ivs]"); if(iv){ e.preventDefault(); const s=+iv.dataset.ivs; if(!ensureAudio()){toast("Geluid afspelen lukt niet in deze browser.");return;} const t=AC.currentTime+0.08; pluck(50,t); pluck(50+s,t+0.6); pluck(50,t+1.4,0.4); pluck(50+s,t+1.4,0.4); return; }
+  const bx = e.target.closest(".dgbox"); if(bx){ bx.classList.toggle("rev"); return; }
+  const m = e.target.closest("[data-mel]"); if(m){ e.preventDefault(); playSeq(MEL[m.dataset.mel], 0.42); return; }
+});
+function applyHide(){ const on = $("hideShapes").checked; document.body.classList.toggle("hideshp", on); try{ localStorage.setItem("bluesroad.hideShapes", on?"1":"0"); }catch(e){} }
+try{ $("hideShapes").checked = localStorage.getItem("bluesroad.hideShapes")==="1"; }catch(e){}
+$("hideShapes").addEventListener("change", () => { document.querySelectorAll(".dgbox.rev").forEach(b=>b.classList.remove("rev")); applyHide(); });
+applyHide();
+function nPlay(){
+  const seq = nCur.map(x=>[x,1.1]);
+  if($("nRef").checked) seq.unshift([REF,1.1],[null,0.9]);
+  if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
+  let t = AC.currentTime + 0.08; seq.forEach(([m,du]) => { if(m!==null) pluck(m,t); t += du*0.75; });
+}
+/* interval-quiz */
+const IVN = ["Prime","Kleine secunde","Grote secunde","Kleine terts","Grote terts","Kwart","Tritonus","Kwint","Kleine sext","Grote sext","Kleine septiem","Grote septiem","Octaaf"];
+const IVE = ["unison","minor 2nd","major 2nd","minor 3rd","major 3rd","perfect 4th","tritone","perfect 5th","minor 6th","major 6th","minor 7th","major 7th","octave"];
+const IQSETS = {1:[2,4,5],2:[7,9,11,12],3:[0,2,4,5,7,9,11,12],4:[1,3,5],5:[7,8,10,12],6:[0,1,3,5,7,8,10,12],7:[0,5,7,12],8:[3,4,8,9],9:[1,2,6,10,11],10:[0,1,2,3,4,5,6,7,8,9,10,11,12]};
+let iqLevel = 1, iq = null;
+const IVTIP = {
+ 2:"Grote secunde: buurnoten, één stapje (do-re). Samen schuren ze een beetje. Omhoog: Hap-py BIRTH-day. Omlaag: Ma-ry (Mary Had a Little Lamb).",
+ 4:"Grote terts: helder en blij, twee stapjes (do-re-mi). Samen klinkt het zoet. Omhoog: Oh When the Saints. Omlaag: Swing Low, Sweet Chariot.",
+ 5:"Kwart: open en hol, een duidelijke sprong (do-re-mi-fa). Samen klinkt het leeg, als een signaal. Omhoog: Here Comes the Bride, Amazing Grace. Omlaag: begin van Eine kleine Nachtmusik."
+};
+function iqDefault(){ const map = {lv1:1,lv2:2,lv3:4,lv4:5,lv5:7,lv6:10}; const p = IVPLAN.find(p=>!isDone(p.id)); return p ? map[p.id] : 10; }
+function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>'<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'">L'+k+'</button>').join(""); }
+iqLevel = iqDefault(); iqRenderLv();
+function iqPlay(){ if(!iq) return; const q = iq.qs[iq.i]; if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
+  const t = AC.currentTime+0.08, lo = q.root, hi = q.root+q.s;
+  if(q.mode==="samen"){ pluck(lo,t,0.4); pluck(hi,t,0.4); } else if(q.mode==="stijgend"){ pluck(lo,t); pluck(hi,t+0.8); } else { pluck(hi,t); pluck(lo,t+0.8); } }
+function iqShow(){
+  const q = iq.qs[iq.i], set = IQSETS[iq.level];
+  $("iqBody").innerHTML = '<p class="iqq"><b>Vraag '+(iq.i+1)+' van 15</b> · '+q.mode+' · score '+iq.score+'</p><div class="iqa">'+set.map(s=>'<button type="button" data-iqa="'+s+'">'+IVN[s]+'<small>'+IVE[s]+'</small></button>').join("")+'</div>';
+  iqPlay();
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest("[data-iql]"); if(l){ iqLevel = +l.dataset.iql; iqRenderLv(); return; }
+  const a = e.target.closest("[data-iqa]"); if(a && iq && !iq.answered){
+    const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; if(ok){ iq.score++; addXp(2, null); }
+    document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
+    const last = iq.i===14;
+    $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed!':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
+  }
+  if(e.target.closest("#iqNext") && iq){
+    if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
+    else { const sc = iq.score; iq = null; $("iqAgain").disabled = true; addXp(sc>=12?15:5, sc>=12?'Quiz klaar: +'+(15)+' XP bonus':'Quiz klaar: +5 XP'); if(sc===15){ state.done['ach:perfect'] = {on:true,t:Date.now()}; save(); toast('Perfecte score! Prestatie ontgrendeld.'); celebrate(); }
+      $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(sc>=12?'Sterk! Haal je dit een paar dagen achter elkaar, vink dan het level af.':'Prima. Doe morgen nog een ronde; het zijn steeds nieuwe vragen.')+'</span></div>'; }
+  }
+});
+$("iqStart").addEventListener("click", () => {
+  const set = IQSETS[iqLevel], qs = [];
+  ["stijgend","dalend","samen"].forEach(mode => { for(let k=0;k<5;k++){ const s = set[Math.floor(Math.random()*set.length)]; qs.push({mode, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
+  iq = {level:iqLevel, qs, i:0, score:0, answered:false}; $("iqAgain").disabled = false; iqShow();
+});
+$("iqAgain").addEventListener("click", iqPlay);
+
+$("nNew").addEventListener("click", () => {
+  const lo = nRange ? REF-nRange : 45, hi = nRange ? REF+nRange : 64;
+  const rnd = () => lo + Math.floor(Math.random()*(hi-lo+1));
+  nCur = []; let prev = rnd();
+  for(let i=0;i<nCount;i++){ if(i===0) nCur.push(prev); else { let nx, tries=0; do { nx = prev + Math.floor(Math.random()*11) - 5; tries++; } while((nx<lo || nx>hi || nx===prev) && tries<50); if(tries>=50) nx = rnd(); nCur.push(nx); prev = nx; } }
+  $("nAns").textContent = ""; tallyBtns(false); nPlay();
+});
+let tal = []; try{ tal = JSON.parse(localStorage.getItem("bluesroad.tally")||"[]"); }catch(e){}
+function setCount(n){ nCount = n; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); renderTally(); }
+function tallyBtns(on){ document.querySelectorAll("[data-tally]").forEach(b => b.disabled = !on); $("tallyHint").textContent = on ? "Had je elke noot binnen 3 pogingen?" : 'Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.'; }
+function renderTally(){
+  const mine = tal.filter(t=>t.n===nCount).slice(-10), ok = mine.filter(t=>t.ok).length;
+  const goal = nCount===5 ? 7 : 8;
+  $("tscore").innerHTML = '<div class="score"><span class="big num">'+ok+'/'+mine.length+'</span><span>goed in je laatste '+mine.length+' rondes met '+nCount+(nCount>1?' noten':' noot')+'. '+(mine.length>=10 ? (ok>=goal ? '<b style="color:var(--good)">Doel gehaald!</b>' : 'Doel: '+goal+' van de 10.') : 'Doel: '+goal+' van de laatste 10.')+'</span></div>'+
+    '<div class="tdots">'+Array.from({length:10},(_,i)=>{ const t = mine[i]; return '<i class="'+(t? (t.ok?'ok':'no') : '')+'"></i>'; }).join("")+'</div>';
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-tally]"); if(!t || t.disabled) return; const ok = t.dataset.tally==="1"; tal.push({n:nCount, ok}); tal = tal.slice(-200); try{ localStorage.setItem("bluesroad.tally", JSON.stringify(tal)); }catch(e){} nCur.scored = true; tallyBtns(false); renderTally(); addXp(ok?3:1, ok?"+3 XP":"+1 XP voor de moeite"); });
+document.addEventListener("click", e => { if(e.target.closest("[data-ncount]")) setTimeout(renderTally,0); });
+$("nAgain").addEventListener("click", () => { if(nCur.length) nPlay(); else $("nAns").textContent = "Druk eerst op speel."; });
+$("nShow").addEventListener("click", () => {
+  if(!nCur.length){ $("nAns").textContent = "Druk eerst op speel."; return; }
+  const rel = m => { const d = m-REF; return d===0 ? "zelfde als de startnoot" : Math.abs(d)+(Math.abs(d)>1?" halve tonen ":" halve toon ")+(d>0?"hoger":"lager")+" dan de startnoot"; };
+  if(!nCur.scored) tallyBtns(true);
+  $("nAns").innerHTML = nCur.map((m,i)=>'<div><b>'+(i+1)+'. '+NAMES[m%12]+'</b> · '+esc(rel(m))+' · '+esc(where(m))+'</div>').join("");
+});
+
+/* ---------------- app: service worker, meldingen, reservekopie ---------------- */
+const VAPID_PUBLIC = "BMwW1sujIxx9I8j2r-HNU3bQL6sGLodMP-GPrO8bRanRyRPVYiccItucoth3T6o4za4j0uYUroBo1hlmVBxzYAI";
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let swReg = null;
+if("serviceWorker" in navigator && location.protocol !== "file:"){
+  navigator.serviceWorker.register("sw.js").then(r => { swReg = r; r.update(); notifUI(); }).catch(() => {});
+  let reloaded = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if(reloaded) return; reloaded = true; location.reload(); });
+}
+function b64ToU8(s){ const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function notifUI(){
+  const st = $("notifStatus"); if(!st) return;
+  $("notifInstall").hidden = !(isIOS && !standalone);
+  if(!("Notification" in window) || !("PushManager" in window) || !("serviceWorker" in navigator) || location.protocol === "file:"){
+    st.textContent = isIOS && !standalone ? "Zet de app eerst op je beginscherm (zie hierboven)." : "Meldingen werken hier niet; open de app vanaf je beginscherm."; return; }
+  try{
+    const reg = swReg || await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if(sub && Notification.permission === "granted"){ st.textContent = "Meldingen staan aan op dit apparaat."; $("notifOn").textContent = "Code opnieuw tonen"; }
+    else if(Notification.permission === "denied") st.textContent = "Meldingen zijn geblokkeerd. Zet ze aan in de instellingen van je telefoon (Meldingen → Blues Road).";
+    else st.textContent = "Meldingen staan nog uit.";
+  }catch(e){}
+}
+$("notifOn").addEventListener("click", async () => {
+  try{
+    if(!("Notification" in window)){ toast("Open de app eerst vanaf je beginscherm."); return; }
+    if(Notification.permission !== "granted"){ const p = await Notification.requestPermission(); if(p !== "granted"){ notifUI(); return; } }
+    const reg = swReg || await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC)});
+    $("notifCode").value = JSON.stringify(sub); $("notifCodeBox").hidden = false; notifUI();
+    toast("Meldingen aan! Kopieer nu je code.");
+  }catch(err){ $("notifStatus").textContent = "Aanzetten lukte niet: " + (err && err.message || err); }
+});
+$("notifCopy").addEventListener("click", async () => { const t = $("notifCode"); try{ await navigator.clipboard.writeText(t.value); toast("Gekopieerd. Plak hem in de chat."); }catch(e){ t.select(); try{ document.execCommand("copy"); }catch(_){} toast("Gekopieerd."); } });
+$("notifTest").addEventListener("click", async () => {
+  try{
+    if(!("Notification" in window) || Notification.permission !== "granted"){ toast("Zet eerst meldingen aan."); return; }
+    const reg = swReg || await navigator.serviceWorker.ready;
+    await reg.showNotification("Test van Blues Road", {body: "Zo ziet een melding eruit. Echte meldingen komen rond 12:47, 18:47 en 21:47.", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road-test"});
+  }catch(e){ toast("Test lukte niet."); }
+});
+$("bkOut").addEventListener("click", async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(state)))); try{ await navigator.clipboard.writeText(code); toast("Voortgangscode gekopieerd. Bewaar hem ergens veilig."); }catch(e){ prompt("Kopieer deze code:", code); } });
+$("bkIn").addEventListener("click", () => {
+  const code = prompt("Plak hier je voortgangscode:"); if(!code) return;
+  try{ const r = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); merge(r); save(); render(); toast("Voortgang teruggezet."); }catch(e){ toast("Die code klopt niet."); }
+});
+notifUI(); idbPut(state);
+
+render(); renderTally();
+try{ showTab(localStorage.getItem("bluesroad.tab")||"vandaag", false); }catch(e){ showTab("vandaag", false); }
+try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+initCloud();
+})();
+</script>
+</body>
+</html>

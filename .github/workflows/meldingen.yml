@@ -1,0 +1,37 @@
+name: Meldingen
+on:
+  schedule:
+    # Rond 12:47, 18:47 en 21:47 Nederlandse tijd (zomer- en wintertijd; het script kiest).
+    - cron: "47 10,11,16,17,19,20 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Test: middag, avond of laat"
+        required: false
+        default: "avond"
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+      - run: node scripts/send-push.mjs
+        env:
+          VAPID_PUBLIC: ${{ secrets.VAPID_PUBLIC }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+          FORCE_SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot || '' }}
+      # GitHub zet geplande taken uit na 60 dagen zonder wijzigingen; één keer per maand een klein commitje houdt ze aan.
+      - name: Actief houden
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d)" = "01" ] && [ "$(date -u +%H)" -le 11 ] && [ "$(date -u +%H)" -ge 10 ]; then
+            date -u > .keepalive
+            git config user.name "blues-road-bot"
+            git config user.email "blues-road-bot@users.noreply.github.com"
+            git add .keepalive && git commit -m "Maandelijks: meldingen actief houden" && git push || true
+          fi
