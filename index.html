@@ -489,6 +489,8 @@ label.ed.cur{background:var(--c-ear-s)}
 .avcats button{flex:none}
 .avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:6px}
 .avgrid.colors{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}
+.avlbl{margin:16px 0 8px}
+.avsw small{display:grid;place-items:center;height:100%;font-size:.62rem;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;line-height:1.1;text-align:center}
 .avopt{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:8px}
 .avopt svg{width:78px;height:78px;border-radius:12px}
 .avopt small{font-size:.78rem;font-weight:700;color:var(--muted);text-align:center}
@@ -634,7 +636,7 @@ label.ed.cur{background:var(--c-ear-s)}
   <div class="avwrap">
     <div class="avtop"><div class="avprev" id="avPrev"></div><div><h1>Jouw gitarist</h1><p class="muted" style="margin:6px 0 12px">Maak hem zo dat hij een beetje op jou lijkt. Hoeden, zonnebril en jassen uit de winkel komen hier vanzelf bij.</p><button class="btn" type="button" id="avDone">Klaar</button></div></div>
     <div class="seg avcats" id="avCats" role="group" aria-label="Onderdeel"></div>
-    <div class="avgrid" id="avOpts"></div>
+    <div id="avOpts"></div>
   </div>
 </section>
 
@@ -1654,9 +1656,9 @@ const plectrumsSpent = () => GEAR.filter(g=>g.id!=="g0" && isDone("buy:"+g.id)).
 const plectrums = () => plectrumsEarned() - plectrumsSpent();
 function curVenue(){ const i = PHASES.findIndex(p => p.steps.some(s=>!isDone(s.id))); return i<0 ? VENUES.length-1 : i; }
 function equipped(slot){
-  if(slot==="hat"){ const v = av("hat"); return avShop(v) ? v : null; }
+  if(slot==="hat"){ const v = av("hat"); return avShop(v, "hat") ? v : null; }
   if(slot==="eyes"){ return av("glasses")==="e1" ? "e1" : null; }
-  if(slot==="top"){ const v = av("top"); return avShop(v) ? v : null; }
+  if(slot==="top"){ const v = av("top"); return avShop(v, "top") ? v : null; }
   const r = state.done["eq:"+slot]; if(r && r.on && r.v && owns(r.v)) return r.v;
   if(slot==="guitar") return "g0";
   if(slot==="pedal" || slot==="acc") return null;
@@ -1800,68 +1802,112 @@ document.addEventListener("click", e => {
 
 /* ---------------- avatar ---------------- */
 const SKIN = {s1:"#f7dcc8", s2:"#eec19b", s3:"#e0ab82", s4:"#c58b5e", s5:"#9c643c", s6:"#6b4226"};
-const HAIRC = {h1:"#1d1a1a", h2:"#3b2414", h3:"#7a4a24", h4:"#dcb56a", h5:"#b5472a", h6:"#a3a3a3", h7:"#6c4bd6"};
+const HAIRC = {h1:"#1d1a1a", h2:"#3b2414", h3:"#7a4a24", h4:"#dcb56a", h11:"#ece3c9", h5:"#b5472a", h6:"#a3a3a3", h8:"#e86aa8", h9:"#3aa0e6", h10:"#3fbf7f", h7:"#6c4bd6"};
 const EYEC = {e1:"#5a3a1e", e2:"#3b7bd6", e3:"#3f8f4f", e4:"#7a7f87", e5:"#8a6a2a"};
 const TOPC = {blauw:"#3b5bd6", zwart:"#22232b", wit:"#eceae4", groen:"#2f8a5a", mosterd:"#d6a02b", bordeaux:"#7a1f33"};
-const AVDEF = {skin:"s3", hair:"kort", hairC:"h2", eyes:"normaal", eyeC:"e1", mouth:"lach", beard:"geen", glasses:"geen", hat:"geen", top:"blauw"};
+const AVDEF = {skin:"s3", hair:"kuif", hairC:"h2", expr:"blij", eyeC:"e1", beard:"geen", beardC:"haar", glasses:"geen", hat:"geen", top:"blauw"};
+const HAIRN = {kuif:"Getextureerde kuif", zijscheiding:"Zijscheiding", kort:"Kort", moptop:"Moptop '64", lang69:"Lang, middenscheiding '69", shag:"Seventies shag", pompadour:"Pompadour '56", krullen:"Krullen", grootkrul:"Grote krullen", afro:"Afro", grunge:"Grunge", lang:"Lang", staart:"Knotje", manbun:"Man bun", hanekam:"Hanekam", buzz:"Buzzcut", kaal:"Kaal"};
+const EXPRN = {blij:"Blij", lachend:"Lachend", cool:"Cool", ontspannen:"Ontspannen", solo:"Solo-gezicht", knipoog:"Knipoog", rock:"Rock-'n-roll", verbaasd:"Verbaasd", neutraal:"Neutraal"};
+const BEARDN = {geen:"Geen", stoppels:"Stoppels", snor:"Snor", sik:"Sik", ankerbaard:"Ankerbaard", bakkebaard:"Bakkebaarden", kort:"Korte baard", vol:"Volle baard"};
+const EXPR = {
+  blij:{eyes:"normaal", brows:"normaal", mouth:"lach"}, lachend:{eyes:"dicht", brows:"hoog", mouth:"grijns"},
+  cool:{eyes:"relaxed", brows:"plat", mouth:"smirk"}, ontspannen:{eyes:"relaxed", brows:"normaal", mouth:"lach"},
+  solo:{eyes:"dicht", brows:"frons", mouth:"o"}, knipoog:{eyes:"knipoog", brows:"normaal", mouth:"smirk"},
+  rock:{eyes:"wijd", brows:"hoog", mouth:"tong"}, verbaasd:{eyes:"wijd", brows:"hoog", mouth:"o"}, neutraal:{eyes:"normaal", brows:"plat", mouth:"neutraal"}
+};
 const AVOPT = [
-  {k:"skin", n:"Huid", type:"color", opts:Object.keys(SKIN), col:SKIN},
-  {k:"hair", n:"Kapsel", opts:["kort","kuif","krullen","lang","staart","buzz","kaal"]},
-  {k:"hairC", n:"Haarkleur", type:"color", opts:Object.keys(HAIRC), col:HAIRC},
-  {k:"eyes", n:"Ogen", opts:["normaal","relaxed","wijd","blij"]},
-  {k:"eyeC", n:"Oogkleur", type:"color", opts:Object.keys(EYEC), col:EYEC},
-  {k:"mouth", n:"Mond", opts:["lach","grijns","smirk","neutraal","verbaasd"]},
-  {k:"beard", n:"Baard", opts:["geen","stoppels","snor","sik","vol"]},
-  {k:"glasses", n:"Bril", opts:["geen","rond","recht","e1"]},
-  {k:"hat", n:"Hoofd", opts:["geen","pet","bandana","h1","h2","h3"]},
-  {k:"top", n:"Kleding", opts:["blauw","zwart","wit","groen","mosterd","bordeaux","t1","t2"]}
+  {k:"skin", n:"Huid", groups:[{k:"skin", t:"Huidskleur", type:"color", col:SKIN}]},
+  {k:"hair", n:"Haar", groups:[{k:"hairC", t:"Haarkleur", type:"color", col:HAIRC}, {k:"hair", t:"Kapsel", opts:Object.keys(HAIRN), names:HAIRN, zoom:"hair"}]},
+  {k:"face", n:"Gezicht", groups:[{k:"eyeC", t:"Oogkleur", type:"color", col:EYEC}, {k:"expr", t:"Expressie", opts:Object.keys(EXPRN), names:EXPRN, zoom:"face"}]},
+  {k:"beard", n:"Gezichtshaar", groups:[{k:"beardC", t:"Kleur", type:"color", col:Object.assign({haar:"linear-gradient(135deg,#888 0 50%,#ccc 50% 100%)"}, HAIRC)}, {k:"beard", t:"Gezichtshaar", opts:Object.keys(BEARDN), names:BEARDN, zoom:"beard"}]},
+  {k:"glasses", n:"Bril", groups:[{k:"glasses", t:"Bril", opts:["geen","rond","recht","e1"], names:{geen:"Geen", rond:"Rond", recht:"Rechthoekig", e1:"Zonnebril"}, zoom:"glasses"}]},
+  {k:"hat", n:"Hoofd", groups:[{k:"hat", t:"Hoofddeksel", opts:["geen","pet","bandana","h1","h2","h3"], names:{geen:"Geen", pet:"Pet", bandana:"Bandana"}}]},
+  {k:"top", n:"Kleding", groups:[{k:"top", t:"Kleding", opts:["blauw","zwart","wit","groen","mosterd","bordeaux","t1","t2"], names:{blauw:"Blauw", zwart:"Zwart", wit:"Wit", groen:"Groen", mosterd:"Mosterd", bordeaux:"Bordeaux"}}]}
 ];
-function avShop(v){ return /^[het]\d$/.test(v); }
-function av(k){ const r = state.done["av:"+k]; let v = (r && r.on && r.v) ? r.v : AVDEF[k]; if(avShop(v) && !owns(v)) v = AVDEF[k]; return v; }
+const SHOPK = {hat:1, glasses:1, top:1};
+function avShop(v, k){ return (!k || SHOPK[k]) && /^[het]\d$/.test(v) && !!gear(v); }
+function av(k){ const r = state.done["av:"+k]; let v = (r && r.on && r.v) ? r.v : AVDEF[k]; if(avShop(v, k) && !owns(v)) v = AVDEF[k]; return v; }
 function avAll(){ const o = {}; Object.keys(AVDEF).forEach(k => o[k] = av(k)); return o; }
 function setAv(k, v){ state.done["av:"+k] = {on:true, t:Date.now(), v}; save(); render(); }
 
+function hairBack(o, hc){
+  switch(o.hair){
+    case "lang": return '<path d="M21 42 Q19 15 50 14 Q81 15 79 42 L83 96 L17 96Z" fill="'+hc+'"/>';
+    case "lang69": return '<path d="M20 40 Q20 13 50 13 Q80 13 80 40 L84 98 Q66 92 60 98 L40 98 Q34 92 16 98Z" fill="'+hc+'"/>';
+    case "moptop": return '<path d="M18 60 Q14 14 50 12 Q86 14 82 60 Q80 68 74 66 L26 66 Q20 68 18 60Z" fill="'+hc+'"/>';
+    case "shag": return '<path d="M19 44 Q18 14 50 13 Q82 14 81 44 L82 80 L76 74 L72 84 L68 76 L32 76 L28 84 L24 74 L18 80Z" fill="'+hc+'"/>';
+    case "afro": return '<circle cx="50" cy="38" r="37" fill="'+hc+'"/>';
+    case "grootkrul": return [[22,36,13],[78,36,13],[18,56,12],[82,56,12],[20,74,11],[80,74,11],[30,20,13],[70,20,13],[50,13,14],[26,86,9],[74,86,9]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
+    case "grunge": return '<path d="M20 42 Q18 14 50 13 Q82 14 80 42 L82 88 L76 82 L72 92 L66 84 L34 84 L28 92 L24 82 L18 88Z" fill="'+hc+'"/>';
+    case "staart": return '<circle cx="50" cy="11" r="10" fill="'+hc+'"/>';
+    case "manbun": return '<circle cx="50" cy="10" r="9" fill="'+hc+'"/><rect x="46" y="17" width="8" height="5" fill="'+hc+'"/>';
+  }
+  return "";
+}
+function hairFront(o, hc){
+  const tx = 'stroke="#000" stroke-opacity=".2" stroke-width="1.6" fill="none" stroke-linecap="round"';
+  switch(o.hair){
+    case "kort": return '<path d="M25 46 Q23 17 50 15 Q77 17 75 46 Q71 31 59 29 Q50 35 37 31 Q28 35 25 46Z" fill="'+hc+'"/>';
+    case "kuif": return '<path d="M25 47 Q23 30 28 24 Q30 12 42 9 Q52 3 64 7 Q76 11 77 22 Q79 30 75 47 Q74 36 69 31 Q64 27 57 28 Q52 24 46 27 Q38 26 32 32 Q27 37 25 47Z" fill="'+hc+'"/><path d="M38 24 Q42 15 50 11 M48 25 Q53 15 61 11 M58 27 Q64 19 70 17 M33 30 Q35 22 41 18" '+tx+'/><path d="M25 47 Q24 40 27 36 L27 50Z M75 47 Q76 40 73 36 L73 50Z" fill="'+hc+'" opacity=".55"/>';
+    case "zijscheiding": return '<path d="M25 46 Q23 17 50 15 Q77 17 75 46 Q74 30 66 26 Q54 21 39 29 Q30 34 25 46Z" fill="'+hc+'"/><path d="M38 17 Q37 23 39 29" '+tx+'/><path d="M44 22 Q58 18 70 26" '+tx+'/>';
+    case "moptop": return '<path d="M20 58 Q15 14 50 12 Q85 14 80 58 Q79 48 75 42 Q70 41 66 44 Q60 40 54 43 Q48 39 42 43 Q36 40 31 44 Q27 41 25 42 Q21 48 20 58Z" fill="'+hc+'"/><path d="M34 22 Q33 32 34 41 M46 18 Q46 30 46 41 M58 19 Q59 30 58 41 M68 23 Q70 32 68 41" '+tx+'/>';
+    case "lang69": return '<path d="M50 15 Q28 15 25 44 L23 74 Q27 54 29 40 Q32 26 50 19Z M50 15 Q72 15 75 44 L77 74 Q73 54 71 40 Q68 26 50 19Z" fill="'+hc+'"/><line x1="50" y1="14" x2="50" y2="21" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/>';
+    case "shag": return '<path d="M24 50 Q20 15 50 14 Q80 15 76 50 L72 40 L68 46 L63 36 L58 42 L52 34 L46 41 L41 35 L36 43 L32 37 L28 45Z" fill="'+hc+'"/><path d="M36 20 Q34 30 36 38 M50 18 Q50 28 51 34 M63 20 Q65 30 63 36" '+tx+'/>';
+    case "pompadour": return '<path d="M25 48 Q23 32 27 26 Q26 10 46 6 Q66 3 74 14 Q80 24 75 48 Q74 34 68 30 Q62 26 52 28 Q40 26 32 32 Q27 38 25 48Z" fill="'+hc+'"/><path d="M34 14 Q50 5 68 13" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 22 Q46 14 66 20" '+tx+'/>';
+    case "krullen": return [[28,32,9],[36,22,10],[50,18,11],[64,22,10],[72,32,9],[25,42,6],[75,42,6]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
+    case "grootkrul": return [[30,24,11],[42,17,11],[56,16,11],[68,22,11],[26,36,8],[74,36,8]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
+    case "afro": return '<path d="M25 44 Q26 26 50 25 Q74 26 75 44 Q74 30 50 30 Q26 30 25 44Z" fill="'+hc+'"/>';
+    case "grunge": return '<path d="M24 52 Q20 14 50 14 Q80 14 76 52 L72 40 L70 50 L64 32 L60 44 L55 28 Q50 34 46 28 L42 44 L37 32 L32 48 L29 38Z" fill="'+hc+'"/>';
+    case "lang": return '<path d="M25 50 Q21 15 50 14 Q79 15 75 50 Q74 30 62 26 Q48 35 30 30 Q27 38 25 50Z" fill="'+hc+'"/>';
+    case "staart": return '<path d="M25 44 Q24 17 50 16 Q76 17 75 44 Q66 27 50 27 Q34 27 25 44Z" fill="'+hc+'"/>';
+    case "manbun": return '<path d="M25 44 Q24 18 50 17 Q76 18 75 44 Q68 28 50 27 Q32 28 25 44Z" fill="'+hc+'"/><path d="M32 26 Q42 20 50 20 Q58 20 68 26" '+tx+'/>';
+    case "hanekam": return '<path d="M26 40 Q26 18 50 17 Q74 18 74 40 Q62 28 50 28 Q38 28 26 40Z" fill="'+hc+'" opacity=".35"/><path d="M40 30 L36 8 L44 18 L46 2 L52 16 L58 4 L58 18 L66 8 L60 30Z" fill="'+hc+'"/>';
+    case "buzz": return '<path d="M26 40 Q26 18 50 17 Q74 18 74 40 Q62 28 50 28 Q38 28 26 40Z" fill="'+hc+'" opacity=".55"/>';
+  }
+  return "";
+}
 function headSvg(o){
-  const sk = SKIN[o.skin] || SKIN.s3, hc = HAIRC[o.hairC] || HAIRC.h2, ec = EYEC[o.eyeC] || EYEC.e1, ink = "#2a1a12";
-  let s = "";
-  if(o.hair==="lang") s += '<path d="M21 42 Q19 15 50 14 Q81 15 79 42 L83 94 L17 94Z" fill="'+hc+'"/>';
-  if(o.hair==="staart") s += '<circle cx="50" cy="11" r="10" fill="'+hc+'"/>';
+  const sk = SKIN[o.skin] || SKIN.s3, hc = HAIRC[o.hairC] || HAIRC.h2, bc = o.beardC==="haar" || !HAIRC[o.beardC] ? hc : HAIRC[o.beardC], ec = EYEC[o.eyeC] || EYEC.e1, ink = "#2a1a12";
+  const X = EXPR[o.expr] || EXPR.blij;
+  let s = hairBack(o, hc);
   s += '<circle cx="24" cy="55" r="7" fill="'+sk+'"/><circle cx="76" cy="55" r="7" fill="'+sk+'"/><circle cx="24" cy="55" r="3" fill="#000" opacity=".08"/><circle cx="76" cy="55" r="3" fill="#000" opacity=".08"/>';
   s += '<rect x="25" y="22" width="50" height="62" rx="21" fill="'+sk+'"/>';
-  if(o.beard==="stoppels") s += '<path d="M27 60 Q27 85 50 87 Q73 85 73 60 Q67 73 50 73 Q33 73 27 60Z" fill="'+hc+'" opacity=".28"/>';
-  if(o.beard==="vol") s += '<path d="M26 56 Q24 93 50 95 Q76 93 74 56 Q69 70 50 70 Q31 70 26 56Z" fill="'+hc+'"/>';
-  if(o.beard==="sik") s += '<path d="M42 76 Q50 92 58 76 Q50 81 42 76Z" fill="'+hc+'"/>';
+  // gezichtshaar (onder)
+  if(o.beard==="stoppels") s += '<path d="M27 60 Q27 85 50 87 Q73 85 73 60 Q67 73 50 73 Q33 73 27 60Z" fill="'+bc+'" opacity=".28"/>';
+  if(o.beard==="kort") s += '<path d="M26 58 Q26 88 50 89 Q74 88 74 58 Q68 71 50 71 Q32 71 26 58Z" fill="'+bc+'"/>';
+  if(o.beard==="vol") s += '<path d="M25 54 Q23 96 50 98 Q77 96 75 54 Q69 70 50 70 Q31 70 25 54Z" fill="'+bc+'"/>';
+  if(o.beard==="bakkebaard") s += '<path d="M25 46 L31 46 L32 72 Q28 72 25 64Z M75 46 L69 46 L68 72 Q72 72 75 64Z" fill="'+bc+'"/>';
+  if(o.beard==="sik" || o.beard==="ankerbaard") s += '<path d="M42 77 Q50 93 58 77 Q50 82 42 77Z" fill="'+bc+'"/>';
+  if(o.beard==="ankerbaard") s += '<path d="M40 79 Q38 86 44 90 L46 84Z M60 79 Q62 86 56 90 L54 84Z" fill="'+bc+'"/>';
   // wenkbrauwen
-  s += '<rect x="33" y="40" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate(-6 39 41)"/><rect x="55" y="40" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate(6 61 41)"/>';
+  const brow = {normaal:[-6,6,40], plat:[0,0,41], hoog:[-10,10,37], frons:[14,-14,41]}[X.brows];
+  s += '<rect x="33" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[0]+' 39 '+(brow[2]+1)+')"/><rect x="55" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[1]+' 61 '+(brow[2]+1)+')"/>';
   // ogen
-  const eye = (cx) => {
-    if(o.eyes==="blij") return '<path d="M'+(cx-5)+' 52 Q'+cx+' 46 '+(cx+5)+' 52" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-    const r = o.eyes==="wijd" ? 7.2 : 6;
+  const closed = cx => '<path d="M'+(cx-5)+' 52 Q'+cx+' 46.5 '+(cx+5)+' 52" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  const open = (cx, kind) => {
+    const r = kind==="wijd" ? 7.2 : 6;
     let e = '<ellipse cx="'+cx+'" cy="51" rx="'+r+'" ry="'+(r+0.8)+'" fill="#fff"/><circle cx="'+cx+'" cy="52" r="'+(r*0.55)+'" fill="'+ec+'"/><circle cx="'+cx+'" cy="52" r="'+(r*0.28)+'" fill="#111"/><circle cx="'+(cx+1.6)+'" cy="50.2" r="1.2" fill="#fff"/>';
-    if(o.eyes==="relaxed") e += '<rect x="'+(cx-r-1)+'" y="43" width="'+(2*r+2)+'" height="7.5" fill="'+sk+'"/><line x1="'+(cx-r)+'" y1="50.4" x2="'+(cx+r)+'" y2="50.4" stroke="'+ink+'" stroke-width="1.6" stroke-linecap="round"/>';
+    if(kind==="relaxed") e += '<rect x="'+(cx-r-1)+'" y="43" width="'+(2*r+2)+'" height="7.5" fill="'+sk+'"/><line x1="'+(cx-r)+'" y1="50.4" x2="'+(cx+r)+'" y2="50.4" stroke="'+ink+'" stroke-width="1.6" stroke-linecap="round"/>';
     return e;
   };
-  s += eye(39) + eye(61);
+  if(X.eyes==="dicht") s += closed(39) + closed(61);
+  else if(X.eyes==="knipoog") s += open(39,"normaal") + '<path d="M56 51 Q61 54 66 51" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  else s += open(39, X.eyes) + open(61, X.eyes);
   s += '<path d="M50 56 Q46 64 50 65 Q53 65 53 63" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>';
+  if(X.eyes==="normaal" || X.eyes==="dicht") s += '<ellipse cx="33" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/><ellipse cx="67" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/>';
   // mond
-  if(o.mouth==="lach") s += '<path d="M41 71 Q50 78 59 71" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  else if(o.mouth==="grijns") s += '<path d="M40 69 Q50 70 60 69 Q58 79 50 79 Q42 79 40 69Z" fill="#fff" stroke="'+ink+'" stroke-width="2"/><line x1="41" y1="72.5" x2="59" y2="72.5" stroke="'+ink+'" stroke-width="1" opacity=".4"/>';
-  else if(o.mouth==="smirk") s += '<path d="M42 73 Q51 75 59 69" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  else if(o.mouth==="neutraal") s += '<line x1="43" y1="72" x2="57" y2="72" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
-  else if(o.mouth==="verbaasd") s += '<ellipse cx="50" cy="73" rx="4.5" ry="5.5" fill="'+ink+'"/>';
-  if(o.beard==="snor") s += '<path d="M38 68 Q44 62 50 65.5 Q56 62 62 68 Q56 70 50 68 Q44 70 38 68Z" fill="'+hc+'"/>';
-  // haar voor
-  if(o.hair==="kort") s += '<path d="M25 46 Q23 17 50 15 Q77 17 75 46 Q71 31 59 29 Q50 35 37 31 Q28 35 25 46Z" fill="'+hc+'"/>';
-  else if(o.hair==="kuif") s += '<path d="M25 46 Q23 22 38 18 Q45 4 66 9 Q80 14 75 46 Q71 29 57 27 Q42 31 25 46Z" fill="'+hc+'"/>';
-  else if(o.hair==="krullen") s += [[28,32,9],[36,22,10],[50,18,11],[64,22,10],[72,32,9],[25,42,6],[75,42,6]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
-  else if(o.hair==="lang") s += '<path d="M25 50 Q21 15 50 14 Q79 15 75 50 Q74 30 62 26 Q48 35 30 30 Q27 38 25 50Z" fill="'+hc+'"/>';
-  else if(o.hair==="staart") s += '<path d="M25 44 Q24 17 50 16 Q76 17 75 44 Q66 27 50 27 Q34 27 25 44Z" fill="'+hc+'"/>';
-  else if(o.hair==="buzz") s += '<path d="M26 40 Q26 18 50 17 Q74 18 74 40 Q62 28 50 28 Q38 28 26 40Z" fill="'+hc+'" opacity=".55"/>';
-  // bril
+  const M = X.mouth;
+  if(M==="lach") s += '<path d="M41 71 Q50 78 59 71" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  else if(M==="grijns") s += '<path d="M40 69 Q50 70 60 69 Q58 80 50 80 Q42 80 40 69Z" fill="#fff" stroke="'+ink+'" stroke-width="2"/><path d="M44 76 Q50 79 56 76" fill="#e0707a"/>';
+  else if(M==="smirk") s += '<path d="M42 73 Q51 75 59 69" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  else if(M==="neutraal") s += '<line x1="43" y1="72" x2="57" y2="72" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
+  else if(M==="o") s += '<ellipse cx="50" cy="73" rx="4.5" ry="5.5" fill="'+ink+'"/>';
+  else if(M==="tong") s += '<path d="M39 68 Q50 69 61 68 Q59 81 50 81 Q41 81 39 68Z" fill="'+ink+'"/><path d="M44 75 Q50 88 56 75Z" fill="#e0707a"/><rect x="41" y="68" width="18" height="3" fill="#fff"/>';
+  if(o.beard==="snor" || o.beard==="ankerbaard" || o.beard==="kort" || o.beard==="vol") s += '<path d="M38 68 Q44 62 50 65.5 Q56 62 62 68 Q56 70 50 68 Q44 70 38 68Z" fill="'+bc+'"/>';
+  s += hairFront(o, hc);
   if(o.glasses==="rond") s += '<g fill="none" stroke="#222" stroke-width="2"><circle cx="39" cy="51" r="9"/><circle cx="61" cy="51" r="9"/><path d="M48 51 Q50 48.5 52 51"/></g>';
   else if(o.glasses==="recht") s += '<g fill="none" stroke="#222" stroke-width="2.2"><rect x="29" y="44" width="19" height="14" rx="3"/><rect x="52" y="44" width="19" height="14" rx="3"/><line x1="48" y1="50" x2="52" y2="50"/></g>';
   else if(o.glasses==="e1") s += '<rect x="28" y="45" width="20" height="12" rx="4" fill="#111"/><rect x="52" y="45" width="20" height="12" rx="4" fill="#111"/><line x1="47" y1="49" x2="53" y2="49" stroke="#111" stroke-width="2.4"/><path d="M31 48 l5 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><path d="M55 48 l5 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>';
-  // hoofddeksel
   const H = o.hat;
   if(H==="pet") s += '<path d="M24 38 Q24 13 50 12 Q76 13 76 38Z" fill="#c0392b"/><path d="M50 37 Q76 33 92 40 Q80 43 52 41Z" fill="#a52f23"/><circle cx="50" cy="13" r="2.5" fill="#a52f23"/>';
   else if(H==="bandana") s += '<path d="M23 36 Q50 24 77 36 L77 42 Q50 31 23 42Z" fill="#2f6fd6"/><g fill="#fff" opacity=".7"><circle cx="35" cy="35" r="1.2"/><circle cx="50" cy="31" r="1.2"/><circle cx="65" cy="35" r="1.2"/></g><path d="M77 38 l9 -4 l-2 8z M77 40 l8 6 l-9 1z" fill="#2f6fd6"/>';
@@ -1869,7 +1915,7 @@ function headSvg(o){
   else if(H==="h2" || H==="h3") s += '<ellipse cx="50" cy="35" rx="38" ry="7" fill="#3a2f28"/><path d="M28 35 Q27 9 50 11 Q73 9 72 35Z" fill="#3a2f28"/><path d="M42 12 Q50 17 58 12" stroke="#2a211c" stroke-width="2" fill="none"/><rect x="28" y="27" width="44" height="6" fill="#7a1f1f"/>'+(H==="h3"?'<path d="M64 28 q16 -16 26 -30 q-4 20 -22 32z" fill="#2f9e8f"/><path d="M66 28 q12 -12 20 -24" stroke="#1f7568" stroke-width="1"/>':'');
   return s;
 }
-function torsoSvg(o){ // in hetzelfde 100x100-vlak, onder het hoofd (portret)
+function torsoSvg(o){
   const t = o.top, c = TOPC[t] || (t==="t1" ? "#a8322d" : t==="t2" ? "#1a1a1a" : TOPC.blauw), sk = SKIN[o.skin];
   let s = '<rect x="42" y="78" width="16" height="12" fill="'+sk+'"/><path d="M14 104 Q14 86 36 84 L64 84 Q86 86 86 104Z" fill="'+c+'"/>';
   if(t==="t1") s += '<g stroke="#00000045" stroke-width="2.4"><line x1="16" y1="94" x2="84" y2="94"/><line x1="30" y1="84" x2="30" y2="104"/><line x1="70" y1="84" x2="70" y2="104"/></g><path d="M42 84 L50 94 L58 84" fill="#f2efe8"/>';
@@ -1877,7 +1923,8 @@ function torsoSvg(o){ // in hetzelfde 100x100-vlak, onder het hoofd (portret)
   else s += '<path d="M42 84 Q50 92 58 84" fill="'+sk+'"/>';
   return s;
 }
-function portraitSvg(o, cls, bg){ return '<svg viewBox="0 0 100 100" class="'+(cls||"")+'" aria-hidden="true">'+(bg?'<rect width="100" height="100" fill="'+bg+'"/>':'')+torsoSvg(o)+headSvg(o)+'</svg>'; }
+const ZOOM = {face:"18 30 64 56", beard:"12 28 76 74", hair:"6 0 88 88", glasses:"18 32 64 40"};
+function portraitSvg(o, cls, bg, zoom){ return '<svg viewBox="'+(ZOOM[zoom]||'0 0 100 100')+'" class="'+(cls||"")+'" aria-hidden="true">'+(bg?'<rect width="100" height="100" fill="'+bg+'"/>':'')+torsoSvg(o)+headSvg(o)+'</svg>'; }
 
 let avCat = "hair", avReturn = "vandaag";
 function renderAvatar(){
@@ -1886,15 +1933,21 @@ function renderAvatar(){
   if(!$("avPrev")) return;
   $("avPrev").innerHTML = portraitSvg(o, "", "#cfe0ff");
   $("avCats").innerHTML = AVOPT.map(c => '<button type="button" data-avcat="'+c.k+'" aria-pressed="'+(c.k===avCat)+'">'+c.n+'</button>').join("");
-  const C = AVOPT.find(c=>c.k===avCat);
-  $("avOpts").innerHTML = C.opts.map(v => {
-    const shop = avShop(v), own = !shop || owns(v), sel = o[C.k]===v, g = shop ? gear(v) : null;
-    const label = g ? g.n : (v==="e1"?"Zonnebril":v.charAt(0).toUpperCase()+v.slice(1)).replace(/^S\d$|^H\d$|^E\d$/,"");
-    if(C.type==="color") return '<button type="button" class="avsw'+(sel?' sel':'')+'" data-av="'+C.k+'" data-v="'+v+'" aria-label="'+C.n+' '+v+'" style="background:'+C.col[v]+'"></button>';
-    const prev = Object.assign({}, o, {[C.k]: v});
-    return '<button type="button" class="avopt'+(sel?' sel':'')+(own?'':' lock')+'" data-av="'+C.k+'" data-v="'+v+'"'+(own?'':' data-locked="1"')+'>'+portraitSvg(prev, "", "#eef2fb")+'<small>'+esc(label)+(own?'':' · winkel')+'</small></button>';
-  }).join("");
-  $("avOpts").className = C.type==="color" ? "avgrid colors" : "avgrid";
+  const C = AVOPT.find(c=>c.k===avCat); let h = "";
+  C.groups.forEach(G => {
+    h += '<p class="lbl avlbl">'+G.t+'</p>';
+    if(G.type==="color"){
+      h += '<div class="avgrid colors">'+Object.keys(G.col).map(v => '<button type="button" class="avsw'+(o[G.k]===v?' sel':'')+'" data-av="'+G.k+'" data-v="'+v+'" aria-label="'+G.t+' '+v+'" style="background:'+G.col[v]+'">'+(v==="haar"?'<small>als haar</small>':'')+'</button>').join("")+'</div>';
+    } else {
+      h += '<div class="avgrid">'+G.opts.map(v => {
+        const shop = avShop(v, G.k), own = !shop || owns(v), sel = o[G.k]===v, g = shop ? gear(v) : null;
+        const label = g ? g.n : ((G.names && G.names[v]) || v);
+        const prev = Object.assign({}, o, {[G.k]: v}); if(G.k==="hair" && o.hat!=="geen") prev.hat = "geen";
+        return '<button type="button" class="avopt'+(sel?' sel':'')+(own?'':' lock')+'" data-av="'+G.k+'" data-v="'+v+'"'+(own?'':' data-locked="1"')+'>'+portraitSvg(prev, "", "#eef2fb", G.zoom)+'<small>'+esc(label)+(own?'':' · winkel')+'</small></button>';
+      }).join("")+'</div>';
+    }
+  });
+  $("avOpts").innerHTML = h;
 }
 document.addEventListener("click", e => {
   if(e.target.closest("#avBtn")){ const cur = document.querySelector('[role="tab"][aria-selected="true"]'); avReturn = cur ? cur.dataset.tab : "vandaag"; showTab("avatar"); sfx("tap"); return; }
