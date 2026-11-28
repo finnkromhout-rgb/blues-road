@@ -2176,26 +2176,26 @@ document.addEventListener("click", e => {
 /* ---------------- stappenplannen: vingers wakker en leer de hals ---------------- */
 const TRAINERS = {
  vingers: {title:"Vingers wakker", video:"jqw-BOxzRzE", steps:[
-  {id:"v1", t:"1. Chromatisch: 1-2-3-4", ts:["0:36","Oefening 1 in de video"], tool:{type:"metro", bpm:60},
+  {id:"v1", t:"1. Chromatisch: 1-2-3-4", ts:["0:36","Oefening 1 in de video"], tool:{type:"metro", bpm:80},
    do:["Vinger 1 op fret 1, vinger 2 op fret 2, vinger 3 op fret 3, pink op fret 4.","Speel 1-2-3-4 op elke snaar, van de lage E naar de hoge e.","Bovenaan: terug met 4-3-2-1 op elke snaar, naar de lage E.","Gebruik je vingertoppen, niet het vlakke deel; dan klinkt elke noot helder.","Te ver uit elkaar? Begin op de 5e fret (5-6-7-8): dat is makkelijker."],
    tab:"e|-------------------------1-2-3-4-|\nB|---------------------1-2-3-4-----|\nG|-----------------1-2-3-4---------|\nD|-------------1-2-3-4-------------|\nA|---------1-2-3-4-----------------|\nE|-1-2-3-4-------------------------|\n\nTerug naar beneden: 4-3-2-1 op elke snaar.",
-   pass:"Heen en terug zonder fouten, elke noot helder, op 60 bpm (één noot per tik), 3 dagen achter elkaar. Daarna blijft dit je opwarmer van 1 minuut."},
-  {id:"v2", t:"2. G mineur pentatonisch", ts:["2:16","Oefening 2 in de video"], tool:{type:"metro", bpm:60},
+   pass:"Heen en terug zonder fouten, elke noot helder, op 100 bpm met twee noten per tik, 3 dagen achter elkaar. Begin op 80 en ga +5 als het 2 keer foutloos gaat. Daarna blijft dit je opwarmer van 1 minuut."},
+  {id:"v2", t:"2. G mineur pentatonisch", ts:["2:16","Oefening 2 in de video"], tool:{type:"metro", bpm:80},
    do:["Vinger 1 op de 3e fret van de lage E (dat is een G).","Lage E en de twee hoogste snaren: fret 3 en 6 (vinger 1 en pink).","A-, D- en G-snaar: fret 3 en 5 (vinger 1 en 3).","Omhoog tot de hoge e, dan dezelfde weg terug."],
    tab:"e|-------------------------3-6-|\nB|---------------------3-6-----|\nG|-----------------3-5---------|\nD|-------------3-5-------------|\nA|---------3-5-----------------|\nE|-3-6-------------------------|\n\nTerug: 6-3 op e en B, 5-3 op G, D en A, 6-3 op E.",
-   pass:"Heen en terug schoon op 60 bpm, 2 dagen achter elkaar. Dit patroon komt in fase 2 terug als je eerste bluestoonladder."},
-  {id:"v3", t:"3. Majeur toonladder met open snaren", ts:["3:15","Oefening 3 in de video"], tool:{type:"metro", bpm:60},
+   pass:"Heen en terug schoon op 100 bpm met twee noten per tik, 2 dagen achter elkaar. Dit patroon komt in fase 2 terug als je eerste bluestoonladder."},
+  {id:"v3", t:"3. Majeur toonladder met open snaren", ts:["3:15","Oefening 3 in de video"], tool:{type:"metro", bpm:70},
    do:["Eerst C majeur: C D E F G A B C, begin op de 3e fret van de A-snaar.","Dan G majeur: begin op de 3e fret van de lage E.","Zeg de noten hardop mee; dat helpt ook je fretboard.","Omhoog en weer omlaag."],
    tab:"C majeur:\ne|---------------------------|\nB|-------------------0-1-----|\nG|---------------0-2---------|\nD|-------0-2-3---------------|\nA|---3-----------------------|\n\nG majeur:\ne|-------------------------0-2-3-|\nB|-------------------0-1-3-------|\nG|---------------0-2-------------|\nD|---------0-2-4-----------------|\nA|---0-2-3-----------------------|\nE|-3-----------------------------|",
-   pass:"Beide toonladders op en neer zonder te stoppen, op 60 bpm, 2 dagen achter elkaar."},
-  {id:"v4", t:"4. G majeur, 3 noten per snaar", ts:["4:34","Oefening 4 in de video"], tool:{type:"metro", bpm:50},
+   pass:"Beide toonladders op en neer zonder te stoppen, op 90 bpm met twee noten per tik, 2 dagen achter elkaar."},
+  {id:"v4", t:"4. G majeur, 3 noten per snaar", ts:["4:34","Oefening 4 in de video"], tool:{type:"metro", bpm:60},
    do:["Duim achter de hals, ongeveer achter de 4e fret, iets omlaag: dan lukt de stretch.","Houd je hand de hele tijd op dezelfde plek.","Vingers: lage E, A, D en G met 1-2-4; B en hoge e met 1-3-4.","Te zwaar? Speel hetzelfde patroon vanaf de 7e fret (B majeur): minder stretch."],
    tab:"e|-------------------------------5-7-8-|\nB|-------------------------5-7-8-------|\nG|-------------------4-5-7-------------|\nD|-------------4-5-7-------------------|\nA|-------3-5-7-------------------------|\nE|-3-5-7-------------------------------|",
-   pass:"Omhoog en omlaag op 50 bpm met een rustige hand en heldere noten, 3 dagen achter elkaar. Pas dan sneller."},
-  {id:"v5", t:"5. Reeksen van vier", ts:["6:22","Oefening 5 in de video"], tool:{type:"metro", bpm:50},
+   pass:"Omhoog en omlaag op 80 bpm met twee noten per tik, rustige hand en heldere noten, 3 dagen achter elkaar."},
+  {id:"v5", t:"5. Reeksen van vier", ts:["6:22","Oefening 5 in de video"], tool:{type:"metro", bpm:60},
    do:["Speel de eerste 4 noten van de G majeur toonladder (oefening 4): G-A-B-C.","Begin dan op de 2e noot en speel er 4: A-B-C-D.","Dan vanaf de 3e: B-C-D-E. Zo verder tot bovenaan.","Begin met alleen de eerste drie groepjes tot het vanzelf gaat."],
    tab:"Begin (G-A-B-C | A-B-C-D | B-C-D-E):\nA|-------3-------3-5-----3-5-7-|\nE|-3-5-7---5-7-----7-----------|\n\nGa zo door op de volgende snaren.",
-   pass:"De hele reeks omhoog op 50 bpm zonder te stoppen. Dan ben je klaar met dit stappenplan; houd oefening 1 en 2 als dagelijkse opwarmer."}
+   pass:"De hele reeks omhoog en omlaag op 80 bpm met twee noten per tik, zonder te stoppen. Dan ben je klaar met dit stappenplan; houd oefening 1 en 2 als dagelijkse opwarmer."}
  ]},
  fret: {title:"Leer de hals", video:"jTCyiq5mjn8", steps:[
   {id:"f1", t:"Het muzikale alfabet", ts:["1:34","Het muzikale alfabet"], tool:{type:"quiz", q:"alfabet", need:10, days:1},
@@ -2332,7 +2332,7 @@ function trToolHtml(step){
   const q = step.tool; if(!q) return "";
   let h = "";
   const bpm = metroBpm[step.id] || q.bpm || q.metro;
-  if(q.type==="metro" || q.metro) h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button></div>';
+  if(q.type==="metro" || q.metro) h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom · 2 noten per tik</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button></div>';
   if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0"><button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button></div><div id="tqBox"></div></div>';
   if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
   return h;
