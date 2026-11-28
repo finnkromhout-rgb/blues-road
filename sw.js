@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-8";
+const VERSION = "br-9";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -56,7 +56,9 @@ function xpByDay(state){
   const done = (state && state.done) || {};
   for(const k in done){ const r = done[k]; if(!r || !r.on) continue;
     if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
-    else if(k.startsWith("xpx:")) add(k.slice(4), r.v || 0);
+    else if(k.startsWith("xpx:")) add(k.slice(4), Math.min(r.v || 0, 50));
+    else if(k.startsWith("tr:")) add(amsDate(new Date(r.t)), 30);
+    else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(amsDate(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.iv);
     else if(/^[a-f]\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
@@ -72,9 +74,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function compose(slot, state){
   const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
-  // Dagdoel groeit met de reeks tot gisteren: 60 + 5 per dag, max 150 (zelfde als in de app).
+  // Dagdoel groeit met de reeks tot gisteren: 50 + 2 per dag, max 100 (zelfde als in de app).
   let before = 0, d = new Date(Date.now() - 86400000); while(m[amsDate(d)] && before < 2000){ before++; d = new Date(d.getTime() - 86400000); }
-  const GOAL = Math.min(150, 60 + 5 * before);
+  const GOAL = Math.min(100, 50 + 2 * before);
   const dagen = n => n + (n === 1 ? " dag" : " dagen");
   if(td >= GOAL){
     return {title: "Dagdoel gehaald", body: pick([

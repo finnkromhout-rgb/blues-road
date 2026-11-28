@@ -518,6 +518,33 @@ label.ed.cur{background:var(--c-ear-s)}
 .insb i{display:block;height:100%;border-radius:99px}
 .insp{font-weight:800;white-space:nowrap}
 .insp small{font-weight:500;color:var(--muted)}
+/* ---------- stappenplannen ---------- */
+.trhead{display:flex;align-items:center;gap:12px;font-size:.9rem;color:var(--muted);margin-bottom:10px}
+.trstep{border:1.5px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface)}
+.trstep.cur{border-color:var(--c)}
+.trhd{display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
+.trhd b{flex:1;min-width:140px}
+.trdot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.trstep.done .trdot{background:var(--good);border-color:var(--good)}
+.trstep.done .trdot svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3}
+.trstep.cur .trdot{border-color:var(--c);background:var(--cs)}
+.trbody{padding:0 12px 12px}
+.metro{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0}
+.seg1{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer}
+.tq{margin-top:10px}
+.tqq{font-weight:800;font-size:1.05rem;margin:4px 0 8px}
+.fbwrap{overflow-x:auto;margin:6px 0 8px}
+.fb{display:block;min-width:470px;width:100%;height:auto}
+.fbm{stroke:#fff;stroke-width:1.5}
+.fbm.ok{fill:var(--good)} .fbm.bad{fill:var(--bad)} .fbm.base{fill:var(--c-fret)}
+.notesgen{margin-top:10px}
+.bignotes{display:flex;gap:10px;margin-top:10px}
+.bignotes span{font-family:var(--display);font-size:2.2rem;font-weight:800;width:64px;height:64px;display:grid;place-items:center;background:var(--cs);color:var(--c);border-radius:16px}
+.trall{margin-top:12px;font-size:.9rem}
+.trall summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.trmini{padding:4px 0;color:var(--muted)}
+.trmini.cur{color:var(--ink);font-weight:700}
+.trmini.done{color:var(--good)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);z-index:40}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -713,7 +740,7 @@ label.ed.cur{background:var(--c-ear-s)}
       <div class="statrow"><div><b class="num" id="statTot">0</b><small>XP in totaal</small></div><div><b class="num" id="statBest">0</b><small>langste reeks</small></div></div>
       <p class="lbl" style="margin-top:16px">Trofeeënkast · <span id="achCount"></span></p>
       <div class="achs" id="achList"></div>
-      <p class="muted small" style="margin:12px 0 0">XP: blok gedaan +10 · melodie gevonden +20 · interval-level +50 · les afgerond +100 · goed quizantwoord +2 · noten-speler-ronde +3 · set van 10 af +3 (doel gehaald: +10) · quiz af +5 (12 of meer goed: +15).</p>
+      <p class="muted small" style="margin:12px 0 0">XP: blok gedaan +10 · melodie gevonden +20 · stap in een stappenplan +30 · interval-level +50 · les afgerond +100 · stappenplan geoefend +10 per dag. Oefen-XP (quizvragen, noten-speler, drills) telt tot maximaal 50 per dag. Dagdoel: 50 XP, +2 per dag reeks, tot 100.</p>
     </div>
     <div class="card">
       <h2>Zo bouw je je dag op</h2>
@@ -1291,11 +1318,9 @@ function renderToday(S, ci, wn, total){
   }
 
   /* 3 fretboard (+ theorie) */
-  const fi = laneIdx(FRET, wn), F = FRET[Math.max(0,fi)];
-  $("fretTitle").innerHTML = T(F.title);
-  let fh = '<div class="cols"><div><p class="lead">'+esc(F.what)+'</p>'+vidT(F.v, F.t, F.vt, "Start op "+F.t+" · opent op YouTube")+
-    (F.extra ? '<div class="extras">'+vid(F.extra[0], F.extra[1], "Extra", "mini")+'</div>' : '')+'</div>'+
-    '<div>'+(F.watch ? '<p class="lbl">Volg in de video</p><ul class="watch">'+F.watch.map(x=>'<li><a class="ts" href="'+tlink(F.v,x[0])+'" target="_blank" rel="noopener">'+x[0]+'</a><span>'+esc(x[1])+'</span></li>').join("")+'</ul>' : '')+'</div></div>';
+  const fc = trCur("fret");
+  $("fretTitle").innerHTML = fc ? "Leer de hals: "+esc(fc.t) : "Leer de hals: klaar!";
+  let fh = trHtml("fret", true);
   const ti = laneIdx(THEORY, wn);
   if(ti >= 0){ const Th = THEORY[ti];
     fh += '<details class="tool"><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 1.5zM4 19.5A2 2 0 0 0 6 21h14"/></svg></span><span>Eén keer deze week: theorie <small>· ± 10 min</small></span><span class="chev">▶</span></summary><div class="toolb">'+
@@ -1305,6 +1330,7 @@ function renderToday(S, ci, wn, total){
       (Th.extra ? vid(Th.extra[0], Th.extra[1], "Extra", "mini") : '')+'</div></details>';
   }
   $("tFret").innerHTML = fh;
+  if(tq) tqRender();
 
   /* 4 les */
   if(ci < 0){
@@ -1314,6 +1340,9 @@ function renderToday(S, ci, wn, total){
     const s = ALL[ci];
     $("techKicker").textContent = "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
     $("techTitle").innerHTML = T(s.title);
+    if(s.id==="a0"){ const vc = trCur("vingers");
+      $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Eén oefening tegelijk. Pas als je hem kunt, ga je door naar de volgende; de vorige blijven je opwarmer.</p>'+trHtml("vingers", true)+(vc ? '' : '<div class="btnrow"><button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button></div>');
+      if(tq) tqRender(); return; }
     $("tTech").innerHTML = '<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
@@ -1419,8 +1448,8 @@ function vidT(id, t, title, sub){ return '<a class="vid" href="'+tlink(id,t)+'" 
 
 
 /* ---------------- punten, reeks, levels ---------------- */
-const GOAL_BASE = 60, GOAL_STEP = 5, GOAL_MAX = 150;
-// Dagdoel groeit met je reeks: 60 XP, plus 5 per dag reeks (tot gisteren), maximaal 150. Zo verschuift het doel niet tijdens de dag.
+const GOAL_BASE = 50, GOAL_STEP = 2, GOAL_MAX = 100;
+// Dagdoel groeit met je reeks: 50 XP, plus 2 per dag reeks (tot gisteren), maximaal 100. Zo verschuift het doel niet tijdens de dag.
 function streakBefore(d, m){ m = m || xpByDay(); const x = parseDay(d); x.setDate(x.getDate()-1); let n = 0; while(m[dkey(x)] && n < 2000){ n++; x.setDate(x.getDate()-1); } return n; }
 function goalFor(d, m){ return Math.min(GOAL_MAX, GOAL_BASE + GOAL_STEP*streakBefore(d, m)); }
 const goalToday = () => goalFor(today());
@@ -1430,16 +1459,22 @@ function xpByDay(){
   const m = {}; const add = (d,n) => { m[d] = (m[d]||0) + n; };
   for(const k in state.done){ const r = state.done[k]; if(!r || !r.on || r.skip) continue;
     if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
-    else if(k.startsWith("xpx:")) add(k.slice(4), r.v||0);
+    else if(k.startsWith("xpx:")) add(k.slice(4), Math.min(r.v||0, DRILL_CAP));
+    else if(k.startsWith("tr:")) add(dkey(new Date(r.t)), 30);
+    else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(dkey(new Date(r.t)), XPW.iv);
     else if(/^[a-f]\d$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
   }
   return m;
 }
+const DRILL_CAP = 50; // max. XP per dag uit herhaalbare oefeningen (quiz, noten-speler, drills)
+let capWarned = "";
 function addXp(n, msg){
   const k = "xpx:"+today(), before = xpByDay()[today()]||0, lvB = levelOf(totalXp());
-  const r = state.done[k] || {on:true, v:0}; state.done[k] = {on:true, t:Date.now(), v:(r.v||0)+n}; save(); renderStats();
+  const r = state.done[k] || {on:true, v:0}, had = Math.min(r.v||0, DRILL_CAP), gain = Math.max(0, Math.min(n, DRILL_CAP - had));
+  state.done[k] = {on:true, t:Date.now(), v: had + gain}; save(); renderStats();
+  if(gain < n){ if(capWarned !== today()){ capWarned = today(); toast("Oefen-XP voor vandaag zit vol ("+DRILL_CAP+"). Blokken, melodieën, levels en stappen leveren nog wel XP op."); return; } if(msg) msg = msg.replace(/\+\d+ XP/g, "").replace(/[:·]\s*$/,"").trim(); }
   afterXp(before, lvB, msg);
 }
 function afterXp(before, lvB, msg){
@@ -1487,7 +1522,7 @@ function renderStats(){
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
   $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
-  $("goalMsg").textContent = td>=goalToday() ? "Dagdoel gehaald. Alles wat je nu nog doet is bonus." : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +5 XP per dag, tot 150.");
+  $("goalMsg").textContent = td>=goalToday() ? "Dagdoel gehaald. Alles wat je nu nog doet is bonus." : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
   $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0);
   const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
   const mx = Math.max(goalToday(), ...days.map(d=>m[dkey(d)]||0));
@@ -2136,6 +2171,202 @@ document.addEventListener("click", e => {
   if(w){ const L = state.log; for(let i=L.length-1;i>=0;i--){ if(L[i].k==="ns"){ L[i].why = w.dataset.why; break; } } save(); $("whyBox").hidden = true; toast("Genoteerd. De coach helpt je daarmee."); renderCoach(); return; }
   const mf = e.target.closest("[data-melfail]");
   if(mf){ logEv({k:"mel", id:mf.dataset.melfail, ok:false}); sfx("nudge"); toast("Geen probleem, morgen opnieuw. Kijk bij de coach voor een tip."); render(); return; }
+});
+
+/* ---------------- stappenplannen: vingers wakker en leer de hals ---------------- */
+const TRAINERS = {
+ vingers: {title:"Vingers wakker", video:"jqw-BOxzRzE", steps:[
+  {id:"v1", t:"1. Chromatisch: 1-2-3-4", ts:["0:36","Oefening 1 in de video"], tool:{type:"metro", bpm:60},
+   do:["Vinger 1 op fret 1, vinger 2 op fret 2, vinger 3 op fret 3, pink op fret 4.","Speel 1-2-3-4 op elke snaar, van de lage E naar de hoge e.","Bovenaan: terug met 4-3-2-1 op elke snaar, naar de lage E.","Gebruik je vingertoppen, niet het vlakke deel; dan klinkt elke noot helder.","Te ver uit elkaar? Begin op de 5e fret (5-6-7-8): dat is makkelijker."],
+   tab:"e|-------------------------1-2-3-4-|\nB|---------------------1-2-3-4-----|\nG|-----------------1-2-3-4---------|\nD|-------------1-2-3-4-------------|\nA|---------1-2-3-4-----------------|\nE|-1-2-3-4-------------------------|\n\nTerug naar beneden: 4-3-2-1 op elke snaar.",
+   pass:"Heen en terug zonder fouten, elke noot helder, op 60 bpm (één noot per tik), 3 dagen achter elkaar. Daarna blijft dit je opwarmer van 1 minuut."},
+  {id:"v2", t:"2. G mineur pentatonisch", ts:["2:16","Oefening 2 in de video"], tool:{type:"metro", bpm:60},
+   do:["Vinger 1 op de 3e fret van de lage E (dat is een G).","Lage E en de twee hoogste snaren: fret 3 en 6 (vinger 1 en pink).","A-, D- en G-snaar: fret 3 en 5 (vinger 1 en 3).","Omhoog tot de hoge e, dan dezelfde weg terug."],
+   tab:"e|-------------------------3-6-|\nB|---------------------3-6-----|\nG|-----------------3-5---------|\nD|-------------3-5-------------|\nA|---------3-5-----------------|\nE|-3-6-------------------------|\n\nTerug: 6-3 op e en B, 5-3 op G, D en A, 6-3 op E.",
+   pass:"Heen en terug schoon op 60 bpm, 2 dagen achter elkaar. Dit patroon komt in fase 2 terug als je eerste bluestoonladder."},
+  {id:"v3", t:"3. Majeur toonladder met open snaren", ts:["3:15","Oefening 3 in de video"], tool:{type:"metro", bpm:60},
+   do:["Eerst C majeur: C D E F G A B C, begin op de 3e fret van de A-snaar.","Dan G majeur: begin op de 3e fret van de lage E.","Zeg de noten hardop mee; dat helpt ook je fretboard.","Omhoog en weer omlaag."],
+   tab:"C majeur:\ne|---------------------------|\nB|-------------------0-1-----|\nG|---------------0-2---------|\nD|-------0-2-3---------------|\nA|---3-----------------------|\n\nG majeur:\ne|-------------------------0-2-3-|\nB|-------------------0-1-3-------|\nG|---------------0-2-------------|\nD|---------0-2-4-----------------|\nA|---0-2-3-----------------------|\nE|-3-----------------------------|",
+   pass:"Beide toonladders op en neer zonder te stoppen, op 60 bpm, 2 dagen achter elkaar."},
+  {id:"v4", t:"4. G majeur, 3 noten per snaar", ts:["4:34","Oefening 4 in de video"], tool:{type:"metro", bpm:50},
+   do:["Duim achter de hals, ongeveer achter de 4e fret, iets omlaag: dan lukt de stretch.","Houd je hand de hele tijd op dezelfde plek.","Vingers: lage E, A, D en G met 1-2-4; B en hoge e met 1-3-4.","Te zwaar? Speel hetzelfde patroon vanaf de 7e fret (B majeur): minder stretch."],
+   tab:"e|-------------------------------5-7-8-|\nB|-------------------------5-7-8-------|\nG|-------------------4-5-7-------------|\nD|-------------4-5-7-------------------|\nA|-------3-5-7-------------------------|\nE|-3-5-7-------------------------------|",
+   pass:"Omhoog en omlaag op 50 bpm met een rustige hand en heldere noten, 3 dagen achter elkaar. Pas dan sneller."},
+  {id:"v5", t:"5. Reeksen van vier", ts:["6:22","Oefening 5 in de video"], tool:{type:"metro", bpm:50},
+   do:["Speel de eerste 4 noten van de G majeur toonladder (oefening 4): G-A-B-C.","Begin dan op de 2e noot en speel er 4: A-B-C-D.","Dan vanaf de 3e: B-C-D-E. Zo verder tot bovenaan.","Begin met alleen de eerste drie groepjes tot het vanzelf gaat."],
+   tab:"Begin (G-A-B-C | A-B-C-D | B-C-D-E):\nA|-------3-------3-5-----3-5-7-|\nE|-3-5-7---5-7-----7-----------|\n\nGa zo door op de volgende snaren.",
+   pass:"De hele reeks omhoog op 50 bpm zonder te stoppen. Dan ben je klaar met dit stappenplan; houd oefening 1 en 2 als dagelijkse opwarmer."}
+ ]},
+ fret: {title:"Leer de hals", video:"jTCyiq5mjn8", steps:[
+  {id:"f1", t:"Het muzikale alfabet", ts:["1:34","Het muzikale alfabet"], tool:{type:"quiz", q:"alfabet", need:10, days:1},
+   do:["Er zijn 7 natuurlijke noten: A B C D E F G, daarna begint het weer bij A.","Tussen twee natuurlijke noten zitten 2 fretten, behalve B→C en E→F: daar is het 1 fret.","De 12e fret is dezelfde noot als de open snaar, een octaaf hoger."],
+   pass:"10 van 10 in de quiz hieronder."},
+  {id:"f2", t:"Lage E-snaar (= hoge e)", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[0], need:9, days:2},
+   do:["Speel de snaar op en neer en zeg de noten hardop: E F G A B C D E.","Dat zijn fret 0, 1, 3, 5, 7, 8, 10, 12. Op fret 12 moet je weer op E uitkomen.","Kies daarna in je hoofd een willekeurige noot en zoek hem op.","Doe dan de quiz: tik de noot aan op de snaar."],
+   pass:"9 van 10 goed in de quiz, op 2 verschillende dagen. Je kent nu ook de hoge e-snaar: die is precies hetzelfde."},
+  {id:"f3", t:"A-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[1], need:9, days:2},
+   do:["Zelfde aanpak: op en neer met hardop zeggen: A B C D E F G A.","Fret 0, 2, 3, 5, 7, 8, 10, 12.","Daarna willekeurige noten, en dan de quiz."],
+   pass:"9 van 10 goed op 2 verschillende dagen. Met de E- en A-snaar vind je nu de grondtoon van bijna elk akkoord."},
+  {id:"f4", t:"Octaafvormen", ts:["4:45","Octaafvormen"], tool:{type:"quiz", q:"octaaf", need:9, days:2},
+   do:["Lage E of A-snaar: 2 fretten omhoog, 2 snaren verder = dezelfde noot, een octaaf hoger.","D- of G-snaar: 3 fretten omhoog, 2 snaren verder (de B-snaar verspringt).","A- of D-snaar: 2 fretten terug, 3 snaren verder.","Lage E: zelfde fret op de hoge e = twee octaven hoger.","Hiermee vind je elke noot op de D-, G- en B-snaar via de E- en A-snaar."],
+   pass:"9 van 10 goed op 2 verschillende dagen."},
+  {id:"f5", t:"D-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[2], need:9, days:2},
+   do:["Op en neer met hardop zeggen: D E F G A B C D.","Lastig? Vind de noot op de lage E en gebruik de octaafvorm (2 omhoog, 2 snaren verder)."],
+   pass:"9 van 10 goed op 2 verschillende dagen."},
+  {id:"f6", t:"G-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[3], need:9, days:2},
+   do:["Op en neer met hardop zeggen: G A B C D E F G.","Hulp: octaafvorm vanaf de A-snaar (2 omhoog, 2 snaren verder)."],
+   pass:"9 van 10 goed op 2 verschillende dagen."},
+  {id:"f7", t:"B-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[4], need:9, days:2},
+   do:["Op en neer met hardop zeggen: B C D E F G A B.","Hulp: octaafvorm vanaf de D-snaar (3 omhoog, 2 snaren verder)."],
+   pass:"9 van 10 goed op 2 verschillende dagen. Je kent nu alle snaren!"},
+  {id:"f8", t:"Eén noot op alle snaren", ts:["10:50","Oefening 2"], tool:{type:"quiz", q:"alle", need:4, days:2, metro:40},
+   do:["Kies een noot, bijvoorbeeld A. Zet de metronoom op 40.","Speel bij elke tik die noot op de volgende snaar, van de lage E naar de hoge e, en terug. Zeg hem hardop.","Sla open snaren over; gebruik fret 1 tot 12.","Doe dit met alle 7 noten, in willekeurige volgorde."],
+   pass:"In de quiz alle plekken van een noot vinden met hooguit 1 fout, 4 van 5 keer, op 2 dagen. En met de gitaar: één noot op alle snaren op 40 bpm."},
+  {id:"f9", t:"Een frase van drie noten", ts:["12:42","Oefening 2A"], tool:{type:"notes", n:1, metro:40},
+   do:["Neem een startnoot, bijvoorbeeld A, en speel A-B-C op elke snaar.","Zo zie je hoe hetzelfde loopje op veel plekken op de hals ligt.","Metronoom op 40, en zeg de noten hardop."],
+   pass:"Een frase van drie noten op alle snaren, heen en terug op 40 bpm, voor drie verschillende startnoten."},
+  {id:"f10", t:"Twee willekeurige noten", ts:["13:21","Oefening 3 en 3A"], tool:{type:"notes", n:2, metro:40},
+   do:["Laat de app twee noten kiezen.","3: speel beide noten op elke snaar, van de lage E naar de hoge e, en terug.","3A: wissel af: noot 1 op de E, noot 2 op de A, noot 1 op de D, enzovoort."],
+   pass:"Beide varianten op 40 bpm zonder te stoppen, met drie verschillende paren."},
+  {id:"f11", t:"Drie willekeurige noten", ts:["14:48","Oefening 4 en 4A"], tool:{type:"notes", n:3, metro:40},
+   do:["Hetzelfde als stap 10, maar met drie noten.","4: alle drie op elke snaar. 4A: om de beurt per snaar."],
+   pass:"Beide varianten op 40 bpm zonder te stoppen."},
+  {id:"f12", t:"De octaafroute", ts:["16:08","Oefening 5"], tool:{type:"metro", bpm:40},
+   do:["Kies een noot ergens in het midden van de hals.","Spring met de octaafvormen omhoog over de hals, en weer terug.","Kom je bij de hoge e, spring dan naar de lage E op dezelfde fret.","Zeg de noot steeds hardop."],
+   pass:"De route heen en terug op 40 bpm, met drie verschillende noten."},
+  {id:"f13", t:"Kruizen, mollen en tempo", ts:["15:52","Daarna"], tool:{type:"quiz", q:"naam", strings:[0,1,2,3,4,5], sharps:true, need:9, days:2},
+   do:["Herhaal de oefeningen, nu met kruizen en mollen (een kruis = 1 fret hoger, een mol = 1 fret lager).","Zet de metronoom steeds iets sneller.","Daarna: af en toe even herhalen zodat je het niet kwijtraakt."],
+   pass:"9 van 10 goed bij 'noem de noot' over de hele hals, op 2 dagen. Dan ken je de hals!"}
+ ]}
+};
+const OPENM = [40,45,50,55,59,64], STRN = ["lage E","A","D","G","B","hoge e"], NATS = ["C","D","E","F","G","A","B"];
+const noteOf = (s,f) => NAMES[(OPENM[s]+f)%12];
+const isNat = n => n.length===1;
+const trDone = id => isDone("tr:"+id);
+function trCur(key){ const T = TRAINERS[key]; return T.steps.find(s=>!trDone(s.id)) || null; }
+function trStats(id, need){ return statsFor("trq:"+id+":", need); }
+function trPassed(step){ const q = step.tool; if(!q || q.type!=="quiz") return false; const st = trStats(step.id, q.need); const days = new Set(results("trq:"+step.id+":").filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))); return days.size >= (q.days||1); }
+function trProgressLine(step){
+  const q = step.tool; if(!q || q.type!=="quiz") return "";
+  const rs = results("trq:"+step.id+":"), hitDays = new Set(rs.filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))), need = q.days||1, best = rs.reduce((a,r)=>Math.max(a,r.v),0), of = q.q==="alle" ? 5 : 10;
+  let dots = '<span class="pdots">'; for(let i=0;i<need;i++) dots += '<i class="'+(i<hitDays.size?'on':'')+'"></i>'; dots += '</span>';
+  return '<div class="passline">'+dots+'<span><b>'+Math.min(hitDays.size,need)+'/'+need+(need>1?' dagen':' keer')+'</b> gehaald ('+q.need+'/'+of+')</span>'+(rs.length?'<span class="top">Topscore '+best+'/'+of+'</span>':'')+'</div>';
+}
+/* fretboard-tekening */
+function fbSvg(strings, marks, opt){
+  opt = opt || {}; const F = 12, w = 34, h = 26, x0 = 30, y0 = 14, ss = strings.slice().sort((a,b)=>b-a);
+  const W = x0 + (F+1)*w + 8, H = y0*2 + (ss.length-1)*h + 18;
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" class="fb" role="group" aria-label="Fretboard">';
+  s += '<rect x="'+(x0+w)+'" y="'+(y0-8)+'" width="'+(F*w)+'" height="'+((ss.length-1)*h+16)+'" rx="4" fill="#6b4a2e" opacity=".9"/>';
+  [3,5,7,9].forEach(f => s += '<circle cx="'+(x0+(f+0.5)*w)+'" cy="'+(y0+(ss.length-1)*h/2)+'" r="4" fill="#e8dcc4" opacity=".6"/>');
+  s += '<circle cx="'+(x0+12.5*w)+'" cy="'+(y0+(ss.length-1)*h/2-8)+'" r="3.6" fill="#e8dcc4" opacity=".6"/><circle cx="'+(x0+12.5*w)+'" cy="'+(y0+(ss.length-1)*h/2+8)+'" r="3.6" fill="#e8dcc4" opacity=".6"/>';
+  for(let f=1; f<=F; f++) s += '<line x1="'+(x0+(f+1)*w)+'" y1="'+(y0-8)+'" x2="'+(x0+(f+1)*w)+'" y2="'+(y0+(ss.length-1)*h+8)+'" stroke="#c9ced6" stroke-width="'+(f===0?4:1.6)+'"/>';
+  s += '<rect x="'+(x0+w-3)+'" y="'+(y0-8)+'" width="5" height="'+((ss.length-1)*h+16)+'" fill="#f2efe8"/>';
+  ss.forEach((str,i) => { const y = y0 + i*h; s += '<text x="6" y="'+(y+4)+'" font-size="10" font-weight="700" fill="var(--muted)">'+["E","A","D","G","B","e"][str]+'</text><line x1="'+(x0+w)+'" y1="'+y+'" x2="'+(x0+(F+1)*w)+'" y2="'+y+'" stroke="#e6e1d6" stroke-width="'+(1+(5-str)*0.35)+'"/>';
+    for(let f=0; f<=F; f++){ const cx = x0 + (f+0.5)*w; const m = marks && marks[str+","+f];
+      if(m) s += '<circle cx="'+cx+'" cy="'+y+'" r="10" class="fbm '+m.c+'"/>'+(m.l?'<text x="'+cx+'" y="'+(y+3.6)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">'+m.l+'</text>':'');
+      if(!opt.ro) s += '<rect x="'+(cx-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" fill="transparent" data-fb="'+str+','+f+'" style="cursor:pointer"/>'; } });
+  for(let f=0; f<=F; f+=1) if(f%3===0 || f===12 || f===5 || f===7) s += '<text x="'+(x0+(f+0.5)*w)+'" y="'+(H-3)+'" text-anchor="middle" font-size="9" fill="var(--muted)">'+f+'</text>';
+  return s + '</svg>';
+}
+/* quiz-motor */
+let tq = null;
+function tqNew(step){
+  const q = step.tool; tq = {step:step.id, type:q.q, i:0, n: q.q==="alle" ? 5 : 10, score:0, strings:q.strings||[0,1,2,3,4,5], sharps:!!q.sharps, last:null};
+  tqNext();
+}
+function natPositions(note, strings, from){ const out = []; strings.forEach(s => { for(let f=(from||0); f<=12; f++) if(noteOf(s,f)===note) out.push(s+","+f); }); return out; }
+function tqNext(){
+  if(!tq) return;
+  if(tq.i >= tq.n){ tqFinish(); return; }
+  tq.i++; tq.answered = false; tq.wrong = 0; tq.found = [];
+  const pickNat = () => { let n; do { n = NATS[Math.floor(Math.random()*7)]; } while(n===tq.last); tq.last = n; return n; };
+  if(tq.type==="alfabet"){
+    if(Math.random()<0.6){ const n = pickNat(); tq.qtext = "Welke natuurlijke noot komt na de "+n+"?"; tq.ans = NATS[(NATS.indexOf(n)+1)%7]; tq.opts = NATS.slice(); }
+    else { const n = pickNat(), nx = NATS[(NATS.indexOf(n)+1)%7]; tq.qtext = "Hoeveel fretten van "+n+" naar "+nx+"?"; tq.ans = (n==="B"||n==="E") ? "1" : "2"; tq.opts = ["1","2"]; }
+  } else if(tq.type==="zoek"){ const s = tq.strings[0]; tq.note = pickNat(); tq.qtext = "Tik de "+tq.note+" aan op de "+STRN[s]+"-snaar."; tq.ok = natPositions(tq.note, [s]); }
+  else if(tq.type==="naam"){ let s, f, n; do { s = tq.strings[Math.floor(Math.random()*tq.strings.length)]; f = Math.floor(Math.random()*13); n = noteOf(s,f); } while((!tq.sharps && !isNat(n)) || s+","+f===tq.lastpos); tq.lastpos = s+","+f; tq.pos = s+","+f; tq.ans = n; tq.qtext = "Welke noot is dit?"; tq.opts = tq.sharps ? NAMES.slice() : NATS.slice(); }
+  else if(tq.type==="alle"){ tq.note = pickNat(); tq.ok = natPositions(tq.note, [0,1,2,3,4,5], 1); tq.qtext = "Tik alle "+tq.note+"'s aan, fret 1 tot 12 ("+tq.ok.length+" plekken)."; }
+  else if(tq.type==="octaaf"){ let s, f; do { s = [0,1,2,3][Math.floor(Math.random()*4)]; f = 1+Math.floor(Math.random()*7); } while(!isNat(noteOf(s,f))); tq.pos = s+","+f; tq.base = OPENM[s]+f; tq.qtext = "Dit is een "+noteOf(s,f)+". Tik dezelfde noot een octaaf hoger aan."; }
+  tqRender();
+}
+function tqRender(msg){
+  const el = $("tqBox"); if(!el || !tq) return;
+  let marks = {}, board = "";
+  if(tq.type==="naam" || tq.type==="octaaf") marks[tq.pos] = {c:"base", l: tq.type==="octaaf" ? noteOf(...tq.pos.split(",").map(Number)) : "?"};
+  (tq.found||[]).forEach(p => marks[p] = {c:"ok", l: tq.note});
+  if(tq.answered && tq.ok) tq.ok.forEach(p => { if(!marks[p]) marks[p] = {c:"ok", l:tq.note}; });
+  if(tq.badpos) marks[tq.badpos] = {c:"bad", l: noteOf(...tq.badpos.split(",").map(Number))};
+  if(tq.answered && tq.type==="octaaf" && tq.okpos) tq.okpos.forEach(p => marks[p] = {c:"ok", l: noteOf(...tq.pos.split(",").map(Number))});
+  const strs = tq.type==="zoek" ? tq.strings : [0,1,2,3,4,5];
+  if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, {ro: tq.type==="naam" || tq.answered})+'</div>';
+  const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
+  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+}
+function tqAnswer(ok, text){ tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("bad"); tqRender({ok, t:text}); }
+function tqFinish(){
+  const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===tq.step), need = step.tool.need, sc = tq.score, of = tq.n;
+  const t = Date.now(); state.done["trq:"+step.id+":"+t] = {on:true, t, v:sc}; save();
+  const passed = !trDone(step.id) && trPassed(step);
+  $("tqBox").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=need?'--good':'--c-fret')+')">'+sc+'/'+of+'</span><span>'+(sc>=need?'Gehaald!':'Nog niet; het doel is '+need+'/'+of+'.')+' '+(passed?'':'Probeer het later of morgen nog eens.')+'</span></div>';
+  tq = null;
+  if(passed){ trMark(step.id, true, true); } else { addXp(sc>=need?8:3, sc>=need?"Quiz gehaald: +8 XP":"+3 XP"); render(); }
+}
+function trMark(id, on, auto){
+  const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
+  state.done["tr:"+id] = {on, t:Date.now()}; save(); render();
+  if(on){ toast(auto ? "Stap gehaald! Door naar de volgende. +30 XP" : "Top, door naar de volgende stap! +30 XP"); celebrate(); setTimeout(()=>afterXp(b0, lv0, null), 2600); }
+}
+/* metronoom */
+let metro = null;
+function metroToggle(bpm){
+  if(metro){ clearInterval(metro.id); metro = null; trRefreshMetro(); return; }
+  if(!ensureAudio()) return;
+  metro = {bpm, beat:0}; const tick = () => { const t = AC.currentTime+0.02; const acc = metro.beat%4===0; tone(acc?1760:1320, t, 0.05, acc?0.16:0.1, "square"); metro.beat++; };
+  tick(); metro.id = setInterval(tick, 60000/bpm); trRefreshMetro();
+}
+function trRefreshMetro(){ document.querySelectorAll("[data-metro]").forEach(b => { b.textContent = metro ? "■ Stop metronoom" : "▶ Start metronoom"; b.classList.toggle("ghost", !!metro); }); }
+let metroBpm = {};
+/* weergave */
+function trToolHtml(step){
+  const q = step.tool; if(!q) return "";
+  let h = "";
+  const bpm = metroBpm[step.id] || q.bpm || q.metro;
+  if(q.type==="metro" || q.metro) h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button></div>';
+  if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0"><button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button></div><div id="tqBox"></div></div>';
+  if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
+  return h;
+}
+function trStepHtml(step, key, state0){
+  const T = TRAINERS[key];
+  return '<div class="trstep '+state0+'"><div class="trhd"><span class="trdot">'+(state0==="done"?CHECK:'')+'</span><b>'+esc(step.t)+'</b>'+(state0==="cur"?'<a class="chip yt" href="'+tlink(T.video, step.ts[0])+'" target="_blank" rel="noopener">'+PLAY+' '+step.ts[0]+'</a>':'')+'</div>'+
+    (state0==="cur" ? '<div class="trbody"><ul class="todo">'+step.do.map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul>'+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+trToolHtml(step)+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
+}
+function trHtml(key, compact){
+  const T = TRAINERS[key], cur = trCur(key), ci = cur ? T.steps.indexOf(cur) : T.steps.length;
+  let h = '<div class="trhead"><span class="num"><b>'+Math.min(ci, T.steps.length)+'</b>/'+T.steps.length+' stappen</span><div class="bar" style="max-width:180px"><i style="width:'+(ci/T.steps.length*100)+'%;background:var(--c)"></i></div></div>';
+  if(!cur) return h+'<p class="lead">Alle stappen gedaan! Herhaal af en toe een oefening om het vast te houden.</p>';
+  if(compact){ h += trStepHtml(cur, key, "cur"); const nx = T.steps[ci+1]; if(nx) h += '<p class="hint" style="margin:10px 0 0">Daarna: '+esc(nx.t)+'.</p>'; }
+  else T.steps.forEach((s,i) => h += trStepHtml(s, key, i<ci ? "done" : i===ci ? "cur" : "todo"));
+  if(compact) h += '<details class="trall"><summary>Hele stappenplan bekijken</summary>'+T.steps.map((s,i)=>'<div class="trmini '+(i<ci?'done':i===ci?'cur':'')+'">'+(i<ci?'✓ ':'')+esc(s.t)+(i<ci?' <button type="button" class="linkbtn small" data-trundo="'+s.id+'">terugzetten</button>':'')+'</div>').join("")+'</details>';
+  return h;
+}
+document.addEventListener("click", e => {
+  const ts = e.target.closest("[data-tqstart]"); if(ts){ const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step); sfx("tap"); return; }
+  const fb = e.target.closest("[data-fb]");
+  if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
+    if(tq.type==="zoek"){ const ok = n===tq.note; tq.badpos = ok ? null : s+","+f; if(ok) tq.found = [s+","+f]; tqAnswer(ok, ok ? "Goed: "+STRN[s]+"-snaar, fret "+f+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
+    else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed!" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
+    else if(tq.type==="alle"){ const p = s+","+f; if(tq.ok.includes(p)){ if(!tq.found.includes(p)){ tq.found.push(p); sfx("tap"); } if(tq.found.length===tq.ok.length){ const ok = tq.wrong<=1; tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tq.badpos = null; tqRender({ok, t: ok ? "Alle "+tq.ok.length+" gevonden"+(tq.wrong?" (1 foutje)":"")+"!" : "Alles gevonden, maar met "+tq.wrong+" fouten."}); } else { tq.badpos = null; tqRender(); } } else { tq.wrong++; tq.badpos = p; sfx("bad"); tqRender({ok:false, t:"Dat is een "+n+"."}); } }
+    return; }
+  const ta = e.target.closest("[data-tqa]"); if(ta && tq && !tq.answered){ const ok = ta.dataset.tqa===tq.ans; tqAnswer(ok, ok ? "Goed!" : "Het is "+tq.ans+"."); return; }
+  if(e.target.closest("#tqNext") && tq){ tq.badpos = null; tq.okpos = null; tqNext(); return; }
+  const tday = e.target.closest("[data-trday]"); if(tday){ const k = "trp:"+tday.dataset.trday+":"+today(); if(!isDone(k)){ const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp()); state.done[k] = {on:true, t:Date.now()}; save(); render(); sfx("good"); toast("Lekker geoefend! +10 XP"); afterXp(b0, lv0, null); } return; }
+  const td = e.target.closest("[data-trdone]"); if(td){ trMark(td.dataset.trdone, true, false); return; }
+  const tu = e.target.closest("[data-trundo]"); if(tu){ state.done["tr:"+tu.dataset.trundo] = {on:false, t:Date.now()}; save(); render(); toast("Teruggezet."); return; }
+  const mb = e.target.closest("[data-metro]"); if(mb){ const id = mb.dataset.metro, step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===id); metroToggle(metroBpm[id] || step.tool.bpm || step.tool.metro); return; }
+  const bb = e.target.closest("[data-bpm]"); if(bb){ const id = bb.dataset.step, step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===id); const cur = metroBpm[id] || step.tool.bpm || step.tool.metro; metroBpm[id] = Math.max(30, Math.min(200, cur + (+bb.dataset.bpm))); $("bpm-"+id).textContent = metroBpm[id]+" bpm"; if(metro){ metroToggle(); metroToggle(metroBpm[id]); } return; }
+  const ng = e.target.closest("[data-notes]"); if(ng){ const n = +ng.dataset.notes, pick = NATS.slice().sort(()=>Math.random()-0.5).slice(0,n); $("notesOut").innerHTML = pick.map(x=>'<span>'+x+'</span>').join(""); sfx("tap"); return; }
 });
 
 /* ---------------- render ---------------- */
