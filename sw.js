@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-2";
+const VERSION = "br-3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -50,7 +50,7 @@ function amsDate(d){
   const p = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
   return p; // JJJJ-MM-DD
 }
-const GOAL = 40, XPW = {day: 10, ear: 20, iv: 50, step: 100};
+const XPW = {day: 10, ear: 20, iv: 50, step: 100};
 function xpByDay(state){
   const m = {}; const add = (d, n) => { m[d] = (m[d] || 0) + n; };
   const done = (state && state.done) || {};
@@ -72,6 +72,9 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function compose(slot, state){
   const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
+  // Dagdoel groeit met de reeks tot gisteren: 60 + 5 per dag, max 150 (zelfde als in de app).
+  let before = 0, d = new Date(Date.now() - 86400000); while(m[amsDate(d)] && before < 2000){ before++; d = new Date(d.getTime() - 86400000); }
+  const GOAL = Math.min(150, 60 + 5 * before);
   const dagen = n => n + (n === 1 ? " dag" : " dagen");
   if(td >= GOAL){
     return {title: "Dagdoel gehaald", body: pick([
