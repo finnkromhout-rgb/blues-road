@@ -499,6 +499,25 @@ label.ed.cur{background:var(--c-ear-s)}
 .avopt:focus-visible,.avsw:focus-visible{outline:3px solid var(--accent)}
 .avsw{all:unset;cursor:pointer;height:46px;border-radius:14px;border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--line)}
 .avsw.sel{box-shadow:0 0 0 3px var(--accent)}
+/* ---------- coach ---------- */
+.coach{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:12px 14px;margin-top:12px}
+.coachhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.coachhd b{font-family:var(--display);font-size:1.05rem}
+.cic{width:28px;height:28px;border-radius:9px;background:#fdf0cf;display:grid;place-items:center}
+.cic svg{width:16px;height:16px;stroke:#b07d12;fill:none;stroke-width:2;stroke-linecap:round}
+.tip{border-left:4px solid var(--c,var(--accent));background:var(--cs,var(--accent-soft));border-radius:12px;padding:10px 12px;margin-top:8px}
+.tip.c-good{--c:var(--good);--cs:var(--good-soft)}
+.tip b{display:block;font-size:.98rem}
+.tip p{margin:4px 0 0;font-size:.9rem;color:var(--ink);opacity:.85}
+.tip .btn{margin-top:8px;--c:var(--c)}
+.practag{display:inline-block;margin:10px 0 0;font-size:.8rem;font-weight:800;color:#b07d12;background:#fdf0cf;border-radius:99px;padding:3px 10px}
+.dirbox{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)}
+.ins{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:10px;align-items:center;padding:4px 0;font-size:.9rem}
+.insl small{color:var(--muted);font-style:italic}
+.insb{height:9px;background:var(--line);border-radius:99px;overflow:hidden}
+.insb i{display:block;height:100%;border-radius:99px}
+.insp{font-weight:800;white-space:nowrap}
+.insp small{font-weight:500;color:var(--muted)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100% - 32px);z-index:40}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -544,6 +563,7 @@ label.ed.cur{background:var(--c-ear-s)}
       <div class="week" id="weekBars" aria-label="XP per dag deze week"></div>
     </div>
     <div id="jmini"></div>
+    <div id="coach"></div>
   </div>
 
   <div class="blocks">
@@ -579,8 +599,11 @@ label.ed.cur{background:var(--c-ear-s)}
               <p class="lbl" style="margin:0 0 6px">Teller · sets van 10 rondes</p>
               <p class="hint" id="tallyHint" style="margin:0 0 8px">Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.</p>
               <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1" disabled>Gevonden, max. 3 pogingen per noot</button><button class="btn small ghost" type="button" data-tally="0" disabled>Meer pogingen nodig</button></div>
+              <div class="whybox" id="whyBox" hidden><p class="hint" style="margin:8px 0 6px">Wat ging er mis? (helpt de coach)</p><div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" data-why="richting">Verkeerde kant op</button><button class="btn small ghost" type="button" data-why="afstand">Goede kant, verkeerde afstand</button><button class="btn small ghost" type="button" data-why="neurien">Lastig te neuriën</button></div></div>
               <div class="tscore" id="tscore"></div>
             </div>
+            <div class="dirbox" id="dirBox" hidden></div>
+            <div class="btnrow"><button class="btn small ghost" type="button" data-coach="dir">Hoger of lager? Richting-training</button></div>
           </div>
         </details>
       </div>
@@ -674,6 +697,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <p>Je oefent dit elke dag via Vandaag. Hier zie je de hele route en kun je zelf iets afvinken of terugzetten.</p>
   </div>
   <div class="two">
+    <div class="card" style="grid-column:1/-1"><h2>Jouw sterke en zwakke punten</h2><p class="muted small" style="margin:0 0 8px">De coach houdt bij hoe het gaat en geeft op Vandaag gerichte tips.</p><div id="insights"></div></div>
     <div class="card c-ear"><h2>Melodieën, op volgorde</h2><p class="muted small" style="margin:0">Eén per keer; door naar de volgende als hij lukt. Dat mag ook meer dagen duren.</p><div id="earDaily"></div></div>
     <div class="card c-iv"><h2>Interval-levels</h2><p class="muted small" style="margin:0">In de volgorde van 1 Hour of Intervals (Joe Luegers), met de vormen uit zijn PDF.</p><div id="ivPlan"></div></div>
   </div>
@@ -1254,7 +1278,7 @@ function renderToday(S, ci, wn, total){
       $("earTitle").textContent = sp ? L.label : "Melodie van vandaag";
       $("tEar").innerHTML = '<div class="song"><div><div class="sname">'+esc(sp ? L.sub : L.label)+'</div>'+(!sp && L.sub ? '<small>'+esc(L.sub)+'</small>' : '')+'</div><div class="acts">'+earAct(x)+'</div></div>'+
         '<p class="hint" style="margin-bottom:0">Luister hem eerst, neurie hem en zoek hem dan op één snaar vanaf je startnoot. Lukt hij niet binnen 5 minuten? Probeer hem morgen opnieuw.</p>'+
-        '<div class="btnrow"><button class="btn" type="button" data-earok="'+x.id+'">Gelukt, volgende melodie</button><a class="btn ghost" href="'+tlink("JshGz3DIscU","0:50")+'" target="_blank" rel="noopener">Uitleg (Justin)</a></div>'+meta+EASIER;
+        '<div class="btnrow"><button class="btn" type="button" data-earok="'+x.id+'">Gelukt, volgende melodie</button><button class="btn ghost" type="button" data-melfail="'+x.id+'">Lukt nog niet</button><a class="btn ghost" href="'+tlink("JshGz3DIscU","0:50")+'" target="_blank" rel="noopener">Uitleg (Justin)</a></div>'+meta+EASIER;
     }
   }
 
@@ -1335,7 +1359,7 @@ function renderPlan(S, ci, planIdx){
 const KEY = "bluesroad.v2";
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-function fresh(){ return {done:{}, months:12, start:dkey(new Date()), set_t:0}; }
+function fresh(){ return {done:{}, months:12, start:dkey(new Date()), set_t:0, log:[]}; }
 let state = fresh();
 const SEED = {"done":{"ob1":{"on":true,"t":1795798938229},"ob2":{"on":false,"t":1795805442901}},"months":12,"set_t":0,"start":"2026-11-19"};
 try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = Object.assign(fresh(), JSON.parse(JSON.stringify(SEED)));
@@ -1404,7 +1428,7 @@ const XPW = {day:10, ear:20, iv:50, step:100};
 const LEVELS = [[0,"Beginner"],[150,"Huiskamergitarist"],[400,"Straatmuzikant"],[800,"Sessiemuzikant"],[1400,"Bandlid"],[2200,"Headliner"],[3200,"Bluesheld"],[4500,"Legende"]];
 function xpByDay(){
   const m = {}; const add = (d,n) => { m[d] = (m[d]||0) + n; };
-  for(const k in state.done){ const r = state.done[k]; if(!r || !r.on) continue;
+  for(const k in state.done){ const r = state.done[k]; if(!r || !r.on || r.skip) continue;
     if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
     else if(k.startsWith("xpx:")) add(k.slice(4), r.v||0);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
@@ -1976,6 +2000,144 @@ document.addEventListener("click", e => {
   const o = e.target.closest("[data-av]"); if(o){ if(o.dataset.locked){ const g = gear(o.dataset.v); toast((g?g.n:"Dit item")+" kun je kopen in de winkel onder Setup."); return; } setAv(o.dataset.av, o.dataset.v); sfx("tap"); }
 });
 
+/* ---------------- coach: onthouden wat lastig gaat ---------------- */
+if(!Array.isArray(state.log)) state.log = [];
+function logEv(e){ e.t = Date.now(); state.log.push(e); if(state.log.length > 4000) state.log = state.log.slice(-4000); save(); }
+const MODEN = ["stijgend","dalend","samen"];
+const IVSONG = {1:"Jaws (omhoog)", 2:"Happy BIRTH-day", 3:"Smoke on the Water", 4:"Oh When the Saints", 5:"Here Comes the Bride", 6:"The Simpsons-begin", 7:"Twinkle Twinkle (twin-KLE)", 8:"In My Life", 9:"My Bonnie", 10:"Can't Stop", 11:"Take on Me (refrein)", 12:"Somewhere Over the Rainbow (Some-WHERE)", 0:"dezelfde noot"};
+const PAIRTIP = {
+  "2-4":"Secunde = buurnoten, één stapje (do-re). Terts = twee stapjes (do-re-mi) en klinkt blijer.",
+  "4-5":"Terts klinkt zoet en blij; de kwart klinkt open en hol, als een hoornsignaal. Zing do-re-mi-fa: stop je op mi, dan is het een terts.",
+  "3-4":"Kleine terts = treurig, het blues-geluid. Grote terts = blij en zonnig.",
+  "5-7":"Kwart = Here Comes the Bride. Kwint = Twinkle Twinkle (twin-KLE): ruimer en stabieler.",
+  "7-12":"Een octaaf versmelt bijna tot één noot. Een kwint klinkt open, maar je hoort duidelijk twee noten.",
+  "8-9":"Kleine sext klinkt donkerder en wat verlangend; de grote sext klinkt warm en open (My Bonnie).",
+  "10-11":"Kleine septiem = bluesy, het geluid van een 7-akkoord. Grote septiem schuurt en wil omhoog naar het octaaf.",
+  "1-2":"Kleine secunde schuurt hard (Jaws). Grote secunde is een gewoon melodiestapje.",
+  "9-12":"Een octaaf is dezelfde noot hoger; een grote sext is net te kort en klinkt warmer.",
+  "6-7":"De tritonus klinkt onrustig, alsof hij nergens landt. De kwint is stabiel en open."
+};
+const pairKey = (a,b) => Math.min(a,b)+"-"+Math.max(a,b);
+const recent = (k, n) => state.log.filter(e=>e.k===k).slice(-n);
+function ivStats(){
+  const L = recent("iq", 400), by = {}, mode = [ {n:0,ok:0},{n:0,ok:0},{n:0,ok:0} ], conf = {};
+  L.forEach(e => { const b = by[e.s] = by[e.s] || {n:0, ok:0}; b.n++; if(e.a===e.s) b.ok++; mode[e.m].n++; if(e.a===e.s) mode[e.m].ok++; else { const k = pairKey(e.s, e.a); conf[k] = (conf[k]||0) + 1; } });
+  return {by, mode, conf, total: L.length};
+}
+function nsStats(){
+  const L = recent("ns", 200), dist = {klein:{n:0,ok:0}, middel:{n:0,ok:0}, groot:{n:0,ok:0}}, why = {richting:0, afstand:0, neurien:0};
+  L.forEach(e => { const mx = Math.max(...e.d.map(Math.abs)); const b = mx<=2 ? "klein" : mx<=5 ? "middel" : "groot"; dist[b].n++; if(e.ok) dist[b].ok++; if(e.why) why[e.why]++; });
+  return {dist, why, total: L.length, ok: L.filter(e=>e.ok).length};
+}
+const pct = (o) => o.n ? Math.round(o.ok/o.n*100) : null;
+function coachTips(){
+  const tips = [], I = ivStats(), N = nsStats();
+  // 1. verwarringen
+  const confs = Object.entries(I.conf).sort((a,b)=>b[1]-a[1]);
+  if(confs.length && confs[0][1] >= 3){
+    const [a,b] = confs[0][0].split("-").map(Number);
+    tips.push({p:9, ic:"iv", t:"Je haalt de "+IVN[a].toLowerCase()+" en de "+IVN[b].toLowerCase()+" vaak door elkaar ("+confs[0][1]+"×).", d: PAIRTIP[confs[0][0]] || ("Ankers: "+IVN[a].toLowerCase()+" = "+IVSONG[a]+", "+IVN[b].toLowerCase()+" = "+IVSONG[b]+"."), act:{l:"Oefen "+IVN[a].toLowerCase()+" tegen "+IVN[b].toLowerCase(), v:"pair:"+a+","+b}});
+  }
+  // 2. zwakke richting
+  const mp = I.mode.map(pct);
+  if(I.total >= 20){
+    const best = Math.max(...mp.filter(x=>x!==null)), wi = mp.indexOf(Math.min(...mp.filter(x=>x!==null)));
+    if(best - mp[wi] >= 15){
+      const how = wi===1 ? "Dalend lastig? Zing de twee noten in je hoofd andersom, van laag naar hoog. Dan wordt het een stijgend interval dat je al kent." : wi===2 ? "Samen lastig? Neurie eerst de lage noot, dan de hoge. Je maakt er zo een stijgend interval van." : "Stijgend lastig? Neurie de eerste noot na en zing dan omhoog tot de tweede: tel de stapjes do-re-mi.";
+      tips.push({p:8, ic:"iv", t:MODEN[wi].charAt(0).toUpperCase()+MODEN[wi].slice(1)+" gaat minder goed ("+mp[wi]+"% tegen "+best+"%).", d:how, act:{l:"Oefen alleen "+MODEN[wi], v:"mode:"+wi}});
+    }
+  }
+  // 3. zwakste interval
+  const weak = Object.entries(I.by).filter(([,b])=>b.n>=6).map(([s,b])=>[+s, pct(b)]).sort((a,b)=>a[1]-b[1])[0];
+  if(weak && weak[1] < 70) tips.push({p:6, ic:"iv", t:"De "+IVN[weak[0]].toLowerCase()+" ("+IVE[weak[0]]+") zit nog op "+weak[1]+"%.", d:"Anker: "+IVSONG[weak[0]]+". Speel de vorm, zing mee, en luister hoe hij klinkt als de noten samen klinken.", act:{l:"Oefen zwakke plekken", v:"weak"}});
+  // 4. noten-speler
+  if(N.total >= 8){
+    const fails = N.total - N.ok;
+    if(fails >= 4 && N.why.richting >= Math.max(3, fails*0.4)) tips.push({p:9, ic:"ear", t:"Bij de noten-speler zoek je vaak de verkeerde kant op.", d:"Eerst de richting goed krijgen scheelt het meest. Een paar minuten hoger-of-lager-training helpt snel.", act:{l:"Hoger of lager? (10 rondes)", v:"dir"}});
+    else if(fails >= 4 && N.why.afstand >= Math.max(3, fails*0.4)) tips.push({p:7, ic:"ear", t:"De richting klopt meestal, de afstand nog niet.", d:"Schuif fret voor fret en neurie mee: je hoort het zweven verdwijnen als je goed zit. Gebruik daarna je intervallen: is het een klein stapje (secunde) of een sprong (kwart, kwint)?", act:null});
+    else if(N.why.neurien >= 3) tips.push({p:7, ic:"ear", t:"Neuriën gaat soms lastig.", d:"Druk vaker op 'Nog eens' en neurie mee terwijl de noot nog klinkt. Neurie op 'ooo', zacht en in je eigen toonhoogte. Te hoog of te laag? Kies dan het kleine bereik.", act:null});
+    const g = N.dist.groot, k = N.dist.klein;
+    if(g.n >= 5 && pct(g) < 50 && (pct(k)||0) >= 70) tips.push({p:5, ic:"ear", t:"Kleine stapjes gaan goed ("+pct(k)+"%), grote sprongen nog niet ("+pct(g)+"%).", d:"Bij een grote sprong: denk aan je intervalvormen. Klinkt het als Here Comes the Bride (kwart) of Twinkle Twinkle (kwint)? Spring dan meteen 5 of 7 fretten.", act:null});
+  }
+  // 5. melodie vast
+  const items = earItems(), cur = items.find(x=>!isDone(x.id));
+  if(cur && cur.song){ const tries = recent("mel", 60).filter(e=>e.id===cur.id && !e.ok).length;
+    if(tries >= 2) tips.push({p:8, ic:"ear", t:"'"+cur.song[0]+"' lukt nog niet ("+tries+" pogingen).", d:"Speel hem 3 keer af en zing mee voordat je zoekt. Zoek alleen de eerste 3 à 4 noten. Of start op de A-snaar in plaats van de G-snaar. Blijft hij lastig? Sla hem gerust over; je komt hem later weer tegen.", act:{l:"Sla deze melodie over", v:"skipmel:"+cur.id}}); }
+  // 6. les duurt lang
+  const ci = curIdx();
+  if(ci >= 0){ const s = ALL[ci], prev = ALL[ci-1], since = prev && state.done[prev.id] ? state.done[prev.id].t : parseDay(state.start).getTime(), days = Math.floor((Date.now()-since)/86400000);
+    if(days > s.w*7 + 7) tips.push({p:6, ic:"tech", t:"Je zit al "+days+" dagen op '"+short(s.title)+"'.", d:"Heel normaal. Maak het kleiner: kies één onderdeel uit de lijst 'Volg in de video', speel het op half tempo, en vink de les pas af als dat ene stuk lekker loopt.", act:{l:"Open de les", v:"openstep:"+s.id}}); }
+  // 7. blok overgeslagen
+  const days = []; for(let i=1;i<=14;i++){ const d = new Date(); d.setDate(d.getDate()-i); days.push(dkey(d)); }
+  const active = days.filter(d => DAYK.some(k=>isDone(dayId(d,k))));
+  if(active.length >= 5){ const names = {ear:"de melodie", iv:"de intervallen", fret:"het fretboard", tech:"de les"};
+    DAYK.forEach(k => { const n = active.filter(d=>isDone(dayId(d,k))).length; if(n/active.length < 0.3) tips.push({p:4, ic:"tech", t:"Je slaat "+names[k]+" vaak over ("+n+" van "+active.length+" dagen).", d: k==="fret" ? "2 minuten is genoeg. Doe het als eerste, als opwarmer." : "Probeer het eens als eerste te doen, voordat je aan de rest begint.", act:null}); }); }
+  if(!tips.length) tips.push({p:0, ic:"good", t: (I.total+N.total) < 15 ? "Ik leer je nog kennen." : "Alles loopt lekker!", d: (I.total+N.total) < 15 ? "Doe een paar quizrondes en sets met de noten-speler. Daarna zie je hier gerichte tips over wat lastig gaat." : "Geen duidelijke zwakke plekken. Probeer een groter bereik in de noten-speler of een hoger quizlevel.", act:null});
+  return tips.sort((a,b)=>b.p-a.p);
+}
+const COACHI = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>';
+function renderCoach(){
+  const el = $("coach"); if(!el) return;
+  const tips = coachTips().slice(0,2);
+  el.innerHTML = '<div class="coach"><div class="coachhd"><span class="cic">'+COACHI+'</span><b>Coach</b><span class="muted small">op basis van hoe het tot nu toe gaat</span></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
+  renderInsights();
+}
+function bar(label, p, n, sub){ return '<div class="ins"><span class="insl">'+label+(sub?' <small>'+sub+'</small>':'')+'</span><span class="insb"><i style="width:'+(p===null?0:p)+'%;background:'+(p===null?'var(--line)':p>=80?'var(--good)':p>=60?'#f2b134':'var(--bad)')+'"></i></span><span class="insp num">'+(p===null?'–':p+'%')+'<small>'+(n?' · '+n+'×':'')+'</small></span></div>'; }
+function renderInsights(){
+  const el = $("insights"); if(!el) return;
+  const I = ivStats(), N = nsStats();
+  let h = '<p class="lbl">Intervallen (laatste '+I.total+' antwoorden)</p>';
+  const ks = Object.keys(I.by).map(Number).sort((a,b)=>a-b);
+  h += ks.length ? ks.map(s => bar(IVN[s], pct(I.by[s]), I.by[s].n, IVE[s])).join("") : '<p class="hint">Nog geen quizantwoorden.</p>';
+  if(I.total){ h += '<p class="lbl" style="margin-top:14px">Per richting</p>'+MODEN.map((m,i)=>bar(m.charAt(0).toUpperCase()+m.slice(1), pct(I.mode[i]), I.mode[i].n)).join(""); }
+  const confs = Object.entries(I.conf).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(confs.length) h += '<p class="lbl" style="margin-top:14px">Vaakst verward</p><ul class="todo" style="margin:0 0 6px">'+confs.map(([k,n])=>{ const [a,b] = k.split("-").map(Number); return '<li>'+IVN[a]+' ↔ '+IVN[b]+' <span class="muted">('+n+'×)</span></li>'; }).join("")+'</ul>';
+  h += '<p class="lbl" style="margin-top:14px">Noten-speler (laatste '+N.total+' rondes)</p>';
+  h += N.total ? ['klein','middel','groot'].map(b => bar(b==="klein"?"Kleine stapjes":b==="middel"?"Middelgrote sprongen":"Grote sprongen", pct(N.dist[b]), N.dist[b].n, b==="klein"?"1–2 halve tonen":b==="middel"?"3–5":"6 of meer")).join("") + ((N.why.richting+N.why.afstand+N.why.neurien) ? '<p class="hint" style="margin:6px 0 0">Waar het misging: verkeerde kant '+N.why.richting+'× · verkeerde afstand '+N.why.afstand+'× · neuriën '+N.why.neurien+'×</p>' : '') : '<p class="hint">Nog geen rondes.</p>';
+  const D = recent("dir", 100); if(D.length) h += '<p class="lbl" style="margin-top:14px">Hoger of lager</p>'+bar("Richting goed", Math.round(D.filter(e=>e.ok).length/D.length*100), D.length);
+  el.innerHTML = h;
+}
+/* oefenrondes en hoger-of-lager */
+function startQuiz(opt){
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+  const set = opt.set, modes = opt.modes || [0,1,2], qs = [];
+  let bag = [];
+  if(opt.weights){ for(let i=0;i<15;i++){ const tot = set.reduce((a,s)=>a+opt.weights[s],0); let r = Math.random()*tot; let pick = set[0]; for(const s of set){ r -= opt.weights[s]; if(r<=0){ pick = s; break; } } bag.push(pick); } }
+  else for(let tries=0; tries<50; tries++){ bag = []; while(bag.length < 15) bag = bag.concat(shuffle(set.slice())); bag = bag.slice(0,15); if(!bag.some((v,i)=>i>1 && v===bag[i-1] && v===bag[i-2])) break; }
+  bag.forEach((s,i) => { const m = modes.length===3 ? Math.floor(i/5) : modes[i % modes.length]; qs.push({mode:MODEN[m], m, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); });
+  iq = {level: opt.level, set, qs, i:0, score:0, answered:false, practice: !!opt.practice, title: opt.title||""};
+  $("iqAgain").disabled = false; $("iqDet").open = true; iqShow();
+  setTimeout(()=>$("iqDet").scrollIntoView({behavior:"smooth", block:"start"}), 50);
+}
+let dirq = null;
+function dirNext(){
+  if(!dirq) return; if(dirq.i >= 10){ const sc = dirq.ok; $("dirBox").innerHTML = '<div class="score"><span class="big num">'+sc+'/10</span><span>'+(sc>=9?'Richting zit goed! Terug naar de gewone noten-speler.':'Herhaal dit een paar keer per dag tot je er 9 van 10 haalt.')+'</span></div><div class="btnrow"><button class="btn small" type="button" data-coach="dir">Nog een ronde</button><button class="btn small ghost" type="button" id="dirClose">Sluiten</button></div>'; addXp(sc>=9?8:4, "Hoger of lager: "+sc+"/10"); dirq = null; renderCoach(); return; }
+  let d = 0; while(d===0) d = Math.floor(Math.random()*15) - 7;
+  dirq.d = d; dirq.i++;
+  $("dirBox").innerHTML = '<p class="iqq"><b>Ronde '+dirq.i+' van 10</b> · eerst de startnoot E, dan de tweede noot</p><div class="btnrow" style="margin-top:0"><button class="btn" type="button" data-dir="1">▲ Hoger</button><button class="btn" type="button" data-dir="-1">▼ Lager</button><button class="btn ghost small" type="button" id="dirAgain">Nog eens</button></div>';
+  dirPlay();
+}
+function dirPlay(){ if(!dirq || !ensureAudio()) return; const t = AC.currentTime+0.08; pluck(REF, t); pluck(REF+dirq.d, t+0.9); }
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-coach]");
+  if(c){ const v = c.dataset.coach;
+    if(v.startsWith("pair:")){ const [a,b] = v.slice(5).split(",").map(Number); startQuiz({set:[a,b], level:iqLevel, practice:true, title:IVN[a]+" tegen "+IVN[b]}); }
+    else if(v.startsWith("mode:")){ const m = +v.slice(5); startQuiz({set:IQSETS[iqLevel].filter(s=>s!==0), level:iqLevel, modes:[m], practice:true, title:"Alleen "+MODEN[m]}); }
+    else if(v==="weak"){ const I = ivStats(), set = IQSETS[iqLevel].filter(s=>s!==0), w = {}; set.forEach(s => { const b = I.by[s]; w[s] = 0.25 + (b && b.n ? 1 - b.ok/b.n : 0.5); }); startQuiz({set, level:iqLevel, weights:w, practice:true, title:"Zwakke plekken"}); }
+    else if(v==="dir"){ $("ntDet").open = true; $("dirBox").hidden = false; dirq = {i:0, ok:0}; dirNext(); setTimeout(()=>$("dirBox").scrollIntoView({behavior:"smooth", block:"center"}), 50); }
+    else if(v.startsWith("skipmel:")){ const id = v.slice(8); state.done[id] = {on:true, t:Date.now(), skip:true}; logEv({k:"mel", id, ok:false, skip:true}); save(); render(); toast("Overgeslagen. Op naar de volgende melodie!"); }
+    else if(v.startsWith("openstep:")){ const id = v.slice(9); showTab("plan"); const d = document.querySelector('details.s[data-id="'+id+'"]'); if(d){ d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}),30); } }
+    sfx("tap"); return; }
+  const d = e.target.closest("[data-dir]");
+  if(d && dirq && dirq.d!==undefined && !dirq.done){ const ok = Math.sign(dirq.d) === +d.dataset.dir; if(ok) dirq.ok++; logEv({k:"dir", ok, d:dirq.d}); sfx(ok?"good":"bad"); toast(ok ? "Goed!" : (dirq.d>0 ? "Hij ging omhoog." : "Hij ging omlaag.")); setTimeout(dirNext, 700); return; }
+  if(e.target.closest("#dirAgain")){ dirPlay(); return; }
+  if(e.target.closest("#dirClose")){ $("dirBox").hidden = true; return; }
+  const w = e.target.closest("[data-why]");
+  if(w){ const L = state.log; for(let i=L.length-1;i>=0;i--){ if(L[i].k==="ns"){ L[i].why = w.dataset.why; break; } } save(); $("whyBox").hidden = true; toast("Genoteerd. De coach helpt je daarmee."); renderCoach(); return; }
+  const mf = e.target.closest("[data-melfail]");
+  if(mf){ logEv({k:"mel", id:mf.dataset.melfail, ok:false}); sfx("nudge"); toast("Geen probleem, morgen opnieuw. Kijk bij de coach voor een tip."); render(); return; }
+});
+
 /* ---------------- render ---------------- */
 function render(){
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
@@ -1987,7 +2149,7 @@ function render(){
   $("ovWeek").textContent = wtxt;
   renderToday(S, ci, wn, total);
   renderPlan(S, ci, planIdx);
-  renderEarDaily(); renderIvPlan(); renderStats(); renderJourney(S, ci); renderShop(); renderAvatar(); if(typeof renderTally==="function" && $("tscore")) try{ renderTally(); iqInfo(); }catch(e){}
+  renderEarDaily(); renderIvPlan(); renderStats(); renderJourney(S, ci); renderShop(); renderAvatar(); renderCoach(); if(typeof renderTally==="function" && $("tscore")) try{ renderTally(); iqInfo(); }catch(e){}
   $("setMonths").value = String(state.months); $("setStart").value = state.start;
 }
 
@@ -2016,7 +2178,7 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
   const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on); sfx(on?"good":"tap");
     if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); if(n===4){ toast("Alle vier gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(4-n)+" blok"+(4-n===1?"":"ken")+" te gaan."); } } return; }
-  const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
+  const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); logEv({k:"mel", id:eo.dataset.earok, ok:true}); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
   const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald! +50 XP"); celebrate(); return; }
 });
 document.addEventListener("change", e => {
@@ -2133,20 +2295,21 @@ function iqPlay(){ if(!iq) return; const q = iq.qs[iq.i]; if(!ensureAudio()){ to
   const t = AC.currentTime+0.08, lo = q.root, hi = q.root+q.s;
   if(q.mode==="samen"){ pluck(lo,t,0.4); pluck(hi,t,0.4); } else if(q.mode==="stijgend"){ pluck(lo,t); pluck(hi,t+0.8); } else { pluck(hi,t); pluck(lo,t+0.8); } }
 function iqShow(){
-  const q = iq.qs[iq.i], set = IQSETS[iq.level];
-  $("iqBody").innerHTML = '<p class="iqq"><b>Vraag '+(iq.i+1)+' van 15</b> · '+q.mode+' · score '+iq.score+'</p><div class="iqa">'+set.map(s=>'<button type="button" data-iqa="'+s+'">'+IVN[s]+'<small>'+IVE[s]+'</small></button>').join("")+'</div>';
+  const q = iq.qs[iq.i], set = iq.set || IQSETS[iq.level];
+  $("iqBody").innerHTML = (iq.practice?'<p class="practag">Oefenronde: '+esc(iq.title)+' · telt niet mee voor je level</p>':'')+'<p class="iqq"><b>Vraag '+(iq.i+1)+' van 15</b> · '+q.mode+' · score '+iq.score+'</p><div class="iqa">'+set.map(s=>'<button type="button" data-iqa="'+s+'">'+IVN[s]+'<small>'+IVE[s]+'</small></button>').join("")+'</div>';
   iqPlay();
 }
 document.addEventListener("click", e => {
   const l = e.target.closest("[data-iql]"); if(l){ iqLevel = +l.dataset.iql; iqRenderLv(); return; }
   const a = e.target.closest("[data-iqa]"); if(a && iq && !iq.answered){
-    const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); if(ok){ iq.score++; addXp(2, null); }
+    const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); logEv({k:'iq', l:iq.level, s:q.s, a:s, m:(q.m!==undefined?q.m:MODEN.indexOf(q.mode))}); if(ok){ iq.score++; addXp(2, null); }
     document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
     const last = iq.i===14;
     $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed!':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
   }
   if(e.target.closest("#iqNext") && iq){
     if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
+    else if(iq.practice){ const sc = iq.score, title = iq.title; iq = null; $("iqAgain").disabled = true; $("iqBody").innerHTML = '<div class="score"><span class="big num">'+sc+'/15</span><span>Oefenronde "'+esc(title)+'" klaar. '+(sc>=13?'Dat gaat al goed!':'Herhaal hem morgen nog eens.')+'</span></div>'; addXp(6, "Oefenronde klaar: +6 XP"); renderCoach(); }
     else { const sc = iq.score, L = iq.level, prev = statsFor("iq:"+L+":", 12); iq = null; $("iqAgain").disabled = true;
       saveResult("iq", L, sc); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
       $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore!</b> ':'')+(sc>=12?'Sterk! Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+'</span></div>';
@@ -2166,7 +2329,7 @@ $("iqStart").addEventListener("click", () => {
     bag = bag.slice(0, 15);
     if(!bag.some((v,i) => i>1 && v===bag[i-1] && v===bag[i-2])) break;
   }
-  ["stijgend","dalend","samen"].forEach((mode, m) => { for(let k=0;k<5;k++){ const s = bag[m*5+k]; qs.push({mode, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
+  ["stijgend","dalend","samen"].forEach((mode, m) => { for(let k=0;k<5;k++){ const s = bag[m*5+k]; qs.push({mode, m, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
   iq = {level:iqLevel, qs, i:0, score:0, answered:false}; $("iqAgain").disabled = false; iqShow();
 });
 $("iqAgain").addEventListener("click", iqPlay);
@@ -2176,7 +2339,7 @@ $("nNew").addEventListener("click", () => {
   const rnd = () => lo + Math.floor(Math.random()*(hi-lo+1));
   nCur = []; let prev = rnd();
   for(let i=0;i<nCount;i++){ if(i===0) nCur.push(prev); else { let nx, tries=0; do { nx = prev + Math.floor(Math.random()*11) - 5; tries++; } while((nx<lo || nx>hi || nx===prev) && tries<50); if(tries>=50) nx = rnd(); nCur.push(nx); prev = nx; } }
-  $("nAns").textContent = ""; tallyBtns(false); nPlay();
+  $("nAns").textContent = ""; tallyBtns(false); $("whyBox").hidden = true; nPlay();
 });
 let sets = {}; try{ sets = JSON.parse(localStorage.getItem("bluesroad.sets")||"{}"); }catch(e){}
 function setCount(n){ nCount = n; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); renderTally(); }
@@ -2193,6 +2356,7 @@ function renderTally(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-tally]"); if(!t || t.disabled) return;
   const ok = t.dataset.tally==="1", n = nCount; (sets[n] = sets[n] || []).push(ok); sfx(ok?"good":"nudge");
+  logEv({k:"ns", n, ok, d: nCur.map((m,i) => m - (i===0 ? REF : nCur[i-1]))}); $("whyBox").hidden = ok;
   nCur.scored = true; tallyBtns(false);
   if(sets[n].length >= 10){
     const score = sets[n].filter(Boolean).length, goal = nsGoal(n), prevBest = statsFor("ns:"+n+":", goal).best;
