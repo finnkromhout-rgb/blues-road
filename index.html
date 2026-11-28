@@ -1830,59 +1830,74 @@ function av(k){ const r = state.done["av:"+k]; let v = (r && r.on && r.v) ? r.v 
 function avAll(){ const o = {}; Object.keys(AVDEF).forEach(k => o[k] = av(k)); return o; }
 function setAv(k, v){ state.done["av:"+k] = {on:true, t:Date.now(), v}; save(); render(); }
 
+function shade(hex, f){ const n = parseInt(hex.slice(1),16); let r = n>>16, g = (n>>8)&255, b = n&255; const t = f<0 ? 0 : 255, p = Math.abs(f); r = Math.round((t-r)*p+r); g = Math.round((t-g)*p+g); b = Math.round((t-b)*p+b); return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
 function hairBack(o, hc){
   switch(o.hair){
-    case "lang": return '<path d="M21 42 Q19 15 50 14 Q81 15 79 42 L83 96 L17 96Z" fill="'+hc+'"/>';
-    case "lang69": return '<path d="M20 40 Q20 13 50 13 Q80 13 80 40 L84 98 Q66 92 60 98 L40 98 Q34 92 16 98Z" fill="'+hc+'"/>';
-    case "moptop": return '<path d="M18 60 Q14 14 50 12 Q86 14 82 60 Q80 68 74 66 L26 66 Q20 68 18 60Z" fill="'+hc+'"/>';
-    case "shag": return '<path d="M19 44 Q18 14 50 13 Q82 14 81 44 L82 80 L76 74 L72 84 L68 76 L32 76 L28 84 L24 74 L18 80Z" fill="'+hc+'"/>';
+    case "lang": return '<path d="M20 44 Q18 14 50 13 Q82 14 80 44 L83 92 Q76 98 66 95 L34 95 Q24 98 17 92Z" fill="'+hc+'"/>';
+    case "lang69": return '<path d="M19 42 Q19 12 50 12 Q81 12 81 42 L85 96 Q70 92 62 99 L38 99 Q30 92 15 96Z" fill="'+hc+'"/>';
+    case "moptop": return '<path d="M17 62 Q13 13 50 11 Q87 13 83 62 Q81 70 74 68 L26 68 Q19 70 17 62Z" fill="'+hc+'"/>';
+    case "shag": return '<path d="M18 46 Q17 13 50 12 Q83 13 82 46 L83 80 L77 74 L73 85 L68 77 L32 77 L27 85 L23 74 L17 80Z" fill="'+hc+'"/>';
     case "afro": return '<circle cx="50" cy="38" r="37" fill="'+hc+'"/>';
     case "grootkrul": return [[22,36,13],[78,36,13],[18,56,12],[82,56,12],[20,74,11],[80,74,11],[30,20,13],[70,20,13],[50,13,14],[26,86,9],[74,86,9]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
-    case "grunge": return '<path d="M20 42 Q18 14 50 13 Q82 14 80 42 L82 88 L76 82 L72 92 L66 84 L34 84 L28 92 L24 82 L18 88Z" fill="'+hc+'"/>';
-    case "staart": return '<circle cx="50" cy="11" r="10" fill="'+hc+'"/>';
-    case "manbun": return '<circle cx="50" cy="10" r="9" fill="'+hc+'"/><rect x="46" y="17" width="8" height="5" fill="'+hc+'"/>';
+    case "grunge": return '<path d="M19 44 Q17 13 50 12 Q83 13 81 44 L83 88 L77 82 L73 93 L66 85 L34 85 L27 93 L23 82 L17 88Z" fill="'+hc+'"/>';
+    case "staart": return '<circle cx="50" cy="10" r="10.5" fill="'+hc+'"/><path d="M44 6 Q50 2 56 6" stroke="'+shade(hc,.25)+'" stroke-width="1.6" fill="none"/>';
+    case "manbun": return '<circle cx="50" cy="9" r="9" fill="'+hc+'"/><rect x="46" y="16" width="8" height="5" rx="2" fill="'+shade(hc,-.25)+'"/>';
   }
   return "";
 }
 function hairFront(o, hc){
-  const tx = 'stroke="#000" stroke-opacity=".2" stroke-width="1.6" fill="none" stroke-linecap="round"';
+  const lt = shade(hc, .22), dk = shade(hc, -.22);
+  const sides = '<path d="M24 52 Q22 40 26 32 L30 34 Q28 42 28.5 52Z M76 52 Q78 40 74 32 L70 34 Q72 42 71.5 52Z" fill="'+hc+'"/>';
   switch(o.hair){
-    case "kort": return '<path d="M25 46 Q23 17 50 15 Q77 17 75 46 Q71 31 59 29 Q50 35 37 31 Q28 35 25 46Z" fill="'+hc+'"/>';
-    case "kuif": return '<path d="M25 47 Q23 30 28 24 Q30 12 42 9 Q52 3 64 7 Q76 11 77 22 Q79 30 75 47 Q74 36 69 31 Q64 27 57 28 Q52 24 46 27 Q38 26 32 32 Q27 37 25 47Z" fill="'+hc+'"/><path d="M38 24 Q42 15 50 11 M48 25 Q53 15 61 11 M58 27 Q64 19 70 17 M33 30 Q35 22 41 18" '+tx+'/><path d="M25 47 Q24 40 27 36 L27 50Z M75 47 Q76 40 73 36 L73 50Z" fill="'+hc+'" opacity=".55"/>';
-    case "zijscheiding": return '<path d="M25 46 Q23 17 50 15 Q77 17 75 46 Q74 30 66 26 Q54 21 39 29 Q30 34 25 46Z" fill="'+hc+'"/><path d="M38 17 Q37 23 39 29" '+tx+'/><path d="M44 22 Q58 18 70 26" '+tx+'/>';
-    case "moptop": return '<path d="M20 58 Q15 14 50 12 Q85 14 80 58 Q79 48 75 42 Q70 41 66 44 Q60 40 54 43 Q48 39 42 43 Q36 40 31 44 Q27 41 25 42 Q21 48 20 58Z" fill="'+hc+'"/><path d="M34 22 Q33 32 34 41 M46 18 Q46 30 46 41 M58 19 Q59 30 58 41 M68 23 Q70 32 68 41" '+tx+'/>';
-    case "lang69": return '<path d="M50 15 Q28 15 25 44 L23 74 Q27 54 29 40 Q32 26 50 19Z M50 15 Q72 15 75 44 L77 74 Q73 54 71 40 Q68 26 50 19Z" fill="'+hc+'"/><line x1="50" y1="14" x2="50" y2="21" stroke="#000" stroke-opacity=".25" stroke-width="1.6"/>';
-    case "shag": return '<path d="M24 50 Q20 15 50 14 Q80 15 76 50 L72 40 L68 46 L63 36 L58 42 L52 34 L46 41 L41 35 L36 43 L32 37 L28 45Z" fill="'+hc+'"/><path d="M36 20 Q34 30 36 38 M50 18 Q50 28 51 34 M63 20 Q65 30 63 36" '+tx+'/>';
-    case "pompadour": return '<path d="M25 48 Q23 32 27 26 Q26 10 46 6 Q66 3 74 14 Q80 24 75 48 Q74 34 68 30 Q62 26 52 28 Q40 26 32 32 Q27 38 25 48Z" fill="'+hc+'"/><path d="M34 14 Q50 5 68 13" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 22 Q46 14 66 20" '+tx+'/>';
-    case "krullen": return [[28,32,9],[36,22,10],[50,18,11],[64,22,10],[72,32,9],[25,42,6],[75,42,6]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
-    case "grootkrul": return [[30,24,11],[42,17,11],[56,16,11],[68,22,11],[26,36,8],[74,36,8]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
-    case "afro": return '<path d="M25 44 Q26 26 50 25 Q74 26 75 44 Q74 30 50 30 Q26 30 25 44Z" fill="'+hc+'"/>';
-    case "grunge": return '<path d="M24 52 Q20 14 50 14 Q80 14 76 52 L72 40 L70 50 L64 32 L60 44 L55 28 Q50 34 46 28 L42 44 L37 32 L32 48 L29 38Z" fill="'+hc+'"/>';
-    case "lang": return '<path d="M25 50 Q21 15 50 14 Q79 15 75 50 Q74 30 62 26 Q48 35 30 30 Q27 38 25 50Z" fill="'+hc+'"/>';
-    case "staart": return '<path d="M25 44 Q24 17 50 16 Q76 17 75 44 Q66 27 50 27 Q34 27 25 44Z" fill="'+hc+'"/>';
-    case "manbun": return '<path d="M25 44 Q24 18 50 17 Q76 18 75 44 Q68 28 50 27 Q32 28 25 44Z" fill="'+hc+'"/><path d="M32 26 Q42 20 50 20 Q58 20 68 26" '+tx+'/>';
-    case "hanekam": return '<path d="M26 40 Q26 18 50 17 Q74 18 74 40 Q62 28 50 28 Q38 28 26 40Z" fill="'+hc+'" opacity=".35"/><path d="M40 30 L36 8 L44 18 L46 2 L52 16 L58 4 L58 18 L66 8 L60 30Z" fill="'+hc+'"/>';
-    case "buzz": return '<path d="M26 40 Q26 18 50 17 Q74 18 74 40 Q62 28 50 28 Q38 28 26 40Z" fill="'+hc+'" opacity=".55"/>';
+    case "kort": return sides+'<path d="M24 46 Q21 19 50 15 Q79 19 76 46 Q74 35 67 31 Q58 34 50 31 Q41 35 33 31 Q26 35 24 46Z" fill="'+hc+'"/><path d="M33 22 Q44 16 56 18 Q46 20 38 26Z" fill="'+lt+'" opacity=".7"/>';
+    case "kuif": return sides+'<path d="M24 48 Q21 28 28 21 Q30 10 40 8 Q45 2 53 4 Q60 0 66 6 Q75 7 77 17 Q80 27 76 48 Q75 37 70 32 Q64 27 56 29 Q49 25 42 29 Q34 28 29 34 Q26 40 24 48Z" fill="'+hc+'"/><path d="M36 14 Q44 6 54 7 Q46 10 41 18Z M52 9 Q60 4 68 9 Q60 11 56 18Z" fill="'+lt+'" opacity=".75"/><path d="M29 34 Q34 28 42 29 Q49 25 56 29 Q64 27 70 32 Q62 31 56 32 Q49 29 43 32 Q35 31 29 34Z" fill="'+dk+'" opacity=".55"/>';
+    case "zijscheiding": return sides+'<path d="M24 46 Q21 17 46 14 Q76 14 77 42 L76 48 Q74 34 64 30 Q50 26 40 33 Q34 37 33 31 Q27 38 24 46Z" fill="'+hc+'"/><path d="M36 15 Q34 22 35 30" stroke="'+dk+'" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 18 Q60 15 70 24 Q58 21 46 24Z" fill="'+lt+'" opacity=".7"/>';
+    case "moptop": return '<path d="M19 60 Q14 13 50 11 Q86 13 81 60 Q79 49 75 43 Q70 42 66 45 Q60 41 54 44 Q48 40 42 44 Q36 41 31 45 Q27 42 25 43 Q21 49 19 60Z" fill="'+hc+'"/><path d="M30 18 Q46 10 64 15 Q48 15 36 24Z" fill="'+lt+'" opacity=".6"/>';
+    case "lang69": return '<path d="M50 14 Q27 14 24 44 L22 76 Q27 55 29 41 Q33 25 50 19Z M50 14 Q73 14 76 44 L78 76 Q73 55 71 41 Q67 25 50 19Z" fill="'+hc+'"/><path d="M50 14 L50 20" stroke="'+dk+'" stroke-width="1.6"/><path d="M30 24 Q38 16 47 16 Q38 20 33 30Z M70 24 Q62 16 53 16 Q62 20 67 30Z" fill="'+lt+'" opacity=".55"/>';
+    case "shag": return '<path d="M23 52 Q19 14 50 13 Q81 14 77 52 L73 41 L69 47 L64 37 L59 43 L53 35 L47 42 L42 36 L37 44 L33 38 L28 46Z" fill="'+hc+'"/><path d="M32 20 Q46 12 62 16 Q48 18 38 27Z" fill="'+lt+'" opacity=".6"/>';
+    case "pompadour": return sides+'<path d="M24 48 Q21 30 28 23 Q26 6 46 3 Q70 1 76 16 Q80 28 76 48 Q74 35 66 31 Q56 27 45 30 Q35 30 29 36 Q26 41 24 48Z" fill="'+hc+'"/><path d="M33 13 Q48 3 68 11 Q52 8 38 18Z" fill="#fff" opacity=".28"/><path d="M29 36 Q36 30 45 30 Q56 27 66 31 Q56 31 46 33 Q36 33 29 36Z" fill="'+dk+'" opacity=".5"/>';
+    case "krullen": return [[26,40,7],[74,40,7],[28,30,9],[36,21,10],[50,17,11],[64,21,10],[72,30,9],[42,27,7],[58,27,7]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[36,19,3],[50,14,3.4],[64,19,3]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".7"/>').join("");
+    case "grootkrul": return [[28,26,11],[40,18,11],[54,16,11],[67,21,11],[25,38,8],[75,38,8],[46,27,7],[60,28,7]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[40,15,3.4],[54,13,3.4],[67,18,3]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".6"/>').join("");
+    case "afro": return '<path d="M25 46 Q26 26 50 25 Q74 26 75 46 Q73 32 50 31 Q27 32 25 46Z" fill="'+hc+'"/><path d="M28 12 Q44 4 62 8 Q44 10 34 20Z" fill="'+lt+'" opacity=".45"/>';
+    case "grunge": return '<path d="M23 54 Q19 13 50 13 Q81 13 77 54 L73 41 L71 51 L65 33 L61 45 L56 29 Q50 35 45 29 L41 45 L36 33 L31 49 L28 39Z" fill="'+hc+'"/><path d="M32 20 Q44 14 58 16 Q46 19 38 28Z" fill="'+lt+'" opacity=".55"/>';
+    case "lang": return '<path d="M24 52 Q20 14 50 13 Q80 14 76 52 Q75 30 62 25 Q48 34 30 29 Q26 38 24 52Z" fill="'+hc+'"/><path d="M34 19 Q48 13 62 17 Q48 19 40 26Z" fill="'+lt+'" opacity=".6"/>';
+    case "staart": return sides+'<path d="M24 46 Q23 16 50 15 Q77 16 76 46 Q67 26 50 26 Q33 26 24 46Z" fill="'+hc+'"/><path d="M34 20 Q46 15 60 18" stroke="'+lt+'" stroke-width="2.2" fill="none" opacity=".7" stroke-linecap="round"/>';
+    case "manbun": return sides+'<path d="M24 46 Q23 17 50 16 Q77 17 76 46 Q68 27 50 26 Q32 27 24 46Z" fill="'+hc+'"/><path d="M32 25 Q42 19 50 19 Q58 19 68 25" stroke="'+lt+'" stroke-width="2" fill="none" opacity=".7"/>';
+    case "hanekam": return '<path d="M26 42 Q26 18 50 17 Q74 18 74 42 Q62 28 50 28 Q38 28 26 42Z" fill="'+hc+'" opacity=".35"/><path d="M40 30 L35 8 L44 17 L45 0 L52 14 L58 2 L58 17 L67 8 L61 30Z" fill="'+hc+'"/><path d="M45 4 L48 14 M58 6 L56 15" stroke="'+lt+'" stroke-width="1.6" opacity=".7"/>';
+    case "buzz": return '<path d="M25 44 Q25 18 50 17 Q75 18 75 44 Q63 28 50 28 Q37 28 25 44Z" fill="'+hc+'" opacity=".6"/>';
   }
   return "";
 }
+let avClipN = 0;
+function beardSvg(o, bc){
+  const lt = shade(bc, .28), dk = shade(bc, -.25), B = o.beard; let s = "";
+  const tex = (pts) => pts.map(p => '<path d="M'+p[0]+' '+p[1]+' q'+p[2]+' '+p[3]+' '+(p[2]*2)+' '+(p[3]*0.4)+'" stroke="'+lt+'" stroke-width="1.1" fill="none" opacity=".55" stroke-linecap="round"/>').join("");
+  if(B==="stoppels"){ s += '<path d="M27 58 Q27 86 50 88 Q73 86 73 58 Q67 72 50 72 Q33 72 27 58Z" fill="'+bc+'" opacity=".22"/>'; const d = [[31,66],[35,72],[40,77],[46,80],[54,80],[60,77],[65,72],[69,66],[33,62],[67,62],[44,84],[56,84],[50,85],[38,81],[62,81],[42,68],[58,68]]; s += d.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".7" fill="'+bc+'" opacity=".6"/>').join(""); }
+  if(B==="bakkebaard") s += '<path d="M25 44 L31 44 L32 70 L29 67 L28 72 L25 64Z M75 44 L69 44 L68 70 L71 67 L72 72 L75 64Z" fill="'+bc+'"/>'+tex([[27,50,1.5,4],[71,50,-1.5,4]]);
+  if(B==="kort") s += '<path d="M25 48 L30 48 Q31 66 40 70 Q50 66 60 70 Q69 66 70 48 L75 48 Q77 88 50 90 Q23 88 25 48Z" fill="'+bc+'"/><path d="M29 62 Q31 82 50 86 Q69 82 71 62" stroke="'+dk+'" stroke-width="1.2" fill="none" opacity=".5"/>'+tex([[33,70,3,4],[40,78,3,3],[52,80,3,2],[60,75,3,-2],[66,68,2,-3]]);
+  if(B==="vol") s += '<path d="M24 46 L30 46 Q31 64 40 69 Q50 65 60 69 Q69 64 70 46 L76 46 Q79 92 60 97 Q50 101 40 97 Q21 92 24 46Z" fill="'+bc+'"/><path d="M30 70 Q34 92 50 95 Q66 92 70 70" stroke="'+dk+'" stroke-width="1.3" fill="none" opacity=".5"/>'+tex([[31,64,3,5],[37,76,3,4],[44,86,3,3],[54,88,3,-1],[61,80,3,-3],[67,70,2,-4],[48,92,2,2]]);
+  if(B==="sik" || B==="ankerbaard") s += '<path d="M42 79 Q44 92 50 94 Q56 92 58 79 Q50 83 42 79Z" fill="'+bc+'"/><path d="M47 77 L53 77 L52 80 L48 80Z" fill="'+bc+'"/>'+tex([[46,84,2,3],[51,86,2,2]]);
+  if(B==="ankerbaard") s += '<path d="M40 80 Q37 87 43 91 L45 84Z M60 80 Q63 87 57 91 L55 84Z" fill="'+bc+'"/>';
+  return s;
+}
+function mustacheSvg(o, bc){
+  const B = o.beard; if(!(B==="snor"||B==="ankerbaard"||B==="kort"||B==="vol")) return "";
+  const lt = shade(bc, .28), dk = shade(bc, -.3);
+  return '<path d="M37 69.5 Q38 63 44 63 Q48 63 50 65.5 Q52 63 56 63 Q62 63 63 69.5 Q58 67.5 54 68.5 Q51 69 50 67.8 Q49 69 46 68.5 Q42 67.5 37 69.5Z" fill="'+bc+'"/><path d="M40 66 Q44 64.5 48 66 M52 66 Q56 64.5 60 66" stroke="'+lt+'" stroke-width="1" fill="none" opacity=".6" stroke-linecap="round"/><path d="M38 69.4 Q44 67.2 50 68.4 Q56 67.2 62 69.4" stroke="'+dk+'" stroke-width=".8" fill="none" opacity=".6"/>';
+}
 function headSvg(o){
   const sk = SKIN[o.skin] || SKIN.s3, hc = HAIRC[o.hairC] || HAIRC.h2, bc = o.beardC==="haar" || !HAIRC[o.beardC] ? hc : HAIRC[o.beardC], ec = EYEC[o.eyeC] || EYEC.e1, ink = "#2a1a12";
-  const X = EXPR[o.expr] || EXPR.blij;
-  let s = hairBack(o, hc);
+  const X = EXPR[o.expr] || EXPR.blij, H = o.hat;
+  const brim = {pet:37, h1:40, h2:34, h3:34}[H];
+  let s = "", clip = "";
+  if(brim){ clip = "avc"+(++avClipN); s += '<defs><clipPath id="'+clip+'"><rect x="-20" y="'+brim+'" width="140" height="120"/></clipPath></defs>'; }
+  const wrap = x => clip ? '<g clip-path="url(#'+clip+')">'+x+'</g>' : x;
+  s += wrap(hairBack(o, hc));
   s += '<circle cx="24" cy="55" r="7" fill="'+sk+'"/><circle cx="76" cy="55" r="7" fill="'+sk+'"/><circle cx="24" cy="55" r="3" fill="#000" opacity=".08"/><circle cx="76" cy="55" r="3" fill="#000" opacity=".08"/>';
   s += '<rect x="25" y="22" width="50" height="62" rx="21" fill="'+sk+'"/>';
-  // gezichtshaar (onder)
-  if(o.beard==="stoppels") s += '<path d="M27 60 Q27 85 50 87 Q73 85 73 60 Q67 73 50 73 Q33 73 27 60Z" fill="'+bc+'" opacity=".28"/>';
-  if(o.beard==="kort") s += '<path d="M26 58 Q26 88 50 89 Q74 88 74 58 Q68 71 50 71 Q32 71 26 58Z" fill="'+bc+'"/>';
-  if(o.beard==="vol") s += '<path d="M25 54 Q23 96 50 98 Q77 96 75 54 Q69 70 50 70 Q31 70 25 54Z" fill="'+bc+'"/>';
-  if(o.beard==="bakkebaard") s += '<path d="M25 46 L31 46 L32 72 Q28 72 25 64Z M75 46 L69 46 L68 72 Q72 72 75 64Z" fill="'+bc+'"/>';
-  if(o.beard==="sik" || o.beard==="ankerbaard") s += '<path d="M42 77 Q50 93 58 77 Q50 82 42 77Z" fill="'+bc+'"/>';
-  if(o.beard==="ankerbaard") s += '<path d="M40 79 Q38 86 44 90 L46 84Z M60 79 Q62 86 56 90 L54 84Z" fill="'+bc+'"/>';
-  // wenkbrauwen
+  s += beardSvg(o, bc);
   const brow = {normaal:[-6,6,40], plat:[0,0,41], hoog:[-10,10,37], frons:[14,-14,41]}[X.brows];
   s += '<rect x="33" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[0]+' 39 '+(brow[2]+1)+')"/><rect x="55" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[1]+' 61 '+(brow[2]+1)+')"/>';
-  // ogen
   const closed = cx => '<path d="M'+(cx-5)+' 52 Q'+cx+' 46.5 '+(cx+5)+' 52" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   const open = (cx, kind) => {
     const r = kind==="wijd" ? 7.2 : 6;
@@ -1894,27 +1909,32 @@ function headSvg(o){
   else if(X.eyes==="knipoog") s += open(39,"normaal") + '<path d="M56 51 Q61 54 66 51" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   else s += open(39, X.eyes) + open(61, X.eyes);
   s += '<path d="M50 56 Q46 64 50 65 Q53 65 53 63" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  if(X.eyes==="normaal" || X.eyes==="dicht") s += '<ellipse cx="33" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/><ellipse cx="67" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/>';
-  // mond
-  const M = X.mouth;
-  if(M==="lach") s += '<path d="M41 71 Q50 78 59 71" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  else if(M==="grijns") s += '<path d="M40 69 Q50 70 60 69 Q58 80 50 80 Q42 80 40 69Z" fill="#fff" stroke="'+ink+'" stroke-width="2"/><path d="M44 76 Q50 79 56 76" fill="#e0707a"/>';
-  else if(M==="smirk") s += '<path d="M42 73 Q51 75 59 69" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  else if(M==="neutraal") s += '<line x1="43" y1="72" x2="57" y2="72" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
-  else if(M==="o") s += '<ellipse cx="50" cy="73" rx="4.5" ry="5.5" fill="'+ink+'"/>';
-  else if(M==="tong") s += '<path d="M39 68 Q50 69 61 68 Q59 81 50 81 Q41 81 39 68Z" fill="'+ink+'"/><path d="M44 75 Q50 88 56 75Z" fill="#e0707a"/><rect x="41" y="68" width="18" height="3" fill="#fff"/>';
-  if(o.beard==="snor" || o.beard==="ankerbaard" || o.beard==="kort" || o.beard==="vol") s += '<path d="M38 68 Q44 62 50 65.5 Q56 62 62 68 Q56 70 50 68 Q44 70 38 68Z" fill="'+bc+'"/>';
-  s += hairFront(o, hc);
+  if((X.eyes==="normaal" || X.eyes==="dicht") && !(o.beard==="kort"||o.beard==="vol")) s += '<ellipse cx="33" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/><ellipse cx="67" cy="64" rx="4" ry="2.4" fill="#e86a6a" opacity=".18"/>';
+  // mond: met snor of baard iets lager, en lippen zichtbaar in een volle baard
+  const hasMus = /^(snor|ankerbaard|kort|vol)$/.test(o.beard), M = X.mouth;
+  let m = "";
+  if(M==="lach") m = '<path d="M42 72 Q50 78 58 72" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  else if(M==="grijns") m = '<path d="M41 70 Q50 71 59 70 Q57 80 50 80 Q43 80 41 70Z" fill="#fff" stroke="'+ink+'" stroke-width="2"/><path d="M45 76.5 Q50 79 55 76.5" fill="#e0707a"/>';
+  else if(M==="smirk") m = '<path d="M43 74 Q51 75.5 58 71" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  else if(M==="neutraal") m = '<line x1="44" y1="73" x2="56" y2="73" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round"/>';
+  else if(M==="o") m = '<ellipse cx="50" cy="74" rx="4.2" ry="5" fill="'+ink+'"/>';
+  else if(M==="tong") m = '<path d="M40 69 Q50 70 60 69 Q58 81 50 81 Q42 81 40 69Z" fill="'+ink+'"/><path d="M44.5 75 Q50 87 55.5 75Z" fill="#e0707a"/><rect x="42" y="69" width="16" height="2.6" fill="#fff"/>';
+  if(hasMus){
+    if(o.beard==="kort"||o.beard==="vol") s += '<ellipse cx="50" cy="75.5" rx="10" ry="5.2" fill="'+shade(sk,-.08)+'"/>';
+    s += '<g transform="translate(50 74) scale(.9) translate(-50 -71)">'+m+'</g>';
+  } else s += m;
+  s += mustacheSvg(o, bc);
+  s += wrap(hairFront(o, hc));
   if(o.glasses==="rond") s += '<g fill="none" stroke="#222" stroke-width="2"><circle cx="39" cy="51" r="9"/><circle cx="61" cy="51" r="9"/><path d="M48 51 Q50 48.5 52 51"/></g>';
   else if(o.glasses==="recht") s += '<g fill="none" stroke="#222" stroke-width="2.2"><rect x="29" y="44" width="19" height="14" rx="3"/><rect x="52" y="44" width="19" height="14" rx="3"/><line x1="48" y1="50" x2="52" y2="50"/></g>';
   else if(o.glasses==="e1") s += '<rect x="28" y="45" width="20" height="12" rx="4" fill="#111"/><rect x="52" y="45" width="20" height="12" rx="4" fill="#111"/><line x1="47" y1="49" x2="53" y2="49" stroke="#111" stroke-width="2.4"/><path d="M31 48 l5 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/><path d="M55 48 l5 0" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>';
-  const H = o.hat;
-  if(H==="pet") s += '<path d="M24 38 Q24 13 50 12 Q76 13 76 38Z" fill="#c0392b"/><path d="M50 37 Q76 33 92 40 Q80 43 52 41Z" fill="#a52f23"/><circle cx="50" cy="13" r="2.5" fill="#a52f23"/>';
+  if(H==="pet") s += '<path d="M22.5 39 Q22 11 50 10 Q78 11 77.5 39Z" fill="#c0392b"/><path d="M50 9.5 L50 38" stroke="#a52f23" stroke-width="1.2"/><path d="M34 13 Q30 24 30 38 M66 13 Q70 24 70 38" stroke="#a52f23" stroke-width="1" fill="none"/><path d="M48 37 Q76 32 93 40 Q80 44 52 41.5Z" fill="#a52f23"/><circle cx="50" cy="10.5" r="2.6" fill="#a52f23"/><path d="M30 18 Q40 12 50 12" stroke="#fff" stroke-opacity=".25" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
   else if(H==="bandana") s += '<path d="M23 36 Q50 24 77 36 L77 42 Q50 31 23 42Z" fill="#2f6fd6"/><g fill="#fff" opacity=".7"><circle cx="35" cy="35" r="1.2"/><circle cx="50" cy="31" r="1.2"/><circle cx="65" cy="35" r="1.2"/></g><path d="M77 38 l9 -4 l-2 8z M77 40 l8 6 l-9 1z" fill="#2f6fd6"/>';
-  else if(H==="h1") s += '<path d="M23 40 Q23 8 50 8 Q77 8 77 40Z" fill="#3b5bd6"/><rect x="22" y="34" width="56" height="9" rx="4.5" fill="#2e49b5"/><g stroke="#2e49b5" stroke-width="1.4"><line x1="35" y1="14" x2="33" y2="34"/><line x1="50" y1="10" x2="50" y2="34"/><line x1="65" y1="14" x2="67" y2="34"/></g><circle cx="50" cy="7" r="4" fill="#e9ecf5"/>';
-  else if(H==="h2" || H==="h3") s += '<ellipse cx="50" cy="35" rx="38" ry="7" fill="#3a2f28"/><path d="M28 35 Q27 9 50 11 Q73 9 72 35Z" fill="#3a2f28"/><path d="M42 12 Q50 17 58 12" stroke="#2a211c" stroke-width="2" fill="none"/><rect x="28" y="27" width="44" height="6" fill="#7a1f1f"/>'+(H==="h3"?'<path d="M64 28 q16 -16 26 -30 q-4 20 -22 32z" fill="#2f9e8f"/><path d="M66 28 q12 -12 20 -24" stroke="#1f7568" stroke-width="1"/>':'');
+  else if(H==="h1") s += '<path d="M22.5 42 Q22 7 50 7 Q78 7 77.5 42Z" fill="#3b5bd6"/><rect x="21" y="35" width="58" height="9" rx="4.5" fill="#2e49b5"/><g stroke="#2e49b5" stroke-width="1.4"><line x1="35" y1="13" x2="33" y2="35"/><line x1="50" y1="9" x2="50" y2="35"/><line x1="65" y1="13" x2="67" y2="35"/></g><circle cx="50" cy="6" r="4.2" fill="#e9ecf5"/>';
+  else if(H==="h2" || H==="h3") s += '<ellipse cx="50" cy="35" rx="38" ry="7" fill="#3a2f28"/><path d="M27 35 Q26 8 50 10 Q74 8 73 35Z" fill="#3a2f28"/><path d="M42 11 Q50 16 58 11" stroke="#2a211c" stroke-width="2" fill="none"/><rect x="27" y="27" width="46" height="6" fill="#7a1f1f"/><ellipse cx="50" cy="35" rx="38" ry="7" fill="none" stroke="#2a211c" stroke-width="1"/>'+(H==="h3"?'<path d="M64 28 q16 -16 26 -30 q-4 20 -22 32z" fill="#2f9e8f"/><path d="M66 28 q12 -12 20 -24" stroke="#1f7568" stroke-width="1"/>':'');
   return s;
 }
+
 function torsoSvg(o){
   const t = o.top, c = TOPC[t] || (t==="t1" ? "#a8322d" : t==="t2" ? "#1a1a1a" : TOPC.blauw), sk = SKIN[o.skin];
   let s = '<rect x="42" y="78" width="16" height="12" fill="'+sk+'"/><path d="M14 104 Q14 86 36 84 L64 84 Q86 86 86 104Z" fill="'+c+'"/>';
@@ -1942,7 +1962,7 @@ function renderAvatar(){
       h += '<div class="avgrid">'+G.opts.map(v => {
         const shop = avShop(v, G.k), own = !shop || owns(v), sel = o[G.k]===v, g = shop ? gear(v) : null;
         const label = g ? g.n : ((G.names && G.names[v]) || v);
-        const prev = Object.assign({}, o, {[G.k]: v}); if(G.k==="hair" && o.hat!=="geen") prev.hat = "geen";
+        const prev = Object.assign({}, o, {[G.k]: v}); if(G.k==="hair" || G.k==="hairC") prev.hat = "geen"; 
         return '<button type="button" class="avopt'+(sel?' sel':'')+(own?'':' lock')+'" data-av="'+G.k+'" data-v="'+v+'"'+(own?'':' data-locked="1"')+'>'+portraitSvg(prev, "", "#eef2fb", G.zoom)+'<small>'+esc(label)+(own?'':' · winkel')+'</small></button>';
       }).join("")+'</div>';
     }
