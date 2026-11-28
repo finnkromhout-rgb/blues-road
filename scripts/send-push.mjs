@@ -13,7 +13,7 @@ const date = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Amsterdam", yea
 const mins = (+part("hour")) * 60 + (+part("minute"));
 
 // Vensters: vanaf het meldmoment tot ruim een uur later (GitHub start geplande taken soms te laat).
-const WINDOWS = [["middag", 12*60+45, 14*60+30], ["avond", 18*60+45, 20*60+30], ["laat", 21*60+45, 23*60+15]];
+const WINDOWS = [["middag", 12*60+45, 14*60+30], ["avond", 18*60+45, 20*60+30], ["laat", 22*60, 23*60+15]];
 const found = WINDOWS.find(([, a, b]) => mins >= a && mins <= b);
 const slot = FORCE_SLOT || (found && found[0]);
 if(!slot){ console.log("Geen meldmoment nu (Amsterdam " + part("hour") + ":" + part("minute") + ")."); process.exit(0); }

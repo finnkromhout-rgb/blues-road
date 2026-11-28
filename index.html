@@ -640,7 +640,7 @@ label.ed.cur{background:var(--c-ear-s)}
     </div>
     <div class="card" id="notifCard">
       <h2>Meldingen</h2>
-      <p class="muted small" style="margin:0 0 10px">Rond 12:47, 18:47 en 21:47 krijg je een seintje. De app kijkt zelf wat je vandaag al gedaan hebt: nog niets, bijna je dagdoel, of reeks in gevaar.</p>
+      <p class="muted small" style="margin:0 0 10px">Rond 12:45, 18:45 en 22:00 krijg je een seintje; om 22:00 is het de laatste kans voor je reeks. De app kijkt zelf wat je vandaag al gedaan hebt: nog niets, bijna je dagdoel, of reeks in gevaar.</p>
       <div id="notifInstall" class="check" hidden style="background:var(--c-tech-s)"><b style="color:var(--c-tech)">Eerst installeren:</b> op een iPhone kunnen meldingen alleen als de app op je beginscherm staat. Open deze pagina in Safari, tik op het deel-icoon en kies "Zet op beginscherm". Open daarna Blues Road vanaf je beginscherm en kom hier terug.</div>
       <div class="btnrow" style="margin-top:0"><button class="btn" type="button" id="notifOn">Meldingen aanzetten</button><button class="btn ghost" type="button" id="notifTest">Test-melding</button></div>
       <p class="hint" id="notifStatus" style="margin:10px 0 0"></p>
@@ -1775,7 +1775,7 @@ $("notifTest").addEventListener("click", async () => {
   try{
     if(!("Notification" in window) || Notification.permission !== "granted"){ toast("Zet eerst meldingen aan."); return; }
     const reg = swReg || await navigator.serviceWorker.ready;
-    await reg.showNotification("Test van Blues Road", {body: "Zo ziet een melding eruit. Echte meldingen komen rond 12:47, 18:47 en 21:47.", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road-test"});
+    await reg.showNotification("Test van Blues Road", {body: "Zo ziet een melding eruit. Echte meldingen komen rond 12:45, 18:45 en 22:00.", icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road-test"});
   }catch(e){ toast("Test lukte niet."); }
 });
 $("bkOut").addEventListener("click", async () => { const code = btoa(unescape(encodeURIComponent(JSON.stringify(state)))); try{ await navigator.clipboard.writeText(code); toast("Voortgangscode gekopieerd. Bewaar hem ergens veilig."); }catch(e){ prompt("Kopieer deze code:", code); } });
