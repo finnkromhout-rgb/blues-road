@@ -2106,6 +2106,13 @@ function coachTips(){
     const g = N.dist.groot, k = N.dist.klein;
     if(g.n >= 5 && pct(g) < 50 && (pct(k)||0) >= 70) tips.push({p:5, ic:"ear", t:"Kleine stapjes gaan goed ("+pct(k)+"%), grote sprongen nog niet ("+pct(g)+"%).", d:"Bij een grote sprong: denk aan je intervalvormen. Klinkt het als Here Comes the Bride (kwart) of Twinkle Twinkle (kwint)? Spring dan meteen 5 of 7 fretten.", act:null});
   }
+  // tempo per oefening (snelle vingers)
+  trCurs("vingers").forEach(st => { const r = tpoTrend(st), q = st.tool, nm = st.t.replace(/^\d+\.\s*/,""); if(!r) return;
+    if(r.left <= 0) return;
+    if(r.since >= 4) tips.push({p:8, ic:"tech", t:nm+": al "+r.since+" oefendagen geen nieuw record ("+r.best+" bpm).", d:"Je zit op een plafond. Zet Burst op +"+(r.left>15?20:15)+": 4 maten op "+r.best+", 2 maten sneller, terug. Werkt dat niet, zak dan 15 bpm en speel een paar dagen extra ontspannen en precies; daarna gaat het vaak ineens weer.", act:null});
+    else if(r.gain >= 20 && r.days >= 1) tips.push({p:7, ic:"good", t:nm+": dit gaat hard! Van "+r.from+" naar "+r.to+" bpm in "+Math.round(r.days)+" dag"+(Math.round(r.days)===1?"":"en")+".", d: r.left <= 20 ? "Nog maar "+r.left+" bpm tot "+q.goal+". Gebruik Burst +"+(r.left>15?20:15)+" om dat tempo alvast te voelen." : "Ga gerust in stappen van 10 omhoog zolang elke noot schoon blijft. De metronoom start voortaan op je laatste tempo.", act:null});
+    else if(r.left <= 10) tips.push({p:6, ic:"tech", t:nm+": nog maar "+r.left+" bpm tot het doel.", d:"Zet Burst op +"+(r.left>15?20:15)+" zodat je "+q.goal+" alvast in korte stukjes speelt.", act:null});
+  });
   // 5. melodie vast
   const items = earItems(), cur = items.find(x=>!isDone(x.id));
   if(cur && cur.song){ const tries = recent("mel", 60).filter(e=>e.id===cur.id && !e.ok).length;
@@ -2264,6 +2271,15 @@ function trCurs(key){ const T = TRAINERS[key]; return T.steps.filter(s=>!trDone(
 const allTrSteps = () => Object.values(TRAINERS).flatMap(T=>T.steps);
 const findTr = id => allTrSteps().find(s=>s.id===id);
 let trSel = {};
+function tpoDays(step){ const m = {}; tpoRuns(step).forEach(r => { const d = dkey(new Date(r.t)); m[d] = r.v; }); return Object.keys(m).sort().map(d => ({d, v:m[d]})); }
+function startBpm(step){ const q = step.tool; if(metroBpm[step.id]) return metroBpm[step.id]; if(q && q.goal){ const ds = tpoDays(step); if(ds.length) return ds[ds.length-1].v; } return q.bpm || q.metro; }
+/* tempo-analyse: snel omhoog, vastgelopen of bijna */
+function tpoTrend(step){
+  const q = step.tool, ds = tpoDays(step); if(!q || !q.goal || ds.length < 2) return null;
+  const sign = q.lower ? -1 : 1, last = ds[ds.length-1], wk = ds.filter(x => (new Date(last.d) - new Date(x.d)) <= 7*864e5), first = wk[0];
+  const gain = sign*(last.v - first.v), best = tpoBest(step), bi = ds.findIndex(x => x.v===best), since = ds.length-1-bi, left = sign*(q.goal - best);
+  return {gain, days:(new Date(last.d)-new Date(first.d))/864e5, from:first.v, to:last.v, best, since, left, n:ds.length};
+}
 function tpoRuns(step){ return results("tpo:"+step.id+":"); }
 function tpoBest(step){ const q = step.tool, rs = tpoRuns(step); if(!rs.length) return null; return rs.reduce((a,r)=> q.lower ? Math.min(a,r.v) : Math.max(a,r.v), q.lower ? 999 : 0); }
 function tpoHit(step){ const q = step.tool; return new Set(tpoRuns(step).filter(r => q.lower ? r.v<=q.goal : r.v>=q.goal).map(r=>dkey(new Date(r.t)))).size; }
@@ -2273,7 +2289,7 @@ function trProgressLine(step){
   const q = step.tool;
   if(q && q.goal){ const need = q.days||1, hit = Math.min(tpoHit(step), need), best = tpoBest(step), from = q.bpm, pct = best==null ? 0 : Math.max(0, Math.min(100, (q.lower ? (from-best)/(from-q.goal) : (best-from)/(q.goal-from))*100));
     let dots = '<span class="pdots">'; for(let i=0;i<need;i++) dots += '<i class="'+(i<hit?'on':'')+'"></i>'; dots += '</span>';
-    return '<div class="tpobar"><div class="bar"><i style="width:'+pct+'%;background:var(--c)"></i></div><span class="num">'+(best==null?'nog geen tempo':'record '+best)+' → doel '+q.goal+' bpm</span></div><div class="passline">'+dots+'<span><b>'+hit+'/'+need+' dagen</b> op '+q.goal+' bpm</span></div>'; }
+    return '<div class="tpobar"><div class="bar"><i style="width:'+pct+'%;background:var(--c)"></i></div><span class="num">'+(best==null?'nog geen tempo':'record '+best)+' → doel '+q.goal+' bpm</span></div><div class="passline">'+dots+'<span><b>'+hit+'/'+need+' dagen</b> op '+q.goal+' bpm</span>'+(()=>{ const r = tpoTrend(step); return r && r.gain>0 ? '<span class="top" style="color:var(--good)">'+(q.lower?'↓':'↑')+' '+r.gain+' bpm deze week</span>' : ''; })()+'</div>'; }
   if(!q || q.type!=="quiz") return "";
   const rs = results("trq:"+step.id+":"), hitDays = new Set(rs.filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))), need = q.days||1, best = rs.reduce((a,r)=>Math.max(a,r.v),0), of = q.q==="alle" ? 5 : 10;
   let dots = '<span class="pdots">'; for(let i=0;i<need;i++) dots += '<i class="'+(i<hitDays.size?'on':'')+'"></i>'; dots += '</span>';
@@ -2339,9 +2355,9 @@ function tqFinish(){
   tq = null;
   if(passed){ trMark(step.id, true, true); } else { addXp(sc>=need?8:3, sc>=need?"Quiz gehaald: +8 XP":"+3 XP"); render(); }
 }
-function mb2(id){ const step = findTr(id); metroToggle(metroBpm[id] || step.tool.bpm || step.tool.metro, {burst: metroBurst[id]||0, two4: step.tool.two4, step:id}); }
+function mb2(id){ const step = findTr(id); metroToggle(startBpm(step), {burst: metroBurst[id]||0, two4: step.tool.two4, step:id}); }
 function tpoLog(id){
-  const step = findTr(id), q = step.tool, bpm = metroBpm[id] || q.bpm, k = "tpo:"+id+":"+today(), r = state.done[k], better = (a,b) => q.lower ? a<b : a>b;
+  const step = findTr(id), q = step.tool, bpm = startBpm(step), k = "tpo:"+id+":"+today(), r = state.done[k], better = (a,b) => q.lower ? a<b : a>b;
   const prev = tpoBest(step), b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
   if(!r || better(bpm, r.v||0) || !r.on) state.done[k] = {on:true, t:Date.now(), v:(r && r.on && !better(bpm, r.v||0)) ? r.v : bpm};
   const pk = "trp:"+id+":"+today(), first = !isDone(pk); if(first) state.done[pk] = {on:true, t:Date.now()};
@@ -2381,7 +2397,7 @@ let metroBpm = {}, metroBurst = {};
 function trToolHtml(step){
   const q = step.tool; if(!q) return "";
   let h = "";
-  const bpm = metroBpm[step.id] || q.bpm || q.metro;
+  const bpm = startBpm(step);
   const lbl = q.sub===4 ? '4 noten per tik (zestienden)' : q.sub===3 ? 'triolen · klik alleen op 2 en 4' : '1 noot per tik';
   if(q.type==="metro" || q.metro){ h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom · '+lbl+'</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button>';
     if(q.burst){ const bu = metroBurst[step.id]||0; h += '<span class="burstsel"><span class="lbl" style="margin:0">Burst</span>'+[0,15,20].map(v=>'<button class="seg1'+(bu===v?' on':'')+'" type="button" data-burst="'+v+'" data-step="'+step.id+'">'+(v?'+'+v:'uit')+'</button>').join("")+'</span><span class="burstlbl" data-burstlbl="'+step.id+'"></span>'; }
@@ -2424,11 +2440,11 @@ document.addEventListener("click", e => {
   const tday = e.target.closest("[data-trday]"); if(tday){ const k = "trp:"+tday.dataset.trday+":"+today(); if(!isDone(k)){ const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp()); state.done[k] = {on:true, t:Date.now()}; save(); render(); sfx("good"); toast("Lekker geoefend! +10 XP"); afterXp(b0, lv0, null); } return; }
   const td = e.target.closest("[data-trdone]"); if(td){ trMark(td.dataset.trdone, true, false); return; }
   const tu = e.target.closest("[data-trundo]"); if(tu){ state.done["tr:"+tu.dataset.trundo] = {on:false, t:Date.now()}; save(); render(); toast("Teruggezet."); return; }
-  const mb = e.target.closest("[data-metro]"); if(mb){ const id = mb.dataset.metro, step = findTr(id); metroToggle(metroBpm[id] || step.tool.bpm || step.tool.metro, {burst: metroBurst[id]||0, two4: step.tool.two4, step:id}); return; }
+  const mb = e.target.closest("[data-metro]"); if(mb){ const id = mb.dataset.metro, step = findTr(id); metroToggle(startBpm(step), {burst: metroBurst[id]||0, two4: step.tool.two4, step:id}); return; }
   const bs = e.target.closest("[data-burst]"); if(bs){ const id = bs.dataset.step; metroBurst[id] = +bs.dataset.burst; bs.parentNode.querySelectorAll("[data-burst]").forEach(b=>b.classList.toggle("on", b===bs)); if(metro && metro.step===id){ metroToggle(); mb2(id); } sfx("tap"); return; }
   const tsl = e.target.closest("[data-trsel]"); if(tsl){ const [k,id] = tsl.dataset.trsel.split(":"); if(metro) metroToggle(); trSel[k] = id; render(); sfx("tap"); return; }
   const tp = e.target.closest("[data-tpo]"); if(tp){ tpoLog(tp.dataset.tpo); return; }
-  const bb = e.target.closest("[data-bpm]"); if(bb){ const id = bb.dataset.step, step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===id); const cur = metroBpm[id] || step.tool.bpm || step.tool.metro; metroBpm[id] = Math.max(30, Math.min(240, cur + (+bb.dataset.bpm))); $("bpm-"+id).textContent = metroBpm[id]+" bpm"; document.querySelectorAll('[data-tpobpm="'+id+'"]').forEach(x=>x.textContent = "✓ Schoon gespeeld op "+metroBpm[id]+" bpm"); if(metro){ metroToggle(); mb2(id); } return; }
+  const bb = e.target.closest("[data-bpm]"); if(bb){ const id = bb.dataset.step, step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===id); const cur = startBpm(step); metroBpm[id] = Math.max(30, Math.min(240, cur + (+bb.dataset.bpm))); $("bpm-"+id).textContent = metroBpm[id]+" bpm"; document.querySelectorAll('[data-tpobpm="'+id+'"]').forEach(x=>x.textContent = "✓ Schoon gespeeld op "+metroBpm[id]+" bpm"); if(metro){ metroToggle(); mb2(id); } return; }
   const ng = e.target.closest("[data-notes]"); if(ng){ const n = +ng.dataset.notes, pick = NATS.slice().sort(()=>Math.random()-0.5).slice(0,n); $("notesOut").innerHTML = pick.map(x=>'<span>'+x+'</span>').join(""); sfx("tap"); return; }
 });
 
