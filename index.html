@@ -740,7 +740,7 @@ label.ed.cur{background:var(--c-ear-s)}
       <div class="statrow"><div><b class="num" id="statTot">0</b><small>XP in totaal</small></div><div><b class="num" id="statBest">0</b><small>langste reeks</small></div></div>
       <p class="lbl" style="margin-top:16px">Trofeeënkast · <span id="achCount"></span></p>
       <div class="achs" id="achList"></div>
-      <p class="muted small" style="margin:12px 0 0">XP: blok gedaan +10 · melodie gevonden +20 · stap in een stappenplan +30 · interval-level +50 · les afgerond +100 · stappenplan geoefend +10 per dag. Oefen-XP (quizvragen, noten-speler, drills) telt tot maximaal 50 per dag. Dagdoel: 50 XP, +2 per dag reeks, tot 100.</p>
+      <p class="muted small" style="margin:12px 0 0">XP: blok gedaan +10 · melodie gevonden +20 · stap in een stappenplan +30 · interval-level +50 · les afgerond +100 · stappenplan geoefend +10 per dag. Oefen-XP (quizvragen, noten-speler, drills) telt tot maximaal 75 per dag. Dagdoel: 50 XP, +2 per dag reeks, tot 100.</p>
     </div>
     <div class="card">
       <h2>Zo bouw je je dag op</h2>
@@ -1459,7 +1459,7 @@ function xpByDay(){
   const m = {}; const add = (d,n) => { m[d] = (m[d]||0) + n; };
   for(const k in state.done){ const r = state.done[k]; if(!r || !r.on || r.skip) continue;
     if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
-    else if(k.startsWith("xpx:")) add(k.slice(4), Math.min(r.v||0, DRILL_CAP));
+    else if(k.startsWith("xpx:")) add(k.slice(4), r.v||0);
     else if(k.startsWith("tr:")) add(dkey(new Date(r.t)), 30);
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
@@ -1468,11 +1468,11 @@ function xpByDay(){
   }
   return m;
 }
-const DRILL_CAP = 50; // max. XP per dag uit herhaalbare oefeningen (quiz, noten-speler, drills)
+const DRILL_CAP = 75; // max. XP per dag uit herhaalbare oefeningen (quiz, noten-speler, drills)
 let capWarned = "";
 function addXp(n, msg){
   const k = "xpx:"+today(), before = xpByDay()[today()]||0, lvB = levelOf(totalXp());
-  const r = state.done[k] || {on:true, v:0}, had = Math.min(r.v||0, DRILL_CAP), gain = Math.max(0, Math.min(n, DRILL_CAP - had));
+  const r = state.done[k] || {on:true, v:0}, had = r.v||0, gain = Math.max(0, Math.min(n, DRILL_CAP - had));
   state.done[k] = {on:true, t:Date.now(), v: had + gain}; save(); renderStats();
   if(gain < n){ if(capWarned !== today()){ capWarned = today(); toast("Oefen-XP voor vandaag zit vol ("+DRILL_CAP+"). Blokken, melodieën, levels en stappen leveren nog wel XP op."); return; } if(msg) msg = msg.replace(/\+\d+ XP/g, "").replace(/[:·]\s*$/,"").trim(); }
   afterXp(before, lvB, msg);
@@ -1712,7 +1712,7 @@ function plectrumsEarned(){
   return n;
 }
 const plectrumsSpent = () => GEAR.filter(g=>g.id!=="g0" && isDone("buy:"+g.id)).reduce((a,g)=>a+g.p,0);
-const plectrums = () => plectrumsEarned() - plectrumsSpent();
+const plectrums = () => Math.max(0, plectrumsEarned() - plectrumsSpent());
 function curVenue(){ const i = PHASES.findIndex(p => p.steps.some(s=>!isDone(s.id))); return i<0 ? VENUES.length-1 : i; }
 function equipped(slot){
   if(slot==="hat"){ const v = av("hat"); return avShop(v, "hat") ? v : null; }

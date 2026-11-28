@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-9";
+const VERSION = "br-10";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -56,7 +56,7 @@ function xpByDay(state){
   const done = (state && state.done) || {};
   for(const k in done){ const r = done[k]; if(!r || !r.on) continue;
     if(k.startsWith("day:")) add(k.split(":")[1], XPW.day);
-    else if(k.startsWith("xpx:")) add(k.slice(4), Math.min(r.v || 0, 50));
+    else if(k.startsWith("xpx:")) add(k.slice(4), r.v || 0);
     else if(k.startsWith("tr:")) add(amsDate(new Date(r.t)), 30);
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(amsDate(new Date(r.t)), XPW.ear);
