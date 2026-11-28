@@ -2156,8 +2156,17 @@ document.addEventListener("click", e => {
   }
 });
 $("iqStart").addEventListener("click", () => {
+  // Eerlijk verdeeld: elk interval komt (bijna) even vaak voor, in willekeurige volgorde,
+  // en binnen stijgend, dalend en samen ook zo gelijk mogelijk. Nooit 3x hetzelfde achter elkaar.
   const set = IQSETS[iqLevel], qs = [];
-  ["stijgend","dalend","samen"].forEach(mode => { for(let k=0;k<5;k++){ const s = set[Math.floor(Math.random()*set.length)]; qs.push({mode, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+  let bag = [];
+  for(let tries=0; tries<50; tries++){
+    bag = []; while(bag.length < 15) bag = bag.concat(shuffle(set.slice()));
+    bag = bag.slice(0, 15);
+    if(!bag.some((v,i) => i>1 && v===bag[i-1] && v===bag[i-2])) break;
+  }
+  ["stijgend","dalend","samen"].forEach((mode, m) => { for(let k=0;k<5;k++){ const s = bag[m*5+k]; qs.push({mode, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
   iq = {level:iqLevel, qs, i:0, score:0, answered:false}; $("iqAgain").disabled = false; iqShow();
 });
 $("iqAgain").addEventListener("click", iqPlay);
