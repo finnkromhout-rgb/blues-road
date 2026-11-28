@@ -2332,7 +2332,7 @@ function trToolHtml(step){
   const q = step.tool; if(!q) return "";
   let h = "";
   const bpm = metroBpm[step.id] || q.bpm || q.metro;
-  if(q.type==="metro" || q.metro) h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom · 2 noten per tik</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button></div>';
+  if(q.type==="metro" || q.metro) h += '<div class="metro"><span class="lbl" style="margin:0">Metronoom · '+(step.id.charAt(0)==="v"?'2 noten per tik':'1 noot per tik')+'</span><button class="seg1" type="button" data-bpm="-5" data-step="'+step.id+'">−5</button><b class="num" id="bpm-'+step.id+'">'+bpm+' bpm</b><button class="seg1" type="button" data-bpm="5" data-step="'+step.id+'">+5</button><button class="btn small'+(metro?' ghost':'')+'" type="button" data-metro="'+step.id+'">'+(metro?'■ Stop metronoom':'▶ Start metronoom')+'</button></div>';
   if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0"><button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button></div><div id="tqBox"></div></div>';
   if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
   return h;
