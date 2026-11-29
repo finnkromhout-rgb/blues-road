@@ -147,7 +147,7 @@ svg.bobig{width:120px;height:120px;border-radius:50%;margin:-70px auto 12px;disp
 .daychk[aria-pressed="true"]{border-color:var(--good);color:var(--good);background:var(--good-soft)}
 .daychk[aria-pressed="true"] i{background:var(--good);border-color:var(--good)}
 .daychk[aria-pressed="true"] i svg{stroke:#fff}
-@media (max-width:520px){.daychk span{display:none}.daychk{padding:6px}}
+@media (max-width:520px){.daychk{flex-direction:column;gap:3px;padding:6px 4px;border:none;background:none;border-radius:12px}.daychk i{width:30px;height:30px}.daychk span{font-size:.62rem;line-height:1.1;max-width:58px;text-align:center;color:var(--muted)}}
 .blk.done .bh{background:linear-gradient(90deg,var(--good-soft),transparent 70%)}
 .bb{padding:18px}
 .bb>*:last-child{margin-bottom:0}
@@ -655,7 +655,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <!-- 1 melodie -->
     <article class="blk c-ear" id="b-ear">
       <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Oortraining · ± 10 min</p><h2 id="earTitle">Melodie van vandaag</h2></div>
-        <button type="button" class="daychk" data-day="ear" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+        <button type="button" class="daychk" data-day="ear" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
       <div class="bb">
         <div id="tEar"></div>
         <details class="tool" id="ntDet">
@@ -697,7 +697,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <!-- 2 intervallen -->
     <article class="blk c-iv" id="b-iv">
       <div class="bh"><span class="bn">2</span><div class="bt"><p class="bk">Intervallen: oor + hals · ± 8 min</p><h2 id="ivTitle">Interval-level</h2></div>
-        <button type="button" class="daychk" data-day="iv" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+        <button type="button" class="daychk" data-day="iv" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
       <div class="bb">
         <label class="tog"><input type="checkbox" id="hideShapes"> Vormen verbergen, ik wil mezelf testen</label>
         <div id="tIv"></div>
@@ -717,14 +717,14 @@ label.ed.cur{background:var(--c-ear-s)}
     <!-- 3 fretboard -->
     <article class="blk c-fret" id="b-fret">
       <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
-        <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+        <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
       <div class="bb"><div id="tFret"></div></div>
     </article>
 
     <!-- 4 les -->
     <article class="blk c-tech" id="b-tech">
       <div class="bh"><span class="bn">4</span><div class="bt"><p class="bk" id="techKicker">Les van deze week · rest van je tijd</p><h2 id="techTitle">Les</h2></div>
-        <button type="button" class="daychk" data-day="tech" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
+        <button type="button" class="daychk" data-day="tech" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
       <div class="bb"><div id="tTech"></div></div>
     </article>
   </div>
