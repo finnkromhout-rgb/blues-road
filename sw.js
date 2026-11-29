@@ -1,6 +1,6 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-23";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/apple-touch-icon.png"];
+const VERSION = "br-24";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -78,28 +78,30 @@ function compose(slot, state){
   let before = 0, d = new Date(Date.now() - 86400000); while(m[amsDate(d)] && before < 2000){ before++; d = new Date(d.getTime() - 86400000); }
   const GOAL = Math.min(100, 50 + 2 * before);
   const dagen = n => n + (n === 1 ? " dag" : " dagen");
+  // Bo, je coach: een oude bluesman, warm en een tikje droog.
   if(td >= GOAL){
-    return {title: "Dagdoel gehaald", body: pick([
-      "Je reeks staat op " + dagen(st) + ". Alles wat je nu nog speelt is bonus.",
-      "Lekker bezig vandaag. Reeks: " + dagen(st) + ". Speel nog iets leuks voor jezelf."])};
+    return {title: "Bo: dagdoel binnen 🎉", body: pick([
+      "Zo ken ik je. Reeks: " + dagen(st) + ". Alles wat je nu speelt is bonus, maat.",
+      "Dagdoel gehaald. Speel nog wat voor de lol, of laat die vingers rusten. Jij verdient het."])};
   }
   if(td > 0){
     const rest = GOAL - td;
-    return {title: "Bijna je dagdoel", body: pick([
-      "Nog " + rest + " XP te gaan. Eén melodie of een quizje en je bent er.",
-      "Je hebt al " + td + " XP. Nog " + rest + " en het dagdoel is binnen."])};
+    return {title: "Bo: bijna, maat", body: pick([
+      "Nog " + rest + " XP. Eén melodie of een quizje en je dagdoel is binnen.",
+      "Je hebt al " + td + " XP. Nog " + rest + ", dan kun je met een gerust hart naar bed."])};
   }
   if(slot === "laat" && st > 0){
-    return {title: "Je reeks staat op het spel", body: "Je reeks van " + dagen(st) + " eindigt vannacht. 5 minuten is genoeg: één rondje noten-speler en hij is gered."};
+    return {title: "Bo: je reeks, maat! 🔥", body: "Je reeks van " + dagen(st) + " eindigt vannacht. Vijf minuutjes, één rondje noten-speler, en hij leeft nog."};
   }
   if(slot === "middag"){
-    return {title: "Even gitaar?", body: pick([
-      "10 minuten is genoeg: één melodie zoeken en een rondje intervallen.",
-      "Pak je gitaar er even bij. Blok 1 en 2 en je dagdoel is binnen."])};
+    return {title: "Bo: even gitaar? 🎸", body: pick([
+      "Tien minuten is genoeg. Eén melodie zoeken en een rondje intervallen.",
+      "De blues wacht niet tot je tijd hebt. Pak hem er even bij: blok 1 en 2.",
+      "In de trein? Doe de intervalquiz met je oortjes in."])};
   }
-  return {title: st > 0 ? "Houd je reeks vast" : "Tijd om te oefenen", body: st > 0
+  return {title: st > 0 ? "Bo: houd je reeks vast" : "Bo: tijd om te spelen", body: st > 0
     ? "Je staat op " + dagen(st) + ". Maak er " + (st + 1) + " van: blok 1 en 2 zijn genoeg."
-    : pick(["Je gitaar wacht. Begin met de melodie van vandaag.", "10 minuten oortraining vandaag? Daar word je het snelst beter van."])};
+    : pick(["Je gitaar staat al de hele dag in de hoek. Dat vindt hij niet leuk.", "Tien minuten oortraining vandaag? Daar word je het snelst beter van, geloof me."])};
 }
 
 self.addEventListener("push", e => {
@@ -107,14 +109,15 @@ self.addEventListener("push", e => {
   e.waitUntil(readState().then(state => {
     const msg = compose(slot, state);
     return self.registration.showNotification(msg.title, {
-      body: msg.body, icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road", renotify: true, data: {url: "./"}
+      body: msg.body, icon: "icons/bo-192.png", badge: "icons/badge-96.png", tag: "blues-road", renotify: true, data: {url: "./?bo=" + encodeURIComponent(msg.body), bo: msg.body}
     });
   }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const dat = e.notification.data || {};
   e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
-    for(const c of list){ if("focus" in c) return c.focus(); }
-    return self.clients.openWindow("./");
+    for(const c of list){ if("focus" in c){ if(dat.bo) c.postMessage({bo: dat.bo}); return c.focus(); } }
+    return self.clients.openWindow(dat.url || "./");
   }));
 });

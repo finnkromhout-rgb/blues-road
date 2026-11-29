@@ -120,6 +120,17 @@ main{padding:22px 0 40px}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash .spin{animation:none}}
+.bohd{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #0002}
+.bobub{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:9px 13px;flex:1}
+.bobub::before{content:"";position:absolute;left:-8px;top:20px;width:12px;height:12px;background:var(--surface);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+.bobub p{margin:3px 0 0}
+#boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
+#boPop.out{animation:splashOut .3s ease forwards}
+.bopop{background:var(--bg);border-radius:24px;padding:24px 20px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #0007}
+svg.bobig{width:120px;height:120px;border-radius:50%;margin:-70px auto 12px;display:block;border:4px solid var(--bg)}
+.bobub.big{text-align:left;margin-bottom:14px}
+.bobub.big::before{left:50%;top:-8px;transform:translateX(-50%) rotate(135deg)}
 .blk{--c:var(--accent);--cs:var(--accent-soft);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 .blk.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
 .blk.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
@@ -2265,12 +2276,37 @@ function coachTips(){
   return tips.sort((a,b)=>b.p-a.p);
 }
 const COACHI = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>';
+/* ---------------- Bo, je coach ---------------- */
+const BO = {skin:"s5", hair:"kort", hairC:"h6", expr:"blij", eyeC:"e1", beard:"kort", beardC:"h11", glasses:"geen", hat:"h6", top:"t1"};
+function boSvg(expr, cls){ return portraitSvg(Object.assign({}, BO, {expr: expr||"blij"}), cls||"bo", "#f2d9a6"); }
+function boHello(){
+  const m = xpByDay(), td = m[today()]||0, st = streakNow(), g = goalFor(today()), h = new Date().getHours();
+  const groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
+  if(td >= g) return {e:"lachend", t: pickDay(["Dagdoel binnen. Zo klinkt iemand die serieus wordt, maat.", "Klaar voor vandaag. Alles wat je nu nog speelt is pure jam.", "Mooi gewerkt. Laat die vingers maar even rusten, of speel nog wat voor de lol."])};
+  if(td > 0) return {e:"knipoog", t: pickDay(["Je bent lekker op weg. Nog "+(g-td)+" XP en het dagdoel is binnen.", "Goed bezig. Nog even doorspelen: "+(g-td)+" XP te gaan."])};
+  if(st > 0) return {e:"blij", t: groet+"! Je staat op "+st+(st===1?" dag":" dagen")+" op rij. Die reeks laten we niet lopen, toch?"};
+  return {e:"ontspannen", t: pickDay([groet+". Ik ben Bo. Pak je gitaar, dan kijken we wat er vandaag in zit.", groet+". Elke bluesman is ooit begonnen met één noot. Vandaag de jouwe?"])};
+}
+function pickDay(arr){ const d = today(); let h = 0; for(const c of d) h = (h*31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; }
+function streakNow(){ const m = xpByDay(); let n = 0, d = new Date(); if(!m[dkey(d)]) d.setDate(d.getDate()-1); while(m[dkey(d)]){ n++; d.setDate(d.getDate()-1); } return n; }
+function boFace(ic){ return ic==="good" ? "lachend" : ic==="tech" || ic==="iv" ? "neutraal" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
-  const tips = coachTips().slice(0,2);
-  el.innerHTML = '<div class="coach"><div class="coachhd"><span class="cic">'+COACHI+'</span><b>Coach</b><span class="muted small">op basis van hoe het tot nu toe gaat</span></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
+  const tips = coachTips().slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
+  el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
   renderInsights();
 }
+/* Bo-bericht na tikken op een melding */
+function boShow(text){
+  if(!text) return; const old = $("boPop"); if(old) old.remove(); const sp = $("splash"); if(sp) sp.remove();
+  const d = document.createElement("div"); d.id = "boPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Bericht van Bo");
+  d.innerHTML = '<div class="bopop">'+boSvg("lachend","bobig")+'<div class="bobub big"><b>Bo</b><p>'+esc(text)+'</p></div><button class="btn" type="button" id="boGo">Aan de slag 🎸</button></div>';
+  document.body.appendChild(d); sfx("nudge");
+  const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 300); };
+  d.addEventListener("click", ev => { if(ev.target.id==="boGo" || ev.target===d){ close(); showTab("vandaag"); } });
+}
+(function(){ try{ const u = new URL(location.href), b = u.searchParams.get("bo"); if(b){ u.searchParams.delete("bo"); history.replaceState(null, "", u.pathname + (u.search||"") + u.hash); setTimeout(() => boShow(b), 50); } }catch(e){}
+  if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { if(ev.data && ev.data.bo) boShow(ev.data.bo); }); })();
 function bar(label, p, n, sub){ return '<div class="ins"><span class="insl">'+label+(sub?' <small>'+sub+'</small>':'')+'</span><span class="insb"><i style="width:'+(p===null?0:p)+'%;background:'+(p===null?'var(--line)':p>=80?'var(--good)':p>=60?'#f2b134':'var(--bad)')+'"></i></span><span class="insp num">'+(p===null?'–':p+'%')+'<small>'+(n?' · '+n+'×':'')+'</small></span></div>'; }
 function renderInsights(){
   const el = $("insights"); if(!el) return;
