@@ -1,15 +1,16 @@
 name: Meldingen
 on:
   schedule:
-    # Elke 15 minuten kijken; het script stuurt alleen rond 12:45, 18:45 en 22:00 (Nederlandse tijd),
+    # Hoofdwekker: cron-job.org roept deze taak stipt aan (workflow_dispatch, slot=auto).
+    # Reserve: elke 15 minuten kijken; het script stuurt alleen rond 12:45, 18:45 en 22:00 (Nederlandse tijd),
     # en hooguit één keer per moment per dag. Zo maakt het niet uit als GitHub een keer te laat is.
     - cron: "2,17,32,47 * * * *"
   workflow_dispatch:
     inputs:
       slot:
-        description: "Test: middag, avond of laat"
+        description: "auto = normaal (kijkt naar de tijd). Test: middag, avond of laat"
         required: false
-        default: "avond"
+        default: "auto"
 permissions:
   contents: write
 concurrency:
@@ -27,7 +28,7 @@ jobs:
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
-          FORCE_SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot || '' }}
+          FORCE_SLOT: ${{ github.event_name == 'workflow_dispatch' && inputs.slot != 'auto' && inputs.slot || '' }}
       # Onthouden wat er verstuurd is (dit houdt de geplande taak ook actief bij GitHub).
       - name: Opslaan
         run: |
