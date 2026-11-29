@@ -815,6 +815,14 @@ label.ed.cur{background:var(--c-ear-s)}
       <p class="muted small" style="margin:0">Handig bij de Engelse video's.</p>
       <dl id="glossList"></dl>
     </div>
+    <div class="card" id="backupCard">
+      <h2>Back-up</h2>
+      <p class="muted small" style="margin:0 0 12px">Je voortgang staat alleen op deze telefoon. Maak af en toe een back-up en bewaar hem in Bestanden, iCloud Drive of je mail. Raak je je telefoon kwijt of haal je de app van je beginscherm, dan zet je hem zo terug.</p>
+      <div class="btnrow" style="margin:0"><button class="btn small" type="button" id="btnBackup">Back-up maken</button><button class="btn small ghost" type="button" id="btnRestore">Back-up terugzetten</button></div>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <p class="hint" id="backupInfo" style="margin:10px 0 0"></p>
+      <div id="restorePrev"></div>
+    </div>
     <div class="card">
       <h2>Instellingen</h2>
       <div class="settings">
@@ -1471,6 +1479,7 @@ async function flush(){
 }
 function merge(r){
   if(!r) return;
+  if(Array.isArray(r.log) && r.log.length){ const seen = new Set((state.log||[]).map(e => JSON.stringify(e))); const add = r.log.filter(e => !seen.has(JSON.stringify(e))); if(add.length){ state.log = (state.log||[]).concat(add).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-4000); } }
   for(const k in (r.done||{})){ if(!state.done[k] || (r.done[k].t||0) > (state.done[k].t||0)) state.done[k] = r.done[k]; }
   if((r.set_t||0) > (state.set_t||0)){ state.months = r.months; state.start = r.start; state.set_t = r.set_t; }
 }
@@ -2264,6 +2273,9 @@ function coachTips(){
       const gbn = hf.slice(-20).filter(e=>e.gb).length;
       if(gbn >= 3) tips.push({p:8, ic:"iv", t:"Op de hals vergeet je vaak de B-snaar-regel ("+gbn+"× in je laatste 20).", d:"Gaat een vorm van de G-snaar (of lager) naar de B- of e-snaar? Dan schuift de hoge noot 1 fret omhoog. Zet in de vorm-kaart de grondtoon op de G-snaar en vergelijk.", act:null});
       else if(w && w[1] < 70) tips.push({p:6, ic:"iv", t:"De "+IVN[w[0]].toLowerCase()+" vinden op de hals gaat nog maar "+w[1]+"% goed.", d:"Bekijk hem in de vorm-kaart, speel hem vanaf 3 verschillende grondtonen op je gitaar en zing hem mee.", act:null}); } }
+  // back-up herinnering
+  { const lb = lastBackup(), days = Object.keys(xpByDay()).length;
+    if(days >= 5 && Date.now() - lb > 30*864e5) tips.push({p:4, ic:"good", t: lb ? "Je laatste back-up is meer dan een maand oud." : "Je hebt al "+days+" dagen geoefend, maar nog geen back-up.", d:"Ga naar Meer → Back-up maken en bewaar het bestand in Bestanden of je mail. Dan ben je nooit je voortgang kwijt.", act:null}); }
   // 5. melodie vast
   const items = earItems(), cur = items.find(x=>!isDone(x.id));
   if(cur && cur.song){ const tries = recent("mel", 60).filter(e=>e.id===cur.id && !e.ok).length;
@@ -2754,8 +2766,42 @@ document.addEventListener("click", e => {
   let gone = false; const hide = () => { if(gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), 450); };
   el.addEventListener("click", hide); setTimeout(hide, 3200);
 })();
+/* ---------------- back-up ---------------- */
+const BK = "bluesroad.lastBackup";
+function lastBackup(){ try{ return +localStorage.getItem(BK) || 0; }catch(e){ return 0; } }
+function backupInfo(){ const el = $("backupInfo"); if(!el) return; const t = lastBackup(); el.textContent = t ? "Laatste back-up: "+new Date(t).toLocaleDateString("nl-NL", {day:"numeric", month:"long", year:"numeric"})+"." : "Je hebt nog geen back-up gemaakt."; }
+async function makeBackup(){
+  const extra = {}; ["bluesroad.sfx"].forEach(k => { try{ const v = localStorage.getItem(k); if(v!=null) extra[k] = v; }catch(e){} });
+  const data = {app:"blues-road", v:1, at:new Date().toISOString(), state, extra};
+  const name = "blues-road-backup-"+today()+".json", blob = new Blob([JSON.stringify(data)], {type:"application/json"});
+  let done = false;
+  try{ const f = new File([blob], name, {type:"application/json"}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"Blues Road back-up"}); done = true; } }
+  catch(e){ if(e && e.name==="AbortError"){ toast("Back-up niet bewaard."); return; } }
+  if(!done){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+  try{ localStorage.setItem(BK, Date.now()); }catch(e){}
+  backupInfo(); toast("Back-up gemaakt. Bewaar hem op een veilige plek."); sfx("good");
+}
+let restoreData = null;
+function restorePick(file){
+  const r = new FileReader();
+  r.onload = () => { const box = $("restorePrev");
+    try{ const d = JSON.parse(r.result); if(d.app!=="blues-road" || !d.state || typeof d.state.done!=="object") throw new Error("geen back-up");
+      restoreData = d; const n = Object.keys(d.state.done).length;
+      box.innerHTML = '<div style="margin-top:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)"><p style="margin:0 0 8px"><b>Back-up van '+esc(new Date(d.at).toLocaleString("nl-NL", {day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"}))+'</b> · '+n+' onderdelen.</p><p class="hint" style="margin:0 0 10px">Hij wordt samengevoegd met wat er nu op je telefoon staat: je raakt niets kwijt, van elk onderdeel blijft de nieuwste versie.</p><div class="btnrow" style="margin:0"><button class="btn small" type="button" id="btnRestoreGo">Terugzetten</button><button class="btn small ghost" type="button" id="btnRestoreNo">Annuleren</button></div></div>';
+    }catch(e){ restoreData = null; box.innerHTML = '<p class="hint" style="color:var(--bad);margin:10px 0 0">Dit bestand is geen Blues Road-back-up.</p>'; }
+  };
+  r.readAsText(file);
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("#btnBackup")){ makeBackup(); return; }
+  if(e.target.closest("#btnRestore")){ $("restoreFile").click(); return; }
+  if(e.target.closest("#btnRestoreNo")){ restoreData = null; $("restorePrev").innerHTML = ""; return; }
+  if(e.target.closest("#btnRestoreGo") && restoreData){ merge(restoreData.state); Object.entries(restoreData.extra||{}).forEach(([k,v]) => { try{ localStorage.setItem(k, v); }catch(e){} }); save(); restoreData = null; $("restorePrev").innerHTML = ""; render(); toast("Back-up teruggezet. Welkom terug!"); sfx("cheer"); return; }
+});
+document.addEventListener("change", e => { if(e.target.id==="restoreFile" && e.target.files && e.target.files[0]){ restorePick(e.target.files[0]); e.target.value = ""; } });
 /* ---------------- render ---------------- */
 function render(){
+  backupInfo();
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
   $("ovDone").textContent = doneN; $("ovAll").textContent = ALL.length; $("ovBar").style.width = (doneN/ALL.length*100)+"%";
