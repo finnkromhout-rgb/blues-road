@@ -108,6 +108,18 @@ main{padding:22px 0 40px}
 .blk{scroll-margin-top:124px}
 @media (max-width:720px){ .jump{top:0;margin-left:-4px;margin-right:-4px;padding:8px 4px} .jump button{font-size:.78rem;gap:4px;padding:8px 2px} .blk{scroll-margin-top:66px} }
 @media (max-width:380px){ .jump button{font-size:.72rem} .jump button b{width:20px;height:20px} }
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#2a2540 0%,#17161d 70%);color:#f2efe8;padding:32px 28px calc(28px + env(safe-area-inset-bottom));text-align:center;cursor:pointer;animation:splashOut .45s ease 3.2s forwards}
+#splash.out{animation:splashOut .4s ease forwards}
+#splash .spin{max-width:420px;animation:splashIn .6s ease both}
+#splash img{border-radius:22px;box-shadow:0 10px 40px #0008}
+#splash .sname{font-weight:900;letter-spacing:.02em;font-size:1.35rem;margin:14px 0 22px}
+#splash blockquote{margin:0;font-size:1.15rem;line-height:1.45;font-weight:600}
+#splash blockquote p{margin:0}
+#splash cite{display:block;margin-top:10px;font-style:normal;font-size:.85rem;color:#b9b3c9;font-weight:700}
+#splash .stap{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font-size:.75rem;color:#8d87a0}
+@keyframes splashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash .spin{animation:none}}
 .blk{--c:var(--accent);--cs:var(--accent-soft);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 .blk.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
 .blk.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
@@ -577,6 +589,14 @@ label.ed.cur{background:var(--c-ear-s)}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="Blues Road" tabindex="-1">
+  <div class="spin">
+    <img src="icons/icon-192.png" alt="" width="88" height="88">
+    <p class="sname">Blues Road</p>
+    <blockquote id="splashQ"><p>Elke dag een beetje. Zo leer je spelen.</p></blockquote>
+  </div>
+  <small class="stap">tik om door te gaan</small>
+</div>
 <div class="appbar">
   <div class="wrap">
     <div class="logo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3z"/></svg></i>Blues Road</div>
@@ -2672,6 +2692,24 @@ document.addEventListener("click", e => {
   const ng = e.target.closest("[data-notes]"); if(ng){ const n = +ng.dataset.notes, pick = NATS.slice().sort(()=>Math.random()-0.5).slice(0,n); $("notesOut").innerHTML = pick.map(x=>'<span>'+x+'</span>').join(""); sfx("tap"); return; }
 });
 
+/* ---------------- opstartscherm ---------------- */
+(function(){
+  const el = document.getElementById("splash"); if(!el) return;
+  const Q = [
+    ["Het mooie van leren: niemand kan het je ooit afpakken.", "B.B. King"],
+    ["Muziek liegt niet.", "Jimi Hendrix"],
+    ["Zonder af te wijken van de norm is vooruitgang onmogelijk.", "Frank Zappa"],
+    ["Elke dag een beetje. Zo leer je spelen.", ""],
+    ["Langzaam en schoon wordt vanzelf snel en schoon.", ""],
+    ["Luister eerst. Je vingers volgen je oor.", ""],
+    ["Elke grote gitarist was ooit een beginner die bleef oefenen.", ""],
+    ["Vandaag een noot beter dan gisteren.", ""]
+  ];
+  let i; try{ const last = +localStorage.getItem("bluesroad.splashQ"); do { i = Math.floor(Math.random()*Q.length); } while(Q.length>1 && i===last); localStorage.setItem("bluesroad.splashQ", i); }catch(e){ i = Math.floor(Math.random()*Q.length); }
+  const q = Q[i]; document.getElementById("splashQ").innerHTML = '<p>“'+q[0]+'”</p>'+(q[1] ? '<cite>— '+q[1]+' (vrij vertaald)</cite>' : '');
+  let gone = false; const hide = () => { if(gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), 450); };
+  el.addEventListener("click", hide); setTimeout(hide, 3200);
+})();
 /* ---------------- render ---------------- */
 function render(){
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
