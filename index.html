@@ -2546,16 +2546,16 @@ function shapeTxt(rs, rf, p){ const [s,f] = p.split(",").map(Number), ds = s-rs,
   return (ds===0 ? "zelfde snaar" : Math.abs(ds)+(Math.abs(ds)>1?" snaren":" snaar")+" "+(ds>0?"hoger":"lager"))+", "+(df===0 ? "zelfde fret" : Math.abs(df)+" fret"+(Math.abs(df)>1?"ten":"")+" "+(df>0?"verder":"terug"))+(cross?" (over de B-snaar)":""); }
 let halsCard = {};
 function halsCardHtml(step){
-  const q = step.tool, list = q.card, cur = halsCard[step.id] || {s:list[0], r:1}, sI = list.includes(cur.s) ? cur.s : list[0], rs = cur.r, rf = rs===3 ? 4 : 5, rm = OPENM[rs]+rf;
+  const q = step.tool, list = q.card, cur = halsCard[step.id] || {s:list[0], r:1}, sI = list.includes(cur.s) ? cur.s : list[0], rs = cur.r, rf = [5,5,5,4,4,5][rs], rm = OPENM[rs]+rf;
   const up = halsNear(rs, rf, rm+sI, false), dn = q.dir==="both" ? halsNear(rs, rf, rm-sI, true) : [];
   const marks = {}; marks[rs+","+rf] = {c:"base", l:"R"}; up.forEach(p => marks[p] = {c:"ok", l:IVA[sI]}); dn.forEach(p => marks[p] = {c:"alt", l:IVA[sI]});
   return '<details class="tool hcard" open><summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14h18M9 5v14M15 5v14"/></svg></span><span>Vorm-kaart <small>· waar ligt elk interval</small></span><span class="chev">▶</span></summary><div class="toolb">'+
     '<div class="seg hcsel">'+list.map(x => '<button type="button" aria-pressed="'+(x===sI)+'" data-hcard="'+step.id+':s:'+x+'">'+IVN[x]+'</button>').join("")+'</div>'+
-    '<div class="seg hcsel" style="margin-top:6px"><span class="lbl" style="margin:0 6px 0 0;align-self:center">Grondtoon op</span>'+[[1,"A-snaar"],[3,"G-snaar"]].map(([r,n]) => '<button type="button" aria-pressed="'+(r===rs)+'" data-hcard="'+step.id+':r:'+r+'">'+n+'</button>').join("")+'</div>'+
+    '<div class="seg hcsel" style="margin-top:6px"><span class="lbl" style="margin:0 6px 0 0;align-self:center">Grondtoon op</span>'+[[0,"E"],[1,"A"],[2,"D"],[3,"G"],[4,"B"]].map(([r,n]) => '<button type="button" aria-pressed="'+(r===rs)+'" data-hcard="'+step.id+':r:'+r+'">'+n+'</button>').join("")+'</div>'+
     '<div class="fbwrap">'+fbSvg([0,1,2,3,4,5], marks, {ro:true})+'</div>'+
     '<ul class="todo hclist">'+up.map(p => '<li><b>'+IVA[sI]+' omhoog</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+dn.map(p => '<li><b>'+IVA[sI]+' omlaag</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+'</ul>'+
     '<div class="btnrow" style="margin-top:4px"><button class="btn small ghost" type="button" data-hcplay="'+rm+','+(rm+sI)+'">▶ Speel '+IVN[sI].toLowerCase()+'</button></div>'+
-    (rs===3 ? '<p class="hint">Zie je het? Vanaf de G-snaar schuift alles wat op de B- of e-snaar ligt 1 fret op, vergeleken met de A-snaar.</p>' : '<p class="hint">Zet de grondtoon op de G-snaar om te zien hoe de B-snaar de vormen 1 fret verschuift.</p>')+'</div></details>';
+    '<p class="hint">'+(rs===4 ? 'Vanaf de B-snaar is alles weer normaal: B → e is gewoon een kwart.' : up.some(p => +p.split(",")[0]>=4 && rs<=3) ? 'Vormen met "(over de B-snaar)" zijn 1 fret opgeschoven: G → B is een grote terts in plaats van een kwart. Vergelijk de grondtoon op E of A met die op D of G.' : 'Deze vormen raken de B-snaar niet, dus ze zijn op de E-, A-, D- en G-snaar overal hetzelfde.')+' Op één snaar geeft de kaart alleen vormen tot de grote terts; grotere sprongen zijn onhandig (zoals in de PDF).</p></div></details>';
 }
 function tqRender(msg){
   const el = $("tqBox-"+(tq&&tq.step)); if(!el || !tq) return;
