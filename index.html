@@ -1847,10 +1847,16 @@ function drawAmp(L, x, y){
 function drawPedal(L, x, y){ return '<rect x="'+(x+3)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+(x+16)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+x+'" y="'+(y-30)+'" width="24" height="30" rx="4" fill="'+L.c+'" stroke="#00000055"/><rect x="'+(x+1.5)+'" y="'+(y-29)+'" width="21" height="2" rx="1" fill="#ffffff" opacity=".25"/><rect x="'+(x+5)+'" y="'+(y-12.5)+'" width="14" height="1.6" rx=".8" fill="#ffffff" opacity=".35"/><circle cx="'+(x+7)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+17)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+12)+'" cy="'+(y-15)+'" r="1.4" fill="#ff3b3b"/><circle cx="'+(x+12)+'" cy="'+(y-7)+'" r="3.6" fill="#cfd3d8" stroke="#888" stroke-width=".6"/>'; }
 function drawFigure(x, y){
   const o = avAll(), t = o.top, TG = gear(t), tk = TG ? TG.look.kind : "", c = TOPC[t] || (TG ? TG.look.c : TOPC.blauw), sk = SKIN[o.skin];
-  let s = '<rect x="'+(x-13)+'" y="'+(y-48)+'" width="11" height="48" rx="5" fill="#273046"/><rect x="'+(x+2)+'" y="'+(y-48)+'" width="11" height="48" rx="5" fill="#273046"/><ellipse cx="'+(x-8)+'" cy="'+y+'" rx="9" ry="4" fill="#1a1a1a"/><ellipse cx="'+(x+8)+'" cy="'+y+'" rx="9" ry="4" fill="#1a1a1a"/>';
-  s += '<path d="M'+(x-21)+' '+(y-82)+' Q'+(x-30)+' '+(y-60)+' '+(x-26)+' '+(y-48)+'" stroke="'+c+'" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M'+(x+21)+' '+(y-82)+' Q'+(x+30)+' '+(y-60)+' '+(x+26)+' '+(y-48)+'" stroke="'+c+'" stroke-width="9" stroke-linecap="round" fill="none"/>';
-  s += '<circle cx="'+(x-26)+'" cy="'+(y-46)+'" r="5" fill="'+sk+'"/><circle cx="'+(x+26)+'" cy="'+(y-46)+'" r="5" fill="'+sk+'"/>';
-  s += '<path d="M'+(x-21)+' '+(y-44)+' Q'+(x-24)+' '+(y-96)+' '+x+' '+(y-100)+' Q'+(x+24)+' '+(y-96)+' '+(x+21)+' '+(y-44)+'Z" fill="'+c+'"/>';
+  const P = (d, f, extra) => '<path d="'+d.replace(/([XY])([-+]?\d*\.?\d+)/g, (m,a,n) => a==="X" ? (x+ +n) : (y+ +n))+'" fill="'+f+'"'+(extra||'')+'/>';
+  const pants = "#2b3550", pd = shade(pants,-.25), cd = shade(c,-.22);
+  // schoenen
+  let s = P("MX-17 Y0 Q X-18 Y-7 X-11 Y-8 L X-3 Y-8 Q X-1 Y-7 X-1 Y0Z", "#1d1d22")+P("MX17 Y0 Q X18 Y-7 X11 Y-8 L X3 Y-8 Q X1 Y-7 X1 Y0Z", "#1d1d22")+'<rect x="'+(x-18)+'" y="'+(y-1.6)+'" width="17" height="2.2" rx="1" fill="#f2efe8"/><rect x="'+(x+1)+'" y="'+(y-1.6)+'" width="17" height="2.2" rx="1" fill="#f2efe8"/>';
+  // broek: heup en twee benen
+  s += P("MX-17 Y-52 L X17 Y-52 L X16 Y-7 L X2 Y-7 L X0.5 Y-40 L X-0.5 Y-40 L X-2 Y-7 L X-16 Y-7Z", pants);
+  s += '<path d="M'+x+' '+(y-48)+' L'+x+' '+(y-40)+'" stroke="'+pd+'" stroke-width="1.2"/><rect x="'+(x-17)+'" y="'+(y-53)+'" width="34" height="4" rx="1.5" fill="'+pd+'"/><rect x="'+(x-3)+'" y="'+(y-53.4)+'" width="6" height="4.6" rx="1" fill="#c9a227"/>';
+  // romp: afgeronde schouders, smaller bij de taille
+  s += P("MX-15 Y-101 Q X-25 Y-100 X-26 Y-90 L X-20 Y-53 Q X-19 Y-50 X-16 Y-50 L X16 Y-50 Q X19 Y-50 X20 Y-53 L X26 Y-90 Q X25 Y-100 X15 Y-101Z", c);
+  s += P("MX-20 Y-58 L X20 Y-58 L X20 Y-53 Q X19 Y-50 X16 Y-50 L X-16 Y-50 Q X-19 Y-50 X-20 Y-53Z", cd, ' opacity=".35"');
   if(tk==="flannel") s += '<g stroke="#00000045" stroke-width="2"><line x1="'+(x-19)+'" y1="'+(y-84)+'" x2="'+(x+19)+'" y2="'+(y-84)+'"/><line x1="'+(x-20)+'" y1="'+(y-68)+'" x2="'+(x+20)+'" y2="'+(y-68)+'"/><line x1="'+(x-21)+'" y1="'+(y-54)+'" x2="'+(x+21)+'" y2="'+(y-54)+'"/><line x1="'+(x-9)+'" y1="'+(y-98)+'" x2="'+(x-9)+'" y2="'+(y-44)+'"/><line x1="'+(x+9)+'" y1="'+(y-98)+'" x2="'+(x+9)+'" y2="'+(y-44)+'"/></g>';
   if(tk==="suit") s += '<path d="M'+(x-7)+' '+(y-99)+' L'+x+' '+(y-78)+' L'+(x+7)+' '+(y-99)+'Z" fill="#f2efe8"/><path d="M'+(x-1.5)+' '+(y-96)+' L'+(x+1.5)+' '+(y-96)+' L'+(x+2.5)+' '+(y-80)+' L'+x+' '+(y-77)+' L'+(x-2.5)+' '+(y-80)+'Z" fill="#7a1f1f"/>';
   if(tk==="bowling") s += '<rect x="'+(x-15)+'" y="'+(y-98)+'" width="5" height="54" fill="'+TG.look.c2+'"/><rect x="'+(x+10)+'" y="'+(y-98)+'" width="5" height="54" fill="'+TG.look.c2+'"/>';
@@ -1859,7 +1865,13 @@ function drawFigure(x, y){
   if(tk==="hoodie") s += '<path d="M'+(x-12)+' '+(y-100)+' Q'+x+' '+(y-108)+' '+(x+12)+' '+(y-100)+'" stroke="'+shade(c,-.2)+'" stroke-width="6" fill="none"/><line x1="'+(x-4)+'" y1="'+(y-97)+'" x2="'+(x-4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/><line x1="'+(x+4)+'" y1="'+(y-97)+'" x2="'+(x+4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/>';
   if(tk==="tee") s += '<circle cx="'+x+'" cy="'+(y-76)+'" r="7" fill="none" stroke="'+TG.look.c2+'" stroke-width="2"/>';
   if(tk==="leather") s += '<path d="M'+(x-6)+' '+(y-99)+' L'+x+' '+(y-84)+' L'+(x+6)+' '+(y-99)+'" fill="#3a3a3a"/><line x1="'+(x+3)+'" y1="'+(y-84)+'" x2="'+(x+3)+'" y2="'+(y-46)+'" stroke="#8a8a8a" stroke-width="1.4"/>';
-  s += '<rect x="'+(x-5)+'" y="'+(y-104)+'" width="10" height="7" fill="'+sk+'"/>';
+  // armen: mouwen met elleboog-knik en handjes
+  [-1,1].forEach(d => { const sx = x+d*22, ex = x+d*29, hx = x+d*28;
+    s += '<path d="M'+sx+' '+(y-97)+' Q'+(x+d*30)+' '+(y-95)+' '+(x+d*31)+' '+(y-84)+' L'+(ex+d*1)+' '+(y-60)+' Q'+ex+' '+(y-56)+' '+(ex-d*4)+' '+(y-57)+' L'+(x+d*24)+' '+(y-80)+' Q'+(x+d*23)+' '+(y-88)+' '+(x+d*20)+' '+(y-90)+'Z" fill="'+c+'"/>';
+    s += '<path d="M'+(x+d*24)+' '+(y-80)+' L'+(ex-d*4)+' '+(y-58)+'" stroke="'+shade(c,-.38)+'" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
+    s += '<ellipse cx="'+hx+'" cy="'+(y-52)+'" rx="4.6" ry="5.6" fill="'+sk+'"/><path d="M'+(hx-d*3.6)+' '+(y-54)+' q'+(-d*2.2)+' 2 '+(-d*0.6)+' 5" stroke="'+sk+'" stroke-width="3" stroke-linecap="round" fill="none"/>';
+  });
+  s += '<path d="M'+(x-5)+' '+(y-106)+' L'+(x+5)+' '+(y-106)+' L'+(x+6)+' '+(y-99)+' Q'+x+' '+(y-95)+' '+(x-6)+' '+(y-99)+'Z" fill="'+sk+'"/><path d="M'+(x-5)+' '+(y-101)+' Q'+x+' '+(y-98.5)+' '+(x+5)+' '+(y-101)+'" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>';
   s += '<g transform="translate('+(x-31)+','+(y-150)+') scale(.62)">'+headSvg(o)+'</g>';
   if(eqKind("inears").length) s += '<circle cx="'+(x-16)+'" cy="'+(y-116)+'" r="2.6" fill="#d4af37" stroke="#7a5a10" stroke-width=".6"/><path d="M'+(x-16)+' '+(y-113)+' q-3 10 2 16" stroke="#222" stroke-width="1" fill="none"/>';
   return s;
@@ -2093,7 +2105,10 @@ function headSvg(o){
 
 function torsoSvg(o){
   const t = o.top, TG = gear(t), tk = TG ? TG.look.kind : "", c = TOPC[t] || (TG ? TG.look.c : TOPC.blauw), sk = SKIN[o.skin];
-  let s = '<rect x="42" y="78" width="16" height="12" fill="'+sk+'"/><path d="M14 104 Q14 86 36 84 L64 84 Q86 86 86 104Z" fill="'+c+'"/>';
+  const cd = shade(c, -.2);
+  let s = '<path d="M42.5 76 L57.5 76 L59 87 Q50 90 41 87Z" fill="'+sk+'"/><path d="M42 81 Q50 84 58 81" stroke="#000" stroke-opacity=".1" stroke-width="2.4" fill="none"/>';
+  s += '<path d="M8 104 Q8 92 16 88 Q24 84.5 38 83.5 L62 83.5 Q76 84.5 84 88 Q92 92 92 104Z" fill="'+c+'"/>';
+  s += '<path d="M24 91 Q22.5 97 23 104 M76 91 Q77.5 97 77 104" stroke="'+cd+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
   if(tk==="flannel") s += '<g stroke="#00000045" stroke-width="2.4"><line x1="16" y1="94" x2="84" y2="94"/><line x1="30" y1="84" x2="30" y2="104"/><line x1="70" y1="84" x2="70" y2="104"/></g><path d="M42 84 L50 94 L58 84" fill="#f2efe8"/>';
   else if(tk==="leather") s += '<path d="M40 84 L50 100 L60 84" fill="#3a3a3a"/><path d="M40 84 L46 98 M60 84 L54 98" stroke="#555" stroke-width="2"/>';
   else if(tk==="suit") s += '<path d="M41 84 L50 104 L59 84Z" fill="#f2efe8"/><path d="M48.6 86 L51.4 86 L52.6 99 L50 103 L47.4 99Z" fill="#7a1f1f"/><path d="M41 84 L47 100 M59 84 L53 100" stroke="'+shade(c,-.35)+'" stroke-width="2.2"/>';
