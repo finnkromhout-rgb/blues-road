@@ -120,6 +120,7 @@ main{padding:22px 0 40px}
 @keyframes splashIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash .spin{animation:none}}
+#splash.noanim .spin{animation:none}
 .bohd{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
 svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #0002}
 .bobub{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:9px 13px;flex:1}
@@ -604,10 +605,38 @@ label.ed.cur{background:var(--c-ear-s)}
   <div class="spin">
     <img src="icons/icon-192.png" alt="" width="88" height="88">
     <p class="sname">Blues Road</p>
-    <blockquote id="splashQ"><p>Elke dag een beetje. Zo leer je spelen.</p></blockquote>
+    <blockquote id="splashQ"></blockquote>
   </div>
   <small class="stap">tik om door te gaan</small>
 </div>
+<script>
+(function(){
+  var Q = [
+    ["Mijn oren en mijn handen zijn twee aparte dingen. Ik laat mijn oren de baas zijn.", "John Mayer"],
+    ["Het oor is de producer van de plaat.", "John Mayer"],
+    ["We zitten allemaal alleen met een gitaar in een kamer, hopend iets te vinden dat we nooit meer vergeten.", "John Mayer"],
+    ["Die vreugde van gewoon je gitaar oppakken en spelen is nooit veranderd.", "John Mayer"],
+    ["Leen een beetje van iedereen. Zo word je jezelf.", "B.B. King"],
+    ["Je wilt niet spelen als B.B. King of iemand anders. Je wilt jezelf zijn.", "B.B. King"],
+    ["Als ik speel, zing ik. Daarom speel ik niet zoveel noten.", "B.B. King"],
+    ["Het mooie van leren: niemand kan het je ooit afpakken.", "B.B. King"],
+    ["De blues raakte me op een niveau waar niets anders bij kwam.", "Eric Clapton"],
+    ["Het mooie is dat je zo'n lick kunt pakken en hem van jezelf kunt maken.", "Eric Clapton"],
+    ["Muziek liegt niet.", "Jimi Hendrix"],
+    ["Zonder af te wijken van de norm is vooruitgang onmogelijk.", "Frank Zappa"],
+    ["Elke dag een beetje. Zo leer je spelen.", ""],
+    ["Langzaam en schoon wordt vanzelf snel en schoon.", ""],
+    ["Luister eerst. Je vingers volgen je oor.", ""]
+  ];
+  var i, last = -1; try{ last = +localStorage.getItem("bluesroad.splashQ"); }catch(e){}
+  var upd = 0; try{ upd = +sessionStorage.getItem("br.upd") || 0; sessionStorage.removeItem("br.upd"); }catch(e){}
+  if(upd && Date.now() - upd < 15000 && Q[last]){ i = last; document.getElementById("splash").classList.add("noanim"); }
+  else { do { i = Math.floor(Math.random()*Q.length); } while(Q.length > 1 && i === last); }
+  try{ localStorage.setItem("bluesroad.splashQ", i); }catch(e){}
+  var q = Q[i], el = document.getElementById("splashQ");
+  el.innerHTML = "<p>\u201C" + q[0] + "\u201D</p>" + (q[1] ? "<cite>\u2014 " + q[1] + " (vrij vertaald)</cite>" : "");
+})();
+</script>
 <div class="appbar">
   <div class="wrap">
     <div class="logo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3z"/></svg></i>Blues Road</div>
@@ -2753,18 +2782,6 @@ document.addEventListener("click", e => {
 /* ---------------- opstartscherm ---------------- */
 (function(){
   const el = document.getElementById("splash"); if(!el) return;
-  const Q = [
-    ["Het mooie van leren: niemand kan het je ooit afpakken.", "B.B. King"],
-    ["Muziek liegt niet.", "Jimi Hendrix"],
-    ["Zonder af te wijken van de norm is vooruitgang onmogelijk.", "Frank Zappa"],
-    ["Elke dag een beetje. Zo leer je spelen.", ""],
-    ["Langzaam en schoon wordt vanzelf snel en schoon.", ""],
-    ["Luister eerst. Je vingers volgen je oor.", ""],
-    ["Elke grote gitarist was ooit een beginner die bleef oefenen.", ""],
-    ["Vandaag een noot beter dan gisteren.", ""]
-  ];
-  let i; try{ const last = +localStorage.getItem("bluesroad.splashQ"); do { i = Math.floor(Math.random()*Q.length); } while(Q.length>1 && i===last); localStorage.setItem("bluesroad.splashQ", i); }catch(e){ i = Math.floor(Math.random()*Q.length); }
-  const q = Q[i]; document.getElementById("splashQ").innerHTML = '<p>“'+q[0]+'”</p>'+(q[1] ? '<cite>— '+q[1]+' (vrij vertaald)</cite>' : '');
   let gone = false; const hide = () => { if(gone) return; gone = true; el.classList.add("out"); setTimeout(() => el.remove(), 450); };
   el.addEventListener("click", hide); setTimeout(hide, 3200);
 })();
@@ -3062,7 +3079,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 let swReg = null;
 if("serviceWorker" in navigator && location.protocol !== "file:"){
   navigator.serviceWorker.register("sw.js").then(r => { swReg = r; r.update(); notifUI(); }).catch(() => {});
-  let reloaded = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if(reloaded) return; reloaded = true; location.reload(); });
+  let reloaded = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if(reloaded) return; reloaded = true; try{ sessionStorage.setItem("br.upd", Date.now()); }catch(e){} location.reload(); });
 }
 function b64ToU8(s){ const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g,"+").replace(/_/g,"/")); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 async function notifUI(){
