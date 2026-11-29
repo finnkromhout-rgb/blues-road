@@ -556,6 +556,7 @@ label.ed.cur{background:var(--c-ear-s)}
 .fbwrap{overflow-x:auto;margin:6px 0 8px}
 .fb{display:block;min-width:470px;width:100%;height:auto}
 .fbm{stroke:#fff;stroke-width:1.5}
+.fbm.alt{fill:#9aa3b2} .halsbox{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)} .hcsel{display:flex;flex-wrap:wrap;gap:4px} .hclist{margin:8px 0 0;font-size:.9rem}
 .fbm.ok{fill:var(--good)} .fbm.bad{fill:var(--bad)} .fbm.base{fill:var(--c-fret)}
 .notesgen{margin-top:10px}
 .bignotes{display:flex;gap:10px;margin-top:10px}
@@ -664,7 +665,7 @@ label.ed.cur{background:var(--c-ear-s)}
 
     <!-- 2 intervallen -->
     <article class="blk c-iv" id="b-iv">
-      <div class="bh"><span class="bn">2</span><div class="bt"><p class="bk">Intervallen · ± 5 min</p><h2 id="ivTitle">Interval-level</h2></div>
+      <div class="bh"><span class="bn">2</span><div class="bt"><p class="bk">Intervallen: oor + hals · ± 8 min</p><h2 id="ivTitle">Interval-level</h2></div>
         <button type="button" class="daychk" data-day="iv" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Gedaan</span></button></div>
       <div class="bb">
         <label class="tog"><input type="checkbox" id="hideShapes"> Vormen verbergen, ik wil mezelf testen</label>
@@ -1338,10 +1339,11 @@ function renderToday(S, ci, wn, total){
 
   /* 2 intervallen */
   const cv = IVPLAN.find(p => !isDone(p.id));
-  if(!cv){ $("ivTitle").textContent = "Alle levels gehaald"; $("tIv").innerHTML = '<p class="lead">Blijf af en toe de quiz op level 10 doen, zodat het blijft hangen.</p>'; }
+  const halsH = '<div class="halsbox"><p class="kicker" style="margin:0 0 4px">Daarna: op de hals · ± 3 min</p><p class="hint" style="margin:0 0 10px">Je oor herkent het interval; hier leer je je vingers hem te vinden, vanaf elke noot op de hals. Zo kun je straks liedjes op gehoor naspelen.</p>'+trHtml("hals", true)+'</div>';
+  if(!cv){ $("ivTitle").textContent = "Alle levels gehaald"; $("tIv").innerHTML = '<p class="lead">Blijf af en toe de quiz op level 10 doen, zodat het blijft hangen.</p>'+halsH; }
   else {
     $("ivTitle").innerHTML = esc(cv.title)+' <span class="en">'+esc(cv.en)+'</span>';
-    $("tIv").innerHTML = ivBody(cv)+'<div class="check" style="margin-top:14px"><b>Door als:</b> 3 keer 12 van de 15 of meer in de quiz op level '+PASS[cv.id].l+', op minstens 2 dagen. De app houdt het bij en zet je zelf door.'+passLine(cv.id)+'</div><div class="btnrow" style="margin-top:0"><button class="btn ghost small" type="button" data-ivok="'+cv.id+'">Toch al gehaald via de video? Zet door</button></div>'+IVNOTE;
+    $("tIv").innerHTML = ivBody(cv)+'<div class="check" style="margin-top:14px"><b>Door als:</b> 3 keer 12 van de 15 of meer in de quiz op level '+PASS[cv.id].l+', op minstens 2 dagen. De app houdt het bij en zet je zelf door.'+passLine(cv.id)+'</div><div class="btnrow" style="margin-top:0"><button class="btn ghost small" type="button" data-ivok="'+cv.id+'">Toch al gehaald via de video? Zet door</button></div>'+IVNOTE+halsH;
   }
 
   /* 3 fretboard (+ theorie) */
@@ -2219,6 +2221,13 @@ function coachTips(){
     else if(r.gain >= 20 && r.days >= 1) tips.push({p:7, ic:"good", t:nm+": dit gaat hard! Van "+r.from+" naar "+r.to+" bpm in "+Math.round(r.days)+" dag"+(Math.round(r.days)===1?"":"en")+".", d: r.left <= 20 ? "Nog maar "+r.left+" bpm tot "+q.goal+". Gebruik Burst +"+(r.left>15?20:15)+" om dat tempo alvast te voelen." : "Ga gerust in stappen van 10 omhoog zolang elke noot schoon blijft. De metronoom start voortaan op je laatste tempo.", act:null});
     else if(r.left <= 10) tips.push({p:6, ic:"tech", t:nm+": nog maar "+r.left+" bpm tot het doel.", d:"Zet Burst op +"+(r.left>15?20:15)+" zodat je "+q.goal+" alvast in korte stukjes speelt.", act:null});
   });
+  // intervallen op de hals
+  { const hf = state.log.filter(e=>e.k==="hf").slice(-60);
+    if(hf.length >= 10){ const by = {}; hf.forEach(e => { by[e.s] = by[e.s] || {n:0, ok:0}; by[e.s].n++; if(e.ok) by[e.s].ok++; });
+      const w = Object.entries(by).filter(([k,v]) => v.n>=4).map(([k,v]) => [+k, Math.round(v.ok/v.n*100)]).sort((a,b)=>a[1]-b[1])[0];
+      const gbn = hf.slice(-20).filter(e=>e.gb).length;
+      if(gbn >= 3) tips.push({p:8, ic:"iv", t:"Op de hals vergeet je vaak de B-snaar-regel ("+gbn+"× in je laatste 20).", d:"Gaat een vorm van de G-snaar (of lager) naar de B- of e-snaar? Dan schuift de hoge noot 1 fret omhoog. Zet in de vorm-kaart de grondtoon op de G-snaar en vergelijk.", act:null});
+      else if(w && w[1] < 70) tips.push({p:6, ic:"iv", t:"De "+IVN[w[0]].toLowerCase()+" vinden op de hals gaat nog maar "+w[1]+"% goed.", d:"Bekijk hem in de vorm-kaart, speel hem vanaf 3 verschillende grondtonen op je gitaar en zing hem mee.", act:null}); } }
   // 5. melodie vast
   const items = earItems(), cur = items.find(x=>!isDone(x.id));
   if(cur && cur.song){ const tries = recent("mel", 60).filter(e=>e.id===cur.id && !e.ok).length;
@@ -2326,6 +2335,50 @@ const TRAINERS = {
    tab:"Zelfde noten als oefening 2, in groepjes van drie:\n\nTel:  1 . . 2 . . 3 . . 4 . .\n      E3 E6 A3 A5 D3 D5 G3 G5 B3 B6 e3 e6\n\n12 noten omhoog = precies 1 maat. Terug = de volgende maat.",
    pass:"8 maten triolen strak op 60 bpm met de klik alleen op 2 en 4: je valt precies samen met elke tik. Op 2 verschillende dagen."}
  ]},
+ hals: {title:"Intervallen op de hals", steps:[
+  {id:"h1", t:"1. Vormen: grote secunde, grote terts, kwart", tool:{type:"quiz", q:"ivzie", set:[2,4,5], fresh:[], card:[2,4,5], need:9, days:2},
+   do:["Open de vorm-kaart hieronder en bekijk per interval waar hij ligt vanaf de grondtoon R.","Grote secunde: 2 fretten verder op dezelfde snaar. Grote terts: 4 verder, of 1 snaar hoger en 1 fret terug. Kwart: 1 snaar hoger, zelfde fret.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog.","Speel elke vorm op je gitaar en zing de twee noten mee. Doe dan de quiz: de grondtoon staat telkens ergens anders."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h2", t:"2. Horen en vinden: level 1", tool:{type:"quiz", q:"ivhoor", set:[2,4,5], fresh:[], need:8, days:2},
+   do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h3", t:"3. Vormen: kwint, grote sext, grote septiem, octaaf", tool:{type:"quiz", q:"ivzie", set:[2,4,5,7,9,11,12], fresh:[7,9,11,12], card:[7,9,11,12], need:9, days:2},
+   do:["Kwint: 1 snaar hoger, 2 fretten verder (de powerchord-vorm).","Octaaf: 2 snaren hoger, 2 fretten verder. Die ken je al uit Leer de hals.","Grote sext: 2 snaren hoger, 1 fret terug. Grote septiem: 1 fret onder het octaaf.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog.","De quiz vraagt de nieuwe intervallen vaker, maar de oude komen ook terug."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h4", t:"4. Horen en vinden: level 2", tool:{type:"quiz", q:"ivhoor", set:[2,4,5,7,9,11,12], fresh:[7,9,11,12], need:8, days:2},
+   do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h5", t:"5. Vormen: kleine secunde en kleine terts", tool:{type:"quiz", q:"ivzie", set:[1,2,3,4,5,7,9,11,12], fresh:[1,3], card:[1,3], need:9, days:2},
+   do:["Kleine secunde: 1 fret verder. Het spannende Jaws-geluid.","Kleine terts: 3 fretten verder op dezelfde snaar, of 1 snaar hoger en 2 fretten terug. Dit is hét blues-interval.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h6", t:"6. Horen en vinden: level 3", tool:{type:"quiz", q:"ivhoor", set:[1,2,3,4,5,7,9,11,12], fresh:[1,3], need:8, days:2},
+   do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h7", t:"7. Vormen: kleine sext en kleine septiem", tool:{type:"quiz", q:"ivzie", set:[1,2,3,4,5,7,8,9,10,11,12], fresh:[8,10], card:[8,10], need:9, days:2},
+   do:["Kleine septiem: 2 snaren hoger, zelfde fret. Die zit in elk dominant 7-akkoord van de blues.","Kleine sext: 2 snaren hoger, 2 fretten terug.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h8", t:"8. Horen en vinden: level 4", tool:{type:"quiz", q:"ivhoor", set:[1,2,3,4,5,7,8,9,10,11,12], fresh:[8,10], need:8, days:2},
+   do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h9", t:"9. Vorm: tritonus", tool:{type:"quiz", q:"ivzie", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[6], card:[6], need:9, days:2},
+   do:["Tritonus (verminderde kwint, de blue note): 1 snaar hoger, 1 fret verder. Precies tussen kwart en kwint.","Nu ken je alle 12. De quiz mixt ze allemaal.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h10", t:"10. Horen en vinden: alle intervallen", tool:{type:"quiz", q:"ivhoor", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[6], need:8, days:2},
+   do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h11", t:"11. Omlaag zoeken", tool:{type:"quiz", q:"ivzie", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[], card:[3,4,5,7], dir:"both", need:9, days:2},
+   do:["Melodieën gaan ook omlaag. Dezelfde vormen werken gespiegeld: kwart omlaag = 1 snaar lager, zelfde fret.","Over de B-snaar naar beneden schuift de lage noot 1 fret omlaag.","De quiz vraagt nu omhoog en omlaag door elkaar."],
+   pass:"9 van 10 goed, op 2 verschillende dagen."},
+  {id:"h12", t:"12. Omlaag horen en vinden", tool:{type:"quiz", q:"ivhoor", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[], dir:"both", need:8, days:2},
+   do:["Twee noten, omhoog of omlaag. Hoor je eerst de richting, dan het interval.","Tik de tweede noot aan."],
+   pass:"8 van 10 goed, op 2 verschillende dagen."},
+  {id:"h13", t:"13. Melodie naar de hals: 4 noten", tool:{type:"quiz", q:"melhals", len:4, of:6, need:5, days:2},
+   do:["De app speelt een kort melodietje. De eerste noot staat al op de hals.","Tik de volgende noten in de goede volgorde aan. Eén foutje mag per melodie.","Dit is precies wat je doet als je een liedje op gehoor uitzoekt: interval horen, vorm vinden, volgende noot."],
+   pass:"5 van 6 melodieën goed, op 2 verschillende dagen."},
+  {id:"h14", t:"14. Melodie naar de hals: 5 noten", tool:{type:"quiz", q:"melhals", len:5, of:6, need:5, days:2},
+   do:["Langere melodieën, met grotere sprongen.","Zing de melodie eerst na voordat je gaat zoeken; dan onthoud je hem beter."],
+   pass:"5 van 6 melodieën goed, op 2 verschillende dagen. Daarna ben je klaar om echte liedjes op gehoor te leren."}
+ ]},
  fret: {title:"Leer de hals", video:"jTCyiq5mjn8", steps:[
   {id:"f1", t:"Het muzikale alfabet", ts:["1:34","Het muzikale alfabet"], tool:{type:"quiz", q:"alfabet", need:10, days:1},
    do:["Er zijn 7 natuurlijke noten: A B C D E F G, daarna begint het weer bij A.","Tussen twee natuurlijke noten zitten 2 fretten, behalve B→C en E→F: daar is het 1 fret.","De 12e fret is dezelfde noot als de open snaar, een octaaf hoger."],
@@ -2398,7 +2451,7 @@ function trProgressLine(step){
     let dots = '<span class="pdots">'; for(let i=0;i<need;i++) dots += '<i class="'+(i<hit?'on':'')+'"></i>'; dots += '</span>';
     return '<div class="tpobar"><div class="bar"><i style="width:'+pct+'%;background:var(--c)"></i></div><span class="num">'+(best==null?'nog geen tempo':'record '+best)+' → doel '+q.goal+' bpm</span></div><div class="passline">'+dots+'<span><b>'+hit+'/'+need+' dagen</b> op '+q.goal+' bpm</span>'+(()=>{ const r = tpoTrend(step); return r && r.gain>0 ? '<span class="top" style="color:var(--good)">'+(q.lower?'↓':'↑')+' '+r.gain+' bpm deze week</span>' : ''; })()+'</div>'; }
   if(!q || q.type!=="quiz") return "";
-  const rs = results("trq:"+step.id+":"), hitDays = new Set(rs.filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))), need = q.days||1, best = rs.reduce((a,r)=>Math.max(a,r.v),0), of = q.q==="alle" ? 5 : 10;
+  const rs = results("trq:"+step.id+":"), hitDays = new Set(rs.filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))), need = q.days||1, best = rs.reduce((a,r)=>Math.max(a,r.v),0), of = q.of || (q.q==="alle" ? 5 : 10);
   let dots = '<span class="pdots">'; for(let i=0;i<need;i++) dots += '<i class="'+(i<hitDays.size?'on':'')+'"></i>'; dots += '</span>';
   return '<div class="passline">'+dots+'<span><b>'+Math.min(hitDays.size,need)+'/'+need+(need>1?' dagen':' keer')+'</b> gehaald ('+q.need+'/'+of+')</span>'+(rs.length?'<span class="top">Topscore '+best+'/'+of+'</span>':'')+'</div>';
 }
@@ -2420,9 +2473,9 @@ function fbSvg(strings, marks, opt){
   return s + '</svg>';
 }
 /* quiz-motor */
-let tq = null;
+let tq = null, tqLast = null;
 function tqNew(step){
-  const q = step.tool; tq = {step:step.id, type:q.q, i:0, n: q.q==="alle" ? 5 : 10, score:0, strings:q.strings||[0,1,2,3,4,5], sharps:!!q.sharps, last:null};
+  tqLast = null; const q = step.tool; tq = {step:step.id, type:q.q, set:q.set, fresh:q.fresh||[], dir:q.dir||"up", len:q.len||4, bag:[], hist:[], i:0, n: q.of || (q.q==="alle" ? 5 : 10), score:0, strings:q.strings||[0,1,2,3,4,5], sharps:!!q.sharps, last:null};
   tqNext();
 }
 function natPositions(note, strings, from){ const out = []; strings.forEach(s => { for(let f=(from||0); f<=12; f++) if(noteOf(s,f)===note) out.push(s+","+f); }); return out; }
@@ -2438,27 +2491,76 @@ function tqNext(){
   else if(tq.type==="naam"){ let s, f, n; do { s = tq.strings[Math.floor(Math.random()*tq.strings.length)]; f = Math.floor(Math.random()*13); n = noteOf(s,f); } while((!tq.sharps && !isNat(n)) || s+","+f===tq.lastpos); tq.lastpos = s+","+f; tq.pos = s+","+f; tq.ans = n; tq.qtext = "Welke noot is dit?"; tq.opts = tq.sharps ? NAMES.slice() : NATS.slice(); }
   else if(tq.type==="alle"){ tq.note = pickNat(); tq.ok = natPositions(tq.note, [0,1,2,3,4,5], 1); tq.qtext = "Tik alle "+tq.note+"'s aan, fret 1 tot 12 ("+tq.ok.length+" plekken)."; }
   else if(tq.type==="octaaf"){ let s, f; do { s = [0,1,2,3][Math.floor(Math.random()*4)]; f = 1+Math.floor(Math.random()*7); } while(!isNat(noteOf(s,f))); tq.pos = s+","+f; tq.base = OPENM[s]+f; tq.qtext = "Dit is een "+noteOf(s,f)+". Tik dezelfde noot een octaaf hoger aan."; }
+  else if(tq.type==="ivzie" || tq.type==="ivhoor"){
+    const sI = halsBag(), down = tq.dir==="both" && Math.random()<0.5; let rs, rf, rm, tm, near, tries = 0;
+    do { rs = Math.floor(Math.random()*6); rf = Math.floor(Math.random()*11); rm = OPENM[rs]+rf; tm = rm + (down ? -sI : sI); near = halsNear(rs, rf, tm, down); tries++; } while((!near.length || rs+","+rf===tq.lastpos) && tries<300);
+    tq.lastpos = rs+","+rf; tq.pos = rs+","+rf; tq.rs = rs; tq.rf = rf; tq.rm = rm; tq.tm = tm; tq.s = sI; tq.down = down; tq.ok = posOfMidi(tm); tq.near = near; tq.note = IVA[sI];
+    tq.qtext = tq.type==="ivzie" ? "Tik de "+IVN[sI].toLowerCase()+" "+(down?"omlaag":"omhoog")+" aan ("+IVE[sI]+")." : "Luister: welk interval is het? Tik de tweede noot aan.";
+    if(tq.type==="ivhoor") setTimeout(halsPlay, 120);
+  }
+  else if(tq.type==="melhals"){
+    const scale = Math.random()<0.5 ? [0,2,4,5,7,9,11] : [0,3,5,7,10], L = scale.length, semi = d => Math.floor(d/L)*12 + scale[((d%L)+L)%L];
+    let rs, rf, notes, tries = 0;
+    do { rs = Math.floor(Math.random()*4); rf = 1+Math.floor(Math.random()*8); const rm = OPENM[rs]+rf; let d = 0; notes = [rm];
+      for(let k=1;k<tq.len;k++){ const big = tq.len>4 ? [-3,-2,-1,1,2,3] : [-2,-1,1,2]; let nd; do { nd = d + big[Math.floor(Math.random()*big.length)]; } while(nd < -L || nd > 2*L); d = nd; notes.push(rm + semi(d)); }
+      tries++; } while((notes.some((m,i) => i && (m===notes[i-1] || !halsNear(rs, rf, m, m<OPENM[rs]+rf, 7).length))) && tries<300);
+    tq.pos = rs+","+rf; tq.rs = rs; tq.rf = rf; tq.mel = notes; tq.mi = 1; tq.melpos = [rs+","+rf]; tq.wrong = 0;
+    tq.qtext = "Luister naar het melodietje ("+tq.len+" noten). De eerste noot staat er al: tik de rest in de goede volgorde aan.";
+    setTimeout(halsPlay, 120);
+  }
   tqRender();
 }
+const IVA = ["1","k2","g2","k3","g3","4","b5","5","k6","g6","k7","g7","8"];
+function posOfMidi(m){ const out = []; for(let s=0;s<6;s++){ const f = m-OPENM[s]; if(f>=0 && f<=12) out.push(s+","+f); } return out; }
+function halsNear(rs, rf, m, down, span){ span = span||4; return posOfMidi(m).filter(p => { const [s,f] = p.split(",").map(Number); return Math.abs(f-rf)<=span && (down ? s<=rs : s>=rs) && !(s===rs && f===rf); }); }
+function halsBag(){
+  if(!tq.bag.length){ const a = tq.set.concat(tq.fresh, tq.fresh); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } tq.bag = a; }
+  let k = tq.bag.findIndex(x => !(tq.hist.length>=2 && tq.hist[tq.hist.length-1]===x && tq.hist[tq.hist.length-2]===x)); if(k<0) k = 0;
+  const v = tq.bag.splice(k,1)[0]; tq.hist.push(v); return v;
+}
+function halsPlay(){ if(!tq || !ensureAudio()) return; const t0 = AC.currentTime+0.05;
+  if(tq.type==="melhals") tq.mel.forEach((m,i) => pluck(m, t0+i*0.55, 0.45));
+  else { pluck(tq.rm, t0, 0.45); pluck(tq.tm, t0+0.75, 0.45); } }
+function ivName(d){ const a = Math.abs(d), base = a%12===0 && a ? 12 : a%12, oct = a>12; return (d<0?"":"")+IVN[base].toLowerCase()+(oct?" + octaaf":"")+(d<0?" omlaag":d>0?" omhoog":""); }
+function shapeTxt(rs, rf, p){ const [s,f] = p.split(",").map(Number), ds = s-rs, df = f-rf, cross = (rs<=3 && s>=4) || (rs>=4 && s<=3);
+  return (ds===0 ? "zelfde snaar" : Math.abs(ds)+(Math.abs(ds)>1?" snaren":" snaar")+" "+(ds>0?"hoger":"lager"))+", "+(df===0 ? "zelfde fret" : Math.abs(df)+" fret"+(Math.abs(df)>1?"ten":"")+" "+(df>0?"verder":"terug"))+(cross?" (over de B-snaar)":""); }
+let halsCard = {};
+function halsCardHtml(step){
+  const q = step.tool, list = q.card, cur = halsCard[step.id] || {s:list[0], r:1}, sI = list.includes(cur.s) ? cur.s : list[0], rs = cur.r, rf = rs===3 ? 4 : 5, rm = OPENM[rs]+rf;
+  const up = halsNear(rs, rf, rm+sI, false), dn = q.dir==="both" ? halsNear(rs, rf, rm-sI, true) : [];
+  const marks = {}; marks[rs+","+rf] = {c:"base", l:"R"}; up.forEach(p => marks[p] = {c:"ok", l:IVA[sI]}); dn.forEach(p => marks[p] = {c:"alt", l:IVA[sI]});
+  return '<details class="tool hcard" open><summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 14h18M9 5v14M15 5v14"/></svg></span><span>Vorm-kaart <small>· waar ligt elk interval</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<div class="seg hcsel">'+list.map(x => '<button type="button" aria-pressed="'+(x===sI)+'" data-hcard="'+step.id+':s:'+x+'">'+IVN[x]+'</button>').join("")+'</div>'+
+    '<div class="seg hcsel" style="margin-top:6px"><span class="lbl" style="margin:0 6px 0 0;align-self:center">Grondtoon op</span>'+[[1,"A-snaar"],[3,"G-snaar"]].map(([r,n]) => '<button type="button" aria-pressed="'+(r===rs)+'" data-hcard="'+step.id+':r:'+r+'">'+n+'</button>').join("")+'</div>'+
+    '<div class="fbwrap">'+fbSvg([0,1,2,3,4,5], marks, {ro:true})+'</div>'+
+    '<ul class="todo hclist">'+up.map(p => '<li><b>'+IVA[sI]+' omhoog</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+dn.map(p => '<li><b>'+IVA[sI]+' omlaag</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+'</ul>'+
+    '<div class="btnrow" style="margin-top:4px"><button class="btn small ghost" type="button" data-hcplay="'+rm+','+(rm+sI)+'">▶ Speel '+IVN[sI].toLowerCase()+'</button></div>'+
+    (rs===3 ? '<p class="hint">Zie je het? Vanaf de G-snaar schuift alles wat op de B- of e-snaar ligt 1 fret op, vergeleken met de A-snaar.</p>' : '<p class="hint">Zet de grondtoon op de G-snaar om te zien hoe de B-snaar de vormen 1 fret verschuift.</p>')+'</div></details>';
+}
 function tqRender(msg){
-  const el = $("tqBox"); if(!el || !tq) return;
+  const el = $("tqBox-"+(tq&&tq.step)); if(!el || !tq) return;
   let marks = {}, board = "";
   if(tq.type==="naam" || tq.type==="octaaf") marks[tq.pos] = {c:"base", l: tq.type==="octaaf" ? noteOf(...tq.pos.split(",").map(Number)) : "?"};
+  if(tq.type==="ivzie" || tq.type==="ivhoor") marks[tq.pos] = {c:"base", l:"R"};
   (tq.found||[]).forEach(p => marks[p] = {c:"ok", l: tq.note});
-  if(tq.answered && tq.ok) tq.ok.forEach(p => { if(!marks[p]) marks[p] = {c:"ok", l:tq.note}; });
+  if(tq.answered && tq.ok && tq.type!=="melhals") tq.ok.forEach(p => { if(!marks[p]) marks[p] = {c:"ok", l:tq.note}; });
   if(tq.badpos) marks[tq.badpos] = {c:"bad", l: noteOf(...tq.badpos.split(",").map(Number))};
+  if(tq.type==="melhals"){ tq.melpos.forEach((p,i) => marks[p] = {c: i ? "ok" : "base", l: String(i+1)}); if(tq.answered && tq.mi < tq.mel.length){ let last = tq.melpos[tq.melpos.length-1].split(",").map(Number); for(let k=tq.mi;k<tq.mel.length;k++){ const c = halsNear(last[0], last[1], tq.mel[k], tq.mel[k]<OPENM[last[0]]+last[1], 7)[0] || posOfMidi(tq.mel[k])[0]; if(c){ marks[c] = {c:"alt", l:String(k+1)}; last = c.split(",").map(Number); } } } }
   if(tq.answered && tq.type==="octaaf" && tq.okpos) tq.okpos.forEach(p => marks[p] = {c:"ok", l: noteOf(...tq.pos.split(",").map(Number))});
   const strs = tq.type==="zoek" ? tq.strings : [0,1,2,3,4,5];
   if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, {ro: tq.type==="naam" || tq.answered})+'</div>';
   const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
-  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+  if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
 }
+function fbCenter(box, f){ const w = box && box.querySelector(".fbwrap"), svg = w && w.querySelector("svg"); if(!svg || w.scrollWidth <= w.clientWidth) return; const sc = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; w.scrollLeft = Math.max(0, (30+(f+0.5)*34)*sc - w.clientWidth/2); }
 function tqAnswer(ok, text){ tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("bad"); tqRender({ok, t:text}); }
 function tqFinish(){
   const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===tq.step), need = step.tool.need, sc = tq.score, of = tq.n;
   const t = Date.now(); state.done["trq:"+step.id+":"+t] = {on:true, t, v:sc}; save();
   const passed = !trDone(step.id) && trPassed(step);
-  $("tqBox").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=need?'--good':'--c-fret')+')">'+sc+'/'+of+'</span><span>'+(sc>=need?'Gehaald!':'Nog niet; het doel is '+need+'/'+of+'.')+' '+(passed?'':'Probeer het later of morgen nog eens.')+'</span></div>';
+  tqLast = {step:tq.step, html:'<div class="score"><span class="big num" style="color:var('+(sc>=need?'--good':'--c-fret')+')">'+sc+'/'+of+'</span><span>'+(sc>=need?'Gehaald!':'Nog niet; het doel is '+need+'/'+of+'.')+' '+(passed?'':(()=>{ const dd = step.tool.days||1, hd = new Set(results("trq:"+step.id+":").filter(r=>r.v>=need).map(r=>dkey(new Date(r.t)))).size, left = dd-hd; return sc>=need && left>0 ? 'Nog '+left+' andere dag'+(left>1?'en':'')+' halen, dan ga je door.' : 'Probeer het later of morgen nog eens.'; })())+'</span></div>'};
+  if($("tqBox-"+tq.step)) $("tqBox-"+tq.step).innerHTML = tqLast.html;
   tq = null;
   if(passed){ trMark(step.id, true, true); } else { addXp(sc>=need?8:3, sc>=need?"Quiz gehaald: +8 XP":"+3 XP"); render(); }
 }
@@ -2511,7 +2613,7 @@ function trToolHtml(step){
     h += '</div>';
     if(q.burst) h += '<p class="hint" style="margin:0 0 8px">Vast op een tempo? Zet Burst aan: 4 maten strak op je basistempo, dan 2 maten 15 of 20 bpm sneller (hogere klik), en weer terug zodat je hand ontspant.</p>';
     if(q.goal) h += '<div class="tpolog"><p class="lbl" style="margin:0 0 4px">Logboek</p><p class="hint" style="margin:0 0 8px">Klaar met oefenen? Zet de metronoom op het hoogste tempo dat vandaag helemaal schoon ging en noteer het. Zo ziet de app je vooruitgang. Op '+q.goal+' bpm'+(q.lower?' of lager':' of hoger')+' telt het als doeldag.</p><button class="btn small" type="button" data-tpo="'+step.id+'"><span data-tpobpm="'+step.id+'">'+tpoLbl(step, bpm)+'</span></button></div>'; }
-  if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0"><button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button></div><div id="tqBox"></div></div>';
+  if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0"><button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button></div><div id="tqBox-'+step.id+'">'+(tqLast && tqLast.step===step.id ? tqLast.html : '')+'</div></div>'+(q.card?halsCardHtml(step):'');
   if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
   return h;
 }
@@ -2542,9 +2644,22 @@ document.addEventListener("click", e => {
   if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
     if(tq.type==="zoek"){ const ok = n===tq.note; tq.badpos = ok ? null : s+","+f; if(ok) tq.found = [s+","+f]; tqAnswer(ok, ok ? "Goed: "+STRN[s]+"-snaar, fret "+f+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
     else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed!" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
+    else if(tq.type==="ivzie" || tq.type==="ivhoor"){ const m = OPENM[s]+f, ok = m===tq.tm, p = s+","+f;
+      const gb = !ok && !tq.down && tq.rs<=3 && s>=4 && m===tq.tm-1;
+      tq.badpos = ok ? null : p; tq.found = ok ? [p] : [];
+      logEv({k:"hf", s:tq.s, ok, gb:gb?1:0, h:tq.type==="ivhoor"?1:0, d:tq.down?1:0});
+      const txt = ok ? "Goed! "+IVN[tq.s]+" "+(tq.down?"omlaag":"omhoog")+": "+shapeTxt(tq.rs, tq.rf, p)+"." : (m===tq.rm ? "Dat is de grondtoon zelf." : "Dat is een "+ivName(m-tq.rm)+".")+" Het was een "+IVN[tq.s].toLowerCase()+" "+(tq.down?"omlaag":"omhoog")+": de groene stippen."+(gb ? " Let op: over de B-snaar schuift de vorm 1 fret omhoog." : "");
+      tqAnswer(ok, txt); if(tq.type==="ivzie") setTimeout(halsPlay, 350); }
+    else if(tq.type==="melhals"){ const m = OPENM[s]+f, p = s+","+f;
+      if(m===tq.mel[tq.mi]){ tq.melpos.push(p); tq.mi++; tq.badpos = null; if(tq.mi>=tq.mel.length){ const ok = tq.wrong<=1; logEv({k:"hm", ok, n:tq.len}); tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tqRender({ok, t: ok ? "Hele melodie gevonden"+(tq.wrong?" (1 foutje)":"")+"!" : "Gevonden, maar met "+tq.wrong+" fouten. Telt niet mee."}); } else { sfx("tap"); tqRender(); } }
+      else { tq.wrong++; tq.badpos = p; if(tq.wrong>=3){ tq.answered = true; logEv({k:"hm", ok:false, n:tq.len}); sfx("bad"); tqRender({ok:false, t:"Drie keer mis. De grijze stippen laten de rest van de melodie zien; speel hem na op je gitaar."}); } else { sfx("bad"); tqRender({ok:false, t:"Dat is niet noot "+(tq.mi+1)+" (dat was een "+ivName(m-tq.mel[tq.mi-1])+" vanaf de vorige). Probeer opnieuw of druk op Nog eens."}); } }
+    }
     else if(tq.type==="alle"){ const p = s+","+f; if(tq.ok.includes(p)){ if(!tq.found.includes(p)){ tq.found.push(p); sfx("tap"); } if(tq.found.length===tq.ok.length){ const ok = tq.wrong<=1; tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tq.badpos = null; tqRender({ok, t: ok ? "Alle "+tq.ok.length+" gevonden"+(tq.wrong?" (1 foutje)":"")+"!" : "Alles gevonden, maar met "+tq.wrong+" fouten."}); } else { tq.badpos = null; tqRender(); } } else { tq.wrong++; tq.badpos = p; sfx("bad"); tqRender({ok:false, t:"Dat is een "+n+"."}); } }
     return; }
   const ta = e.target.closest("[data-tqa]"); if(ta && tq && !tq.answered){ const ok = ta.dataset.tqa===tq.ans; tqAnswer(ok, ok ? "Goed!" : "Het is "+tq.ans+"."); return; }
+  if(e.target.closest("#tqPlay") && tq){ halsPlay(); return; }
+  const hc = e.target.closest("[data-hcard]"); if(hc){ const [id,k,v] = hc.dataset.hcard.split(":"); const st = findTr(id); halsCard[id] = Object.assign({s:st.tool.card[0], r:1}, halsCard[id]||{}, {[k]: +v}); render(); sfx("tap"); return; }
+  const hp = e.target.closest("[data-hcplay]"); if(hp){ const [a,b] = hp.dataset.hcplay.split(",").map(Number); if(ensureAudio()){ const t0 = AC.currentTime+0.05; pluck(a,t0,0.45); pluck(b,t0+0.7,0.45); pluck(a,t0+1.5,0.35); pluck(b,t0+1.5,0.35); } return; }
   if(e.target.closest("#tqNext") && tq){ tq.badpos = null; tq.okpos = null; tqNext(); return; }
   const tday = e.target.closest("[data-trday]"); if(tday){ const k = "trp:"+tday.dataset.trday+":"+today(); if(!isDone(k)){ const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp()); state.done[k] = {on:true, t:Date.now()}; save(); render(); sfx("good"); toast("Lekker geoefend! +10 XP"); afterXp(b0, lv0, null); } return; }
   const td = e.target.closest("[data-trdone]"); if(td){ trMark(td.dataset.trdone, true, false); return; }
