@@ -2834,6 +2834,7 @@ function setStep(id, on){
   if(on && (levelOf(totalXp()).i > lv0.i || (b0 < goalToday() && (xpByDay()[today()]||0) >= goalToday()))){ afterXp(b0, lv0, null); return; }
   if(on){ const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
 }
+function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; state.done[id] = {on:true, t:Date.now(), auto:true}; save(); setTimeout(() => { render(); toast("Blok "+(DAYK.indexOf(k)+1)+" afgevinkt: "+what+" +10 XP"); }, 1600); }
 function mark(id, on){ const b = xpByDay()[today()]||0, lv = levelOf(totalXp()); state.done[id] = {on, t:Date.now()}; save(); render(); if(on) afterXp(b, lv, null); }
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if(tb){ showTab(tb.dataset.tab); return; }
@@ -2975,7 +2976,7 @@ document.addEventListener("click", e => {
     if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
     else if(iq.practice){ const sc = iq.score, title = iq.title; iq = null; $("iqAgain").disabled = true; $("iqBody").innerHTML = '<div class="score"><span class="big num">'+sc+'/15</span><span>Oefenronde "'+esc(title)+'" klaar. '+(sc>=13?'Dat gaat al goed!':'Herhaal hem morgen nog eens.')+'</span></div>'; addXp(6, "Oefenronde klaar: +6 XP"); renderCoach(); }
     else { const sc = iq.score, L = iq.level, prev = statsFor("iq:"+L+":", 12); iq = null; $("iqAgain").disabled = true;
-      saveResult("iq", L, sc); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
+      saveResult("iq", L, sc); autoDay("iv", "intervalquiz gedaan."); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
       $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore!</b> ':'')+(sc>=12?'Sterk! Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+'</span></div>';
       if(sc===15){ state.done['ach:perfect'] = {on:true,t:Date.now()}; save(); }
       if(!autoPass("iq", L)){ addXp(sc>=12?15:5, (newTop?'Nieuwe topscore! ':'')+(sc>=12?'Quiz klaar: +15 XP':'Quiz klaar: +5 XP')); if(sc===15){ toast('Perfecte score! Trofee ontgrendeld.'); celebrate(); } }
@@ -3024,7 +3025,7 @@ document.addEventListener("click", e => {
   nCur.scored = true; tallyBtns(false);
   if(sets[n].length >= 10){
     const score = sets[n].filter(Boolean).length, goal = nsGoal(n), prevBest = statsFor("ns:"+n+":", goal).best;
-    sets[n] = []; saveResult("ns", n, score);
+    sets[n] = []; saveResult("ns", n, score); autoDay("ear", "set van 10 rondes gedaan.");
     try{ localStorage.setItem("bluesroad.sets", JSON.stringify(sets)); }catch(err){}
     renderTally();
     if(!autoPass("ns", n)){
