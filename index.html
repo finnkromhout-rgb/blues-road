@@ -2803,7 +2803,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if(e.target.id==="restoreFile" && e.target.files && e.target.files[0]){ restorePick(e.target.files[0]); e.target.value = ""; } });
 /* ---------------- render ---------------- */
 function render(){
-  backupInfo();
+  backupInfo(); autoDayFromToday();
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
   $("ovDone").textContent = doneN; $("ovAll").textContent = ALL.length; $("ovBar").style.width = (doneN/ALL.length*100)+"%";
@@ -2835,6 +2835,13 @@ function setStep(id, on){
   if(on){ const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
 }
 function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; state.done[id] = {on:true, t:Date.now(), auto:true}; save(); setTimeout(() => { render(); toast("Blok "+(DAYK.indexOf(k)+1)+" afgevinkt: "+what+" +10 XP"); }, 1600); }
+/* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
+function autoDayFromToday(){
+  const td = today(), has = pre => Object.keys(state.done).some(k => { const r = state.done[k]; return r && r.on && k.startsWith(pre) && dkey(new Date(r.t))===td; });
+  const want = {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
+  let ch = false; DAYK.forEach(k => { const id = dayId(td, k); if(want[k] && !state.done[id]){ state.done[id] = {on:true, t:Date.now(), auto:true}; ch = true; } });
+  if(ch) save(); return ch;
+}
 function mark(id, on){ const b = xpByDay()[today()]||0, lv = levelOf(totalXp()); state.done[id] = {on, t:Date.now()}; save(); render(); if(on) afterXp(b, lv, null); }
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if(tb){ showTab(tb.dataset.tab); return; }
