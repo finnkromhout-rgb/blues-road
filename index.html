@@ -132,6 +132,12 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 svg.bobig{width:120px;height:120px;border-radius:50%;margin:-70px auto 12px;display:block;border:4px solid var(--bg)}
 .bobub.big{text-align:left;margin-bottom:14px}
 .bobub.big::before{left:50%;top:-8px;transform:translateX(-50%) rotate(135deg)}
+.omc{text-align:center;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--surface)}
+.omcpair{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:10px} .omcpair b{font-size:2.4rem;font-weight:900;color:var(--c-ear)} .omcpair span{font-size:1.4rem;color:var(--muted)}
+.omctime{font-size:3rem;font-weight:900;line-height:1} .omcnum{font-size:2rem;min-width:56px;display:inline-block}
+#pickProfile{position:fixed;inset:0;z-index:1000;background:#17161dee;display:grid;place-items:center;padding:24px}
+.pickp{display:block;width:100%;margin:0 0 10px;font-size:1.1rem;padding:14px}
+.profrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .blk{--c:var(--accent);--cs:var(--accent-soft);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 .blk.c-ear{--c:var(--c-ear);--cs:var(--c-ear-s)}
 .blk.c-iv{--c:var(--c-iv);--cs:var(--c-iv-s)}
@@ -687,6 +693,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <button type="button" class="c-ear" data-jump="b-ear"><b>1</b>Oor</button>
     <button type="button" class="c-iv" data-jump="b-iv"><b>2</b>Intervallen</button>
     <button type="button" class="c-fret" data-jump="b-fret"><b>3</b>Hals</button>
+    <button type="button" class="c-ear" data-jump="b-wis" hidden><b>1</b>Wissels</button>
     <button type="button" class="c-tech" data-jump="b-tech"><b>4</b>Les</button>
   </nav>
   <div class="blocks">
@@ -760,6 +767,11 @@ label.ed.cur{background:var(--c-ear-s)}
     </article>
 
     <!-- 4 les -->
+    <article class="blk c-ear" id="b-wis" hidden>
+      <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Akkoordwissels · ± 5 min</p><h2>One Minute Changes</h2></div>
+        <button type="button" class="daychk" data-day="wis" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
+      <div class="bb"><div id="tWis"></div></div>
+    </article>
     <article class="blk c-tech" id="b-tech">
       <div class="bh"><span class="bn">4</span><div class="bt"><p class="bk" id="techKicker">Les van deze week · rest van je tijd</p><h2 id="techTitle">Les</h2></div>
         <button type="button" class="daychk" data-day="tech" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
@@ -911,6 +923,14 @@ label.ed.cur{background:var(--c-ear-s)}
 <script>
 (function(){
 "use strict";
+/* ---------------- profielen ---------------- */
+const PROFILES = {finn:{name:"Finn", key:"bluesroad.v2"}, jozef:{name:"Jozef de tweede", key:"bluesroad.jozef.v1"}};
+let NEEDPICK = false;
+const PROFILE = (() => { try{ const u = new URL(location.href).searchParams.get("p"); if(u && PROFILES[u]){ localStorage.setItem("bluesroad.profile", u); return u; }
+  const st = localStorage.getItem("bluesroad.profile"); if(st && PROFILES[st]) return st;
+  if(localStorage.getItem("bluesroad.v2")){ localStorage.setItem("bluesroad.profile", "finn"); return "finn"; }
+  NEEDPICK = true; return "finn"; }catch(e){ return "finn"; } })();
+const IS_J = PROFILE==="jozef";
 const YT = id => id.startsWith("http") ? id : "https://www.youtube.com/watch?v=" + id;
 const REMI = "https://www.youtube.com/@remij1992";
 
@@ -989,7 +1009,7 @@ B|-5-----5-----5h7-5--|
 G|-4h6---6-----6---6--|`
 };
 
-const PHASES = [
+const PHASES_FINN = [
  {n:1, title:"Herstart & ritme", why:"Eerst je oor aanzetten en je vingers wakker maken, dan je timing terug op de 12-maats blues: het speelveld voor alles wat volgt.",
   steps:[
    {id:"a0", w:2, title:"Vingers wakker: top 5 oefeningen", goal:"De video die jij vond. Korte opwarmers die je linker- en rechterhand weer laten samenwerken.",
@@ -1225,6 +1245,101 @@ const LANES = [
  {key:"fret", name:"Fretboard", dose:"2 min per dag", items:FRET},
  {key:"theory", name:"Theorie", dose:"± 10 min per week", items:THEORY}
 ];
+const PHASES_JOZEF = [
+ {n:1, title:"Akkoorden in je vingers", why:"Eerst zorgen dat je akkoorden snel wisselen en je hand blijft bewegen. Dan speel je meteen je eerste nummer met drie akkoorden.",
+  steps:[
+   {id:"j1", w:1, title:"Sneller wisselen: One Minute Changes", goal:"De oefening waarmee bijna elke beginner sneller wordt: één minuut lang zo vaak mogelijk tussen twee akkoorden wisselen, en tellen. Je doet dit elke dag in blok 1.",
+    v:["qXK_If0QzDM","One Minute Changes (JustinGuitar, 6 min)"], ex:[], pairs:[["A","D"],["D","E"],["A","E"]],
+    watch:[["1:08","Waarom dit werkt"],["2:07","Een hele minuut, zo vaak mogelijk wisselen"],["3:06","Hoe je telt (ook als het nog niet perfect klinkt)"],["4:31","Wat normaal is: de eerste keer 8 à 9 wissels"]],
+    keep:["Elke dag 2 akkoordparen, een minuut per paar (blok 1)","Schrijf je score op: de app houdt je record bij"],
+    done:"Bij A↔D en D↔E minstens 20 wissels in een minuut."},
+   {id:"j2", w:1, title:"Je eerste strumpatroon", goal:"Het geheim van goed ritme: je hand blijft altijd op en neer bewegen, ook als je de snaren niet raakt.",
+    v:["n45PDizCRLw","Your FIRST Strumming Pattern EVER! (JustinGuitar, 5 min)"], ex:[["U0LRPH56CYY","Daarna: de makkelijke oplossing voor de meeste strumproblemen"]], pairs:[["A","D"],["D","E"]],
+    watch:[["0:00","Vier tellen tellen"],["0:56","Eerst alleen op tel 1"],["1:21","Je arm blijft bewegen"],["2:06","Akkoordwissels erbij"],["2:58","Het volgende akkoord op tijd klaarzetten"],["4:06","Proberen met nummers"]],
+    keep:["Strum 2 minuten op A en D zonder te stoppen","Tel hardop mee: 1-2-3-4"],
+    done:"Een minuut lang A en D strummen zonder dat je hand stopt."},
+   {id:"j3", w:2, title:"Bye Bye Love (Everly Brothers)", goal:"Je eerste echte nummer: drie akkoorden (A, D en E) en een vrolijk ritme. Perfect om bij te zingen.",
+    v:["6rNwT8YHKkU","HOW TO Strum & Play Bye Bye Love (Lauren Bateman, 11 min)"], ex:[["EBahv3J0hUg","Andere uitleg met capo (Andy Guitar, 6 min)"]], pairs:[["A","D"],["D","E"],["E","A"]],
+    watch:[["0:00","De akkoorden"],["0:59","Strumpatroon voor beginners"],["1:34","Accenten: zo klinkt het meteen beter"],["2:17","Iets lastiger strumpatroon"],["3:24","Meespelen"],["5:17","Het intro"]],
+    keep:["Eerst het refrein (Bye bye love…), dan het couplet","Speel mee met de play-along vanaf 3:24"],
+    done:"Het hele nummer meespelen met de video, zonder te stoppen."}
+  ]},
+ {n:2, title:"De F en de droom", why:"De F is het akkoord waar iedereen tegenaan loopt. Met de makkelijke versie lukt hij wel, en dan speel je All I Have to Do Is Dream.",
+  steps:[
+   {id:"j4", w:2, title:"De makkelijkste F", goal:"Justin bouwt de F stap voor stap op, zonder meteen de hele barré. Hiermee kun je ineens honderden nummers spelen.",
+    v:["4cR1sa1_d_8","The Easiest F Chord Guitar Lesson You'll Find (JustinGuitar, 16 min)"], ex:[], pairs:[["C","F"],["F","G"]],
+    watch:[["1:41","Wat een barré-akkoord is"],["4:30","Stap 1"],["5:45","Stap 2"],["7:15","Strummen en veelgemaakte fouten"],["10:58","Tip: je pols"],["12:21","Tip: je hand iets draaien"],["13:25","Zo oefen je hem"]],
+    keep:["Elke dag C↔F en F↔G in blok 1","Een klein beetje gezoem mag: dat wordt vanzelf beter"],
+    done:"Een F waarbij minstens 4 snaren klinken, en 12 wissels C↔F in een minuut."},
+   {id:"j5", w:2, title:"All I Have to Do Is Dream (Everly Brothers)", goal:"Het klassieke doo-wop-rondje van vier akkoorden. Langzaam en zacht, ideaal om bij te zingen.",
+    v:["krdf82o4ZOQ","All I Have To Do Is Dream [Chords and Play Along] (The Stellar Guitarist, 13 min)"], ex:[["Tc-HtLD2Yn4","Daarna: de versie van JustinGuitar (in E, iets lastiger)"]], pairs:[["C","Am"],["Am","F"],["F","G"]],
+    watch:[["0:24","De akkoorden"],["1:55","Intro en couplet"],["4:59","Het bruggetje"],["6:38","Strumpatroon"],["7:44","Strumtips"],["10:00","Meespelen"]],
+    keep:["Eerst het rondje van vier akkoorden tot het vanzelf gaat","Dan het bruggetje, dan alles achter elkaar"],
+    done:"Het hele nummer meespelen met de play-along vanaf 10:00."}
+  ]},
+ {n:3, title:"Spelen én zingen", why:"Je doel is liedjes spelen waar je overheen zingt. Dat is een aparte vaardigheid, en met een goed stappenplan leer je het.",
+  steps:[
+   {id:"j6", w:1, title:"Zingen en spelen tegelijk", goal:"Justins stappenplan in 10 stappen: van alleen strummen tot zingen en spelen tegelijk.",
+    v:["RLYJW6B53wc","10-Step Method to Singing & Playing Guitar (JustinGuitar, 24 min)"], ex:[], pairs:[["A","D"],["C","G"]],
+    watch:[["0:58","Voordat je begint"],["4:03","Makkelijke nummers om mee te oefenen"],["4:40","Stap 1"],["8:13","Stap 4"],["10:38","Stap 7"],["14:45","Stap 9"],["16:55","Extra tips"]],
+    keep:["Gebruik Bye Bye Love als oefennummer: dat ken je al","Elke dag één stap verder, niet sneller"],
+    done:"Bye Bye Love spelen en het refrein erbij zingen."},
+   {id:"j7", w:2, title:"Verdronken Vlinder (Boudewijn de Groot)", goal:"Een Nederlandse klassieker met makkelijke akkoorden: G, C, D en Em. De les is in het Nederlands.",
+    v:["qA6tjBTUobs","Hoe speel je Verdronken Vlinder (Online Music Master, 9 min)"], ex:[["XLdjO_HwqXw","Voor later: de fingerstyle-versie (Frans Kuijpers)"]], pairs:[["G","C"],["C","D"],["D","Em"]],
+    watch:[["0:39","De akkoorden"],["1:20","Tokkelen"],["3:29","Simpele versie van het tokkelen"],["5:20","Trucje om sneller te wisselen"],["6:00","Het tweede deel"],["7:32","Doorspelen"]],
+    keep:["Begin met strummen; tokkelen mag later","Zing het refrein mee zodra de akkoorden lukken"],
+    done:"Het nummer spelen en zingen, met strummen of de simpele tokkel."}
+  ]},
+ {n:4, title:"Powerchords en riffs", why:"Nu de rock: powerchords zijn twee of drie noten die je over de hele hals schuift. Daarmee speel je Black Sabbath en Blondie.",
+  steps:[
+   {id:"j8", w:1, title:"Powerchords", goal:"Eén vorm, overal op de hals. Het fundament van bijna alle rockriffs.",
+    v:["trf80-R41X8","Power Chords 1 (JustinGuitar, 9 min)"], ex:[["gV7l9AsGa7M","Power Chords 2 (JustinGuitar, 4 min)"]], pairs:[["G5","A5"],["A5","C5"]],
+    watch:[["0:40","De vorm: twee vingers, de rest gedempt"],["2:15","Een G-powerchord"],["4:25","De vorm verschuiven"],["7:05","De dunne snaren dempen"],["7:36","Een rondje: G, D, C, D"]],
+    keep:["Schuif de vorm langs de lage E-snaar en zeg de noot","Dempen: alleen de twee of drie snaren moeten klinken"],
+    done:"G5, A5, C5 en D5 vinden en er schoon tussen wisselen."},
+   {id:"j9", w:2, title:"Paranoid (Black Sabbath)", goal:"Het bekendste riff van Black Sabbath, met powerchords. Snel, maar niet moeilijk.",
+    v:["4164vFNg4FE","Paranoid by Black Sabbath | Easy Guitar Lesson (JustinGuitar, 8 min)"], ex:[["Z_Sz-We6Aww","Uitgebreider, met palm muting en solo (Kirklees Guitar School)"]], pairs:[["E5","D5"],["D5","G5"]],
+    watch:[["1:21","Het riff"],["2:40","De coupletten"],["6:00","Akkoorden onder de solo en het einde"]],
+    keep:["Eerst langzaam, dan pas op tempo","Speel mee met het origineel zodra het riff lukt"],
+    done:"Het riff en de coupletten meespelen met het nummer."},
+   {id:"j10", w:1, title:"One Way or Another (Blondie)", goal:"Een stuiterend powerchord-riff. Leuk om te spelen en je ritme wordt er strakker van.",
+    v:["3wvVHyKdrKk","Blondie One Way Or Another Guitar Lesson (Marty Music, 13 min)"], ex:[],
+    watch:[["1:25","De uitleg begint: twee hoofddelen"],["6:13","De harde slagen"],["7:23","De opbouw naar het refrein"]],
+    keep:["Het riff los oefenen, daarna het refrein"],
+    done:"Het hoofdriff en het refrein spelen zonder te stoppen."}
+  ]},
+ {n:5, title:"Norwegian Wood", why:"Een Beatles-klassieker in een driekwartsmaat (tel 1-2-3), met capo en een paar mooie nieuwe akkoorden.",
+  steps:[
+   {id:"j11", w:3, title:"Norwegian Wood (The Beatles)", goal:"Capo op de 2e fret. Je leert D, Cadd9, G/B, Dm, G en Em7, het strumpatroon en daarna het tokkeltje.",
+    v:["Q8zLY-eoIjU","Norwegian Wood Guitar Lesson [Plus Full Play Along] (The Stellar Guitarist, 21 min)"], ex:[["yxOm6odF32w","Daarna: het beroemde riff van JustinGuitar (15 min)"]], pairs:[["D","Cadd9"],["Cadd9","G/B"],["Dm","G"]],
+    watch:[["0:33","De akkoorden (capo op 2)"],["2:48","Strumpatroon in 3 tellen"],["4:15","Couplet"],["8:00","Refrein"],["9:33","Tokkelen, niveau 1"],["12:56","Tokkelen, niveau 2"],["18:14","Meespelen"]],
+    keep:["Tel hardop 1-2-3: dit nummer heeft 3 tellen per maat","Eerst strummen en zingen, het riff is een bonus"],
+    done:"Het hele nummer meespelen en zingen, met de play-along vanaf 18:14."}
+  ]},
+ {n:6, title:"Riffs zoals de Beatles en Elvis", why:"Twee klassiekers waarin het riff het nummer maakt: rock-'n-roll van Elvis en Day Tripper, het nummer dat je volledig wilt kunnen spelen.",
+  steps:[
+   {id:"j12", w:1, title:"Blue Suede Shoes (Elvis Presley)", goal:"Rock-'n-roll met drie akkoorden (A, D7, E7) en een boogie-loopje dat je overal in kunt gebruiken.",
+    v:["hHhziP_jU5I","Elvis Presley Blue Suede Shoes Guitar Lesson (Marty Music, 9 min)"], ex:[["CvMjjYvvWX4","Andere uitleg (Jon MacLennan, 7 min)"]], pairs:[["A","D7"],["D7","E7"]],
+    watch:[["1:43","De akkoorden: A, D7 en E7"],["5:20","Het loopje met een slide"]],
+    keep:["Eerst de akkoorden, dan het boogie-loopje erbij"],
+    done:"Het nummer meespelen en het refrein erbij zingen."},
+   {id:"j13", w:3, title:"Day Tripper (The Beatles)", goal:"Het riff, het refrein en het bruggetje. Het lastigste nummer van je lijst, dus je neemt er 3 weken voor.",
+    v:["ubhvoGhyu_U","Day Tripper Guitar Lesson (JustinGuitar, 14 min)"], ex:[["IgpYRwHnnUc","Uitgebreid, met solo en einde (Marin Music Center, 22 min)"]], pairs:[["E7","A7"],["A7","B7"]],
+    watch:[["0:41","Introductie"],["1:10","Het hoofdriff en de akkoorden"],["4:53","Het refrein"],["7:43","Het bruggetje"],["12:56","Extra tips"]],
+    keep:["Week 1: alleen het riff, langzaam","Week 2: refrein en couplet","Week 3: bruggetje en alles achter elkaar"],
+    done:"Day Tripper volledig meespelen met het origineel."}
+  ]},
+ {n:7, title:"Finale: jouw setlist", why:"Je kent nu 8 nummers. Maak er een setlist van en speel ze achter elkaar, met zingen erbij. Dit is je eigen optreden.",
+  steps:[
+   {id:"j14", w:4, title:"Je setlist van begin tot eind", goal:"Bye Bye Love, All I Have to Do Is Dream, Verdronken Vlinder, Paranoid, One Way or Another, Norwegian Wood, Blue Suede Shoes en Day Tripper. Speel ze achter elkaar zonder te stoppen.",
+    v:["RLYJW6B53wc","Herhaling: zingen en spelen, extra tips vanaf 16:55 (JustinGuitar)"], ex:[["krdf82o4ZOQ","Meespelen: All I Have To Do Is Dream vanaf 10:00"],["Q8zLY-eoIjU","Meespelen: Norwegian Wood vanaf 18:14"]], pairs:[["E7","A"],["G","D"],["C","F"]],
+    watch:[["16:55","Extra tips om spelen en zingen vol te houden"]],
+    keep:["Elke dag 2 nummers uit je setlist, op zondag allemaal","Neem jezelf een keer op met je telefoon"],
+    done:"Alle 8 nummers achter elkaar spelen en zingen. Gefeliciteerd: Uitverkocht stadion!"}
+  ]}
+];
+
+const PHASES = IS_J ? PHASES_JOZEF : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
 
 /* ---------------- dagelijkse oortraining ---------------- */
@@ -1329,12 +1444,12 @@ const PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z
 const short = s => s.split(" ¦ ")[0];
 const today = () => dkey(new Date());
 const dayId = (d,k) => "day:"+d+":"+k;
-const DAYK = ["ear","iv","fret","tech"];
+const DAYK = IS_J ? ["wis","tech"] : ["ear","iv","fret","tech"];
 /* Een dag is pas 'compleet' met XP-doel én minstens 3 van de 4 blokken (dus ook iets met je gitaar). */
-const DAY_FULL = 3;
+const DAY_FULL = IS_J ? 2 : 3;
 function blocksToday(){ return DAYK.filter(k => isDone(dayId(today(), k))).length; }
 function dayFull(){ return (xpByDay()[today()]||0) >= goalToday() && blocksToday() >= DAY_FULL; }
-function blocksLeftTxt(){ const n = DAY_FULL - blocksToday(); return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":"")+(isDone(dayId(today(),"ear"))||isDone(dayId(today(),"tech")) ? "" : ", liefst met je gitaar (blok 1 of 4)"); }
+function blocksLeftTxt(){ const n = DAY_FULL - blocksToday(); if(IS_J) return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":""); return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":"")+(isDone(dayId(today(),"ear"))||isDone(dayId(today(),"tech")) ? "" : ", liefst met je gitaar (blok 1 of 4)"); }
 function scaled(e){ const f = state.months/12; const a = Math.round((e.w[0]-1)*f)+1; return [a, Math.max(a, Math.round(e.w[1]*f))]; }
 function overlap(items, a, b){ return items.filter(e => { const r = scaled(e); return r[0] <= b && r[1] >= a; }); }
 
@@ -1395,9 +1510,9 @@ function renderToday(S, ci, wn, total){
   const td = today();
   let dn = 0;
   document.querySelectorAll(".daychk").forEach(b => { const on = isDone(dayId(td, b.dataset.day)); if(on) dn++; b.setAttribute("aria-pressed", String(on)); b.closest(".blk").classList.toggle("done", on); });
-  document.querySelectorAll("[data-jump]").forEach((b,i) => { const done = isDone(dayId(td, DAYK[i])); b.classList.toggle("done", done); b.querySelector("b").innerHTML = done ? '✓' : (i+1); });
+  document.querySelectorAll("[data-jump]:not([hidden])").forEach((b,i) => { const done = isDone(dayId(td, DAYK[i])); b.classList.toggle("done", done); b.querySelector("b").innerHTML = done ? '✓' : (i+1); });
   $("dayDots").innerHTML = DAYK.map(k => '<i class="'+(isDone(dayId(td,k))?'on':'')+'"></i>').join("");
-  $("dayCount").textContent = dn+" van 4 blokken";
+  $("dayCount").textContent = dn+" van "+DAYK.length+" blokken";
   let dt = ""; try{ dt = new Date().toLocaleDateString("nl-NL",{weekday:"long", day:"numeric", month:"long"}); }catch(e){}
   $("todayDate").textContent = dt + " · week " + Math.min(wn,total) + " van " + total;
 
@@ -1460,7 +1575,7 @@ function renderToday(S, ci, wn, total){
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
-    const vcs = trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
+    const vcs = IS_J ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
     $("tTech").innerHTML = vwarm+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
@@ -1483,10 +1598,10 @@ function renderPlan(S, ci, planIdx){
           fr = overlap(FRET, first, last).map(e=>short(e.title)), th = overlap(THEORY, first, last).map(e=>short(e.title));
     h += '<div class="phase'+(isCur?' cur':'')+(past?' past':'')+'"><div class="ph"><span class="n">'+(past?'✓':p.n)+'</span><div><h2>'+T(p.title)+'</h2><span class="w">week '+first+'–'+last+'</span></div>'+(isCur?'<span class="tag c-tech">Nu</span>':'')+'</div>'+
       '<p class="phase-why">'+esc(p.why)+'</p>'+
-      '<div class="daily"><div class="dl c-ear"><b>1 Oortraining</b><span>'+esc(ear.join(" → ")||"—")+'</span></div>'+
+      (IS_J ? '<div class="daily"><div class="dl c-ear"><b>1 Akkoordwissels</b><span>'+esc([...new Set(p.steps.flatMap(x=>(x.pairs||[]).map(q=>q.join(" ↔ "))))].join(" · ")||"je akkoorden van de les")+'</span></div></div><p class="techl">2 Lessen</p><ol class="tl">' : '<div class="daily"><div class="dl c-ear"><b>1 Oortraining</b><span>'+esc(ear.join(" → ")||"—")+'</span></div>'+
       '<div class="dl c-iv"><b>2 Intervallen</b><span>'+esc(iv.length ? iv.join(" → ") : "Af en toe de quiz op level 10")+'</span></div>'+
       '<div class="dl c-fret"><b>3 Fretboard</b><span>'+esc(fr.join(" → "))+'</span>'+(th.length?'<span class="th"><b>Theorie, 1× per week</b>'+esc(th.join(" → "))+'</span>':'')+'</div></div>'+
-      '<p class="techl">4 Lessen</p><ol class="tl">';
+      '<p class="techl">4 Lessen</p><ol class="tl">');
     p.steps.forEach(s => {
       const i = ALL.indexOf(s), ok = isDone(s.id), cur = i===ci;
       h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'NU · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
@@ -1503,18 +1618,18 @@ function renderPlan(S, ci, planIdx){
 }
 
 /* ---------------- state ---------------- */
-const KEY = "bluesroad.v2";
+const KEY = PROFILES[PROFILE].key;
 const pad = n => String(n).padStart(2,"0");
 const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-function fresh(){ return {done:{}, months:12, start:dkey(new Date()), set_t:0, log:[]}; }
+function fresh(){ return {done:{}, months: IS_J ? 6 : 12, start:dkey(new Date()), set_t:0, log:[], profile:PROFILE}; }
 let state = fresh();
 const SEED = {"done":{"ob1":{"on":true,"t":1795798938229},"ob2":{"on":false,"t":1795805442901}},"months":12,"set_t":0,"start":"2026-11-19"};
-try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = Object.assign(fresh(), JSON.parse(JSON.stringify(SEED)));
+try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = IS_J ? fresh() : Object.assign(fresh(), JSON.parse(JSON.stringify(SEED))); state.profile = PROFILE;
      if(false){ const old = JSON.parse(localStorage.getItem("bluesroad.v1")||"null"); if(old){ state.start = old.start||state.start; state.months = old.months||12; } } }catch(e){}
 
 let cloudRef = null, busy = false, dirty = false, tmr = null;
 function idbPut(v){ try{ const o = indexedDB.open("bluesroad", 1); o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onsuccess = () => { try{ o.result.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(v)), "state"); }catch(e){} }; }catch(e){} }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} idbPut(state); if(cloudRef){ dirty = true; clearTimeout(tmr); tmr = setTimeout(flush, 1000); } }
+function save(){ if(NEEDPICK) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} idbPut(state); if(cloudRef){ dirty = true; clearTimeout(tmr); tmr = setTimeout(flush, 1000); } }
 async function flush(){
   if(!cloudRef || busy || !dirty) return; busy = true; dirty = false;
   try{ await cloudRef.set({state: JSON.parse(JSON.stringify(state)), updatedAt: Date.now()}); setSync("Opgeslagen in je account"); }
@@ -1570,7 +1685,17 @@ function vidT(id, t, title, sub){ return '<a class="vid" href="'+tlink(id,t)+'" 
 const GOAL_BASE = 50, GOAL_STEP = 2, GOAL_MAX = 100;
 // Dagdoel groeit met je reeks: 50 XP, plus 2 per dag reeks (tot gisteren), maximaal 100. Zo verschuift het doel niet tijdens de dag.
 function streakBefore(d, m){ m = m || xpByDay(); const x = parseDay(d); x.setDate(x.getDate()-1); let n = 0; while(m[dkey(x)] && n < 2000){ n++; x.setDate(x.getDate()-1); } return n; }
-function goalFor(d, m){ return Math.min(GOAL_MAX, GOAL_BASE + GOAL_STEP*streakBefore(d, m)); }
+function goalFor(d, m){ if(IS_J) return 30; return Math.min(GOAL_MAX, GOAL_BASE + GOAL_STEP*streakBefore(d, m)); }
+/* Jozef: weekreeks. Een week telt als je op minstens 5 van de 7 dagen speelde. */
+const WEEK_NEED = 5;
+function weekKey(d){ const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return dkey(x); }
+function weekCounts(){ const m = xpByDay(), c = {}; Object.keys(m).forEach(k => { if(m[k]>0){ const w = weekKey(parseDay(k)); c[w] = (c[w]||0) + 1; } }); return c; }
+/* In de week waarin je begint, tellen alleen de dagen vanaf je startdag. */
+function weekNeed(w){ try{ const st = parseDay(state.start); if(weekKey(st)===(w||weekKey(new Date()))) return Math.min(WEEK_NEED, 7 - ((st.getDay()+6)%7)); }catch(e){} return WEEK_NEED; }
+function daysThisWeek(){ return weekCounts()[weekKey(new Date())] || 0; }
+function weekStreak(){ const c = weekCounts(); let n = 0, x = new Date(); if((c[weekKey(x)]||0) >= weekNeed(weekKey(x))) n++; x.setDate(x.getDate()-7); while((c[weekKey(x)]||0) >= weekNeed(weekKey(x)) && n < 500){ n++; x.setDate(x.getDate()-7); } return n; }
+function bestWeekStreak(){ const c = weekCounts(), ws = Object.keys(c).sort(); let best = 0, run = 0, prev = null; ws.forEach(w => { if(c[w] >= weekNeed(w)){ if(prev){ const p = parseDay(prev); p.setDate(p.getDate()+7); run = dkey(p)===w ? run+1 : 1; } else run = 1; prev = w; best = Math.max(best, run); } }); return best; }
+function daysLeftInWeek(){ return 7 - ((new Date().getDay()+6)%7); }
 const goalToday = () => goalFor(today());
 const XPW = {day:10, ear:20, iv:50, step:100};
 const LEVELS = [[0,"Beginner"],[150,"Huiskamergitarist"],[400,"Straatmuzikant"],[800,"Sessiemuzikant"],[1400,"Bandlid"],[2200,"Headliner"],[3200,"Bluesheld"],[4500,"Legende"]];
@@ -1583,7 +1708,7 @@ function xpByDay(){
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(dkey(new Date(r.t)), XPW.iv);
-    else if(/^[a-f]\d$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
+    else if(/^([a-f]\d|j\d+)$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
   }
   return m;
 }
@@ -1599,12 +1724,13 @@ function addXp(n, msg){
 function afterXp(before, lvB, msg){
   const now = xpByDay()[today()]||0, lvA = levelOf(totalXp());
   if(lvA.i > lvB.i){ toast("Level omhoog! Je bent nu: "+lvA.name); celebrate(); }
-  else if(before < goalToday() && now >= goalToday()){ toast("XP-doel gehaald! +15 plectrums. Je reeks staat op "+streakDays()+"."+(blocksToday()<DAY_FULL ? " Voor een complete dag: "+blocksLeftTxt()+"." : "")); celebrate(); }
+  else if(before < goalToday() && now >= goalToday()){ toast("XP-doel gehaald! +15 plectrums. "+(IS_J ? "Deze week: "+daysThisWeek()+" van de "+weekNeed()+" dagen." : "Je reeks staat op "+streakDays()+".")+(blocksToday()<DAY_FULL ? " Voor een complete dag: "+blocksLeftTxt()+"." : "")); celebrate(); }
   else if(msg) toast(msg);
 }
 const totalXp = () => Object.values(xpByDay()).reduce((a,b)=>a+b,0);
 function levelOf(x){ let i = 0; LEVELS.forEach((L,j) => { if(x >= L[0]) i = j; }); const next = LEVELS[i+1]; return {i, n:i+1, name:LEVELS[i][1], from:LEVELS[i][0], to: next ? next[0] : null}; }
 function streakDays(){
+  if(IS_J) return weekStreak();
   const m = xpByDay(); let d = new Date(), n = 0; if(!m[dkey(d)]) d.setDate(d.getDate()-1);
   while(m[dkey(d)] && n < 2000){ n++; d.setDate(d.getDate()-1); }
   return n;
@@ -1614,6 +1740,19 @@ function bestStreak(){
   days.forEach(d => { const t = parseDay(d); if(prev && (t - prev) <= 86400000*1.5) run++; else run = 1; best = Math.max(best, run); prev = t; });
   return best;
 }
+const ACH_J = [
+ {id:"w1", t:"Eerste week", d:"Een week met 5 dagen gespeeld", type:"medal", tier:"brons", ok:()=>bestWeekStreak()>=1},
+ {id:"w4", t:"Een maand vol", d:"4 weken op rij je weekdoel", type:"medal", tier:"zilver", ok:()=>bestWeekStreak()>=4},
+ {id:"w12", t:"Doorzetter", d:"12 weken op rij je weekdoel", type:"cup", tier:"goud", ok:()=>bestWeekStreak()>=12},
+ {id:"les1", t:"Eerste les", d:"Je eerste les afgerond", type:"star", tier:"brons", ok:()=>ALL.some(s=>isDone(s.id))},
+ {id:"omc20", t:"Snelle wissels", d:"20 wissels in een minuut", type:"pick", tier:"brons", ok:()=>Object.keys(state.done).some(k=>k.startsWith("omc:") && (state.done[k].v||0)>=20)},
+ {id:"omc30", t:"Wisselmeester", d:"30 wissels in een minuut", type:"pick", tier:"zilver", ok:()=>Object.keys(state.done).some(k=>k.startsWith("omc:") && (state.done[k].v||0)>=30)},
+ {id:"song1", t:"Eerste nummer", d:"Bye Bye Love kan je", type:"note", tier:"brons", ok:()=>isDone("j3")},
+ {id:"zing", t:"Zanger met gitaar", d:"Spelen en zingen tegelijk", type:"mic", tier:"zilver", ok:()=>isDone("j6")},
+ {id:"riff", t:"Rocker", d:"Paranoid en One Way or Another", type:"guitar", tier:"zilver", ok:()=>isDone("j9") && isDone("j10")},
+ {id:"beatles", t:"Fab Four", d:"Norwegian Wood en Day Tripper", type:"record", tier:"goud", ok:()=>isDone("j11") && isDone("j13")},
+ {id:"stadion", t:"Uitverkocht", d:"Je hele setlist gespeeld", type:"cup", tier:"platina", ok:()=>ALL.every(s=>isDone(s.id))}
+];
 const ACH = [
  {id:"s3", t:"Op gang", d:"3 dagen op rij geoefend", type:"medal", tier:"brons", ok:s=>s.best>=3},
  {id:"s7", t:"Een hele week", d:"7 dagen op rij", type:"medal", tier:"zilver", ok:s=>s.best>=7},
@@ -1632,6 +1771,7 @@ const ACH = [
  {id:"xp1000", t:"Gouden plaat", d:"In totaal 1000 XP verdiend", type:"record", tier:"goud", ok:s=>s.total>=1000},
  {id:"stadion", t:"Platina plaat", d:"De hele reis gemaakt: uitverkocht stadion", type:"record", tier:"platina", ok:()=>ALL.every(s=>isDone(s.id))}
 ];
+if(IS_J) ACH.splice(0, ACH.length, ...ACH_J);
 function renderStats(){
   const m = xpByDay(), td = m[today()]||0, st = streakDays(), tot = totalXp(), L = levelOf(tot);
   $("stStreak").querySelector("b").textContent = st; $("stStreak").classList.toggle("on", td>0);
@@ -1641,8 +1781,9 @@ function renderStats(){
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
   $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
-  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald en "+blocksToday()+" blokken gedaan. Alles wat je nu nog doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
-  $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0);
+  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald en "+blocksToday()+" blokken gedaan. Alles wat je nu nog doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP vandaag: twee minuten akkoordwissels en je les. Speel 5 dagen per week, dan is je week binnen." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
+  if(IS_J){ const dw = daysThisWeek(); $("streakN").textContent = Math.min(dw,7)+"/"+weekNeed(); $("streakL").textContent = "dagen deze week · "+st+(st===1?" week":" weken")+" op rij"; $("bigFlame").classList.toggle("on", dw>=weekNeed() || td>0); }
+  else { $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0); }
   const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
   const mx = Math.max(goalToday(), ...days.map(d=>m[dkey(d)]||0));
   $("weekBars").innerHTML = days.map(d => { const x = m[dkey(d)]||0, k = dkey(d)===today(); let lab = ""; try{ lab = d.toLocaleDateString("nl-NL",{weekday:"narrow"}); }catch(e){}
@@ -2342,7 +2483,26 @@ const COACHI = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2
 /* ---------------- Bo, je coach ---------------- */
 const BO = {skin:"s4", hair:"kort", hairC:"h6", expr:"blij", eyeC:"e1", beard:"snor", beardC:"h11", glasses:"geen", hat:"h6", top:"t1"};
 function boSvg(expr, cls){ return portraitSvg(Object.assign({}, BO, {expr: expr||"blij"}), cls||"bo", "#f2d9a6"); }
-function boHello(){
+function boHelloJ(){
+  const m = xpByDay(), td = m[today()]||0, dw = daysThisWeek(), WN = weekNeed(), left = Math.max(0, WN-dw), dl = daysLeftInWeek(), h = new Date().getHours(), groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
+  if(td >= goalToday() && blocksToday() >= DAY_FULL) return {e:"knipoog", t: dw>=WN ? "Weekdoel binnen én vandaag gespeeld. Zo houd je het vol, maat." : "Lekker gespeeld vandaag. Nog "+left+" dag"+(left===1?"":"en")+" deze week voor je weekdoel."};
+  if(td > 0) return {e:"blij", t:"Goed bezig. Maak je 20 minuten nog even vol: "+(blocksToday()<DAY_FULL ? "nog "+blocksLeftTxt()+"." : "speel je nummer nog een keer helemaal.")};
+  if(dw >= WN) return {e:"knipoog", t:groet+". Je weekdoel is al binnen, dus vandaag is bonus. Speel gewoon iets wat je leuk vindt."};
+  if(left >= dl) return {e:"blij", t:groet+"! Je hebt deze week nog "+left+" dag"+(left===1?"":"en")+" nodig en er zijn er nog "+dl+". Vandaag telt dus echt."};
+  return {e:"ontspannen", t: pickDay([groet+". Ik ben Bo. Twintig minuutjes vandaag? Begin met je akkoordwissels.", groet+". Kort maar elke dag werkt beter dan één keer lang. Pak je gitaar even.", groet+". Deze week: "+dw+" van de "+WN+" dagen. Op naar de volgende!"])};
+}
+function coachTipsJ(){
+  const tips = [], ps = omcPairs(), dw = daysThisWeek();
+  const sc = ps.map(p => { const r = omcRuns(p.join("|")); return {p, best: r.length ? Math.max(...r.map(x=>x.v)) : null, n:r.length}; });
+  const slow = sc.filter(x=>x.best!=null).sort((a,b)=>a.best-b.best)[0];
+  if(slow && slow.best < 20) tips.push({p:7, ic:"ear", t:slow.p.join(" ↔ ")+" gaat nog het traagst ("+slow.best+" per minuut).", d:"Doe dit paar vandaag als eerste. Kijk welke vinger als laatste aankomt en zet die als eerste neer.", act:null});
+  const none = sc.find(x=>x.best==null); if(none) tips.push({p:5, ic:"ear", t:"Nieuw paar: "+none.p.join(" ↔ ")+".", d:"Dit paar komt uit je huidige les. Doe er vandaag een minuut op: de eerste keer zijn 8 à 9 wissels normaal.", act:null});
+  const WN = weekNeed(); if(dw < WN && WN-dw >= daysLeftInWeek()) tips.push({p:8, ic:"tech", t:"Je weekdoel wordt spannend.", d:"Je hebt nog "+(WN-dw)+" dag"+(WN-dw===1?"":"en")+" nodig en er zijn er nog "+daysLeftInWeek()+". Ook 10 minuten telt mee.", act:null});
+  const cur = ALL[curIdx()]; if(cur){ const S = sched(); if(S[cur.id] && weekNo() > S[cur.id][1]+1) tips.push({p:6, ic:"tech", t:"'"+cur.title.split(" (")[0]+"' duurt wat langer.", d:"Dat is prima. Pak per dag één stukje uit de tijdstempels, in plaats van het hele nummer.", act:null}); }
+  if(!tips.length) tips.push({p:1, ic:"good", t:"Lekker bezig!", d:"Blijf elke dag je twee minuten akkoordwissels doen. Dat is de snelste weg naar soepel spelen.", act:null});
+  return tips.sort((a,b)=>b.p-a.p);
+}
+function boHello(){ if(IS_J) return boHelloJ();
   const m = xpByDay(), td = m[today()]||0, st = streakNow(), g = goalFor(today()), h = new Date().getHours();
   const groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
   if(td >= g && blocksToday() < DAY_FULL){ const gt = isDone(dayId(today(),"ear")) || isDone(dayId(today(),"tech")) || isDone(dayId(today(),"fret"));
@@ -2357,7 +2517,7 @@ function streakNow(){ const m = xpByDay(); let n = 0, d = new Date(); if(!m[dkey
 function boFace(ic){ return ic==="good" ? "knipoog" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
-  const tips = coachTips().slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
+  const tips = (IS_J ? coachTipsJ() : coachTips()).slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
   el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
   renderInsights();
 }
@@ -2899,7 +3059,7 @@ function trHtml(key, compact){
   return h;
 }
 document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
-if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => ["b-ear","b-iv","b-fret","b-tech"].forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
+if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-tqstart]"); if(ts){ const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
   const fb = e.target.closest("[data-fb]");
@@ -2973,9 +3133,68 @@ document.addEventListener("click", e => {
   if(e.target.closest("#btnRestoreGo") && restoreData){ merge(restoreData.state); Object.entries(restoreData.extra||{}).forEach(([k,v]) => { try{ localStorage.setItem(k, v); }catch(e){} }); save(); restoreData = null; $("restorePrev").innerHTML = ""; render(); toast("Back-up teruggezet. Welkom terug!"); sfx("cheer"); return; }
 });
 document.addEventListener("change", e => { if(e.target.id==="restoreFile" && e.target.files && e.target.files[0]){ restorePick(e.target.files[0]); e.target.value = ""; } });
+
+/* ---------------- Jozef: One Minute Changes ---------------- */
+let omcSel = null, omcRun = null, omcVal = {};
+function omcPairs(){ const ci = Math.max(0, curIdx()), seen = new Set(), out = []; for(let i=Math.min(ci, ALL.length-1); i>=0; i--) (ALL[i].pairs||[]).forEach(p => { const k = p.join("|"); if(!seen.has(k)){ seen.add(k); out.push(p); } }); return out.slice(0,6); }
+function omcRuns(k){ const out = []; for(const key in state.done){ if(key.startsWith("omc:"+k+":")){ const r = state.done[key]; if(r && r.on) out.push({t:r.t, v:r.v||0}); } } return out.sort((a,b)=>a.t-b.t); }
+function omcToday(){ let n = 0; for(const key in state.done){ if(key.startsWith("omc:")){ const r = state.done[key]; if(r && r.on && dkey(new Date(r.t))===today()) n++; } } return n; }
+const OMC_GOAL = 30;
+function renderWis(){
+  const el = $("tWis"); if(!el) return; const ps = omcPairs(); if(!ps.length){ el.innerHTML = '<p class="hint">Begin met de les in blok 2; daarna verschijnen hier je akkoordparen.</p>'; return; }
+  if(!omcSel || !ps.some(p=>p.join("|")===omcSel)) omcSel = ps[0].join("|");
+  const [a,b] = omcSel.split("|"), rs = omcRuns(omcSel), best = rs.length ? Math.max(...rs.map(r=>r.v)) : null, last = rs.slice(-5).map(r=>r.v);
+  let h = '<p class="lead" style="margin-top:0">Eén minuut lang zo vaak mogelijk wisselen tussen twee akkoorden. Tel elke keer dat je het andere akkoord aanslaat. Doe 2 paren, elk een minuut.</p>';
+  h += '<div class="seg hcsel" style="margin-bottom:10px">'+ps.map(p => { const k = p.join("|"), r = omcRuns(k), bb = r.length ? Math.max(...r.map(x=>x.v)) : null; return '<button type="button" aria-pressed="'+(k===omcSel)+'" data-omc="'+esc(k)+'">'+esc(p[0])+' ↔ '+esc(p[1])+(bb!=null?' <small>· '+bb+'</small>':'')+'</button>'; }).join("")+'</div>';
+  h += '<div class="omc"><div class="omcpair"><b>'+esc(a)+'</b><span>↔</span><b>'+esc(b)+'</b></div>';
+  if(omcRun && omcRun.k===omcSel && omcRun.left>0) h += '<div class="omctime num">'+omcRun.left+'</div><div class="drbar"><i style="width:'+(omcRun.left/60*100)+'%"></i></div><button class="btn small ghost" type="button" data-omcstop="1">Stop</button>';
+  else if(omcRun && omcRun.k===omcSel && omcRun.left<=0){ const v = omcVal[omcSel] ?? (last.length ? last[last.length-1] : 10);
+    h += '<p class="lbl" style="margin:6px 0">Hoeveel wissels had je?</p><div class="metro" style="justify-content:center"><button class="seg1" type="button" data-omcv="-1">−</button><b class="num omcnum">'+v+'</b><button class="seg1" type="button" data-omcv="1">+</button></div><div class="btnrow" style="justify-content:center"><button class="btn" type="button" data-omcsave="1">Opslaan · +5 XP</button><button class="btn ghost small" type="button" data-omcstop="1">Annuleren</button></div>'; }
+  else h += '<button class="btn" type="button" data-omcgo="1">▶ Start 1 minuut</button>';
+  h += '<p class="hint" style="margin:10px 0 0">'+(best==null ? 'Nog geen score voor dit paar. Normaal is 8 à 9 de eerste keer.' : 'Record: <b>'+best+'</b> · doel: '+OMC_GOAL+' per minuut'+(last.length>1 ? ' · laatste keren: '+last.join(' → ') : ''))+'</p></div>';
+  h += '<p class="hint">Vandaag: '+omcToday()+' van 2 minuten gedaan.'+(omcToday()>=2 ? ' Blok 1 is binnen!' : '')+'</p>';
+  el.innerHTML = h;
+}
+function omcTick(){ if(!omcRun) return; omcRun.left--; if(omcRun.left===3 || omcRun.left===2 || omcRun.left===1) tone(1320, AC.currentTime+0.01, 0.06, 0.12, "square"); if(omcRun.left<=0){ clearInterval(omcRun.id); tone(1760, AC.currentTime+0.01, 0.25, 0.18, "square"); sfx("good"); } renderWis(); }
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-omc]"); if(o){ if(omcRun){ clearInterval(omcRun.id); omcRun = null; } omcSel = o.dataset.omc; renderWis(); sfx("tap"); return; }
+  if(e.target.closest("[data-omcgo]")){ if(!ensureAudio()) return; let c = 3; omcRun = {k:omcSel, left:60}; tone(1320, AC.currentTime+0.05, 0.06, 0.12, "square"); omcRun.id = setInterval(omcTick, 1000); renderWis(); return; }
+  if(e.target.closest("[data-omcstop]")){ if(omcRun) clearInterval(omcRun.id); omcRun = null; renderWis(); return; }
+  const v = e.target.closest("[data-omcv]"); if(v){ const rs = omcRuns(omcSel), last = rs.length ? rs[rs.length-1].v : 10; omcVal[omcSel] = Math.max(0, Math.min(99, (omcVal[omcSel] ?? last) + (+v.dataset.omcv))); renderWis(); return; }
+  if(e.target.closest("[data-omcsave]")){ const rs = omcRuns(omcSel), prev = rs.length ? Math.max(...rs.map(r=>r.v)) : null, val = omcVal[omcSel] ?? (rs.length ? rs[rs.length-1].v : 10), t = Date.now();
+    state.done["omc:"+omcSel+":"+t] = {on:true, t, v:val}; omcRun = null; delete omcVal[omcSel];
+    if(omcToday()>=2 && !isDone(dayId(today(),"wis"))) state.done[dayId(today(),"wis")] = {on:true, t, auto:true};
+    save(); const rec = prev!=null && val>prev; addXp(5, (rec ? "Nieuw record: "+val+" wissels! " : val+" wissels genoteerd. ")+"+5 XP"); render(); if(rec) celebrate(); return; }
+});
+
+/* ---------------- profielkeuze en aanpassingen per profiel ---------------- */
+function profilePicker(){
+  const d = document.createElement("div"); d.id = "pickProfile"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Wie speelt er?");
+  d.innerHTML = '<div class="bopop"><h2 style="margin:0 0 6px">Wie speelt er?</h2><p class="hint" style="margin:0 0 14px">Elk profiel heeft zijn eigen plan en voortgang.</p>'+Object.entries(PROFILES).map(([k,p]) => '<button class="btn pickp" type="button" data-pick="'+k+'">🎸 '+esc(p.name)+(k===PROFILE&&!NEEDPICK?' (nu)':'')+'</button>').join("")+(NEEDPICK?'':'<button class="btn ghost small" type="button" data-pick="">Annuleren</button>')+'</div>';
+  document.body.appendChild(d);
+  d.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if(!b) return; const k = b.dataset.pick; if(!k){ d.remove(); return; } try{ localStorage.setItem("bluesroad.profile", k); }catch(err){} location.href = location.pathname; });
+}
+(function(){
+  if(IS_J){
+    ["b-ear","b-iv","b-fret"].forEach(id => { const el = $(id); if(el) el.hidden = true; });
+    document.querySelectorAll('[data-jump="b-ear"],[data-jump="b-iv"],[data-jump="b-fret"]').forEach(b => b.hidden = true);
+    const w = $("b-wis"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-wis"]'); if(jw) jw.hidden = false;
+    const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
+    const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
+    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true;
+    const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken, samen ongeveer 20 minuten: eerst je akkoordwissels, dan het nummer of de techniek van deze week. Speel 5 dagen per week, dan is je week binnen.";
+    const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Jouw plan in zeven fases, van je eerste drie akkoorden tot je eigen setlist. Elke dag: akkoordwissels (blok 1) en je les (blok 2).";
+    const lg = document.querySelector("#p-plan .legend"); if(lg) lg.hidden = true;
+    const rt = document.querySelector("#p-meer .routine"); if(rt) rt.closest(".card").hidden = true;
+  }
+  const set = document.querySelector("#p-meer .settings");
+  if(set){ const row = document.createElement("div"); row.className = "profrow"; row.innerHTML = '<span>Profiel: <b>'+esc(PROFILES[PROFILE].name)+'</b></span><button class="btn ghost small" type="button" id="btnProfile">Wisselen</button>'; set.insertBefore(row, set.firstChild); }
+  document.addEventListener("click", e => { if(e.target.closest("#btnProfile")) profilePicker(); });
+  if(NEEDPICK) setTimeout(profilePicker, 400);
+})();
 /* ---------------- render ---------------- */
 function render(){
-  backupInfo(); autoDayFromToday();
+  backupInfo(); autoDayFromToday(); if(IS_J) renderWis();
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
   $("ovDone").textContent = doneN; $("ovAll").textContent = ALL.length; $("ovBar").style.width = (doneN/ALL.length*100)+"%";
@@ -3010,7 +3229,7 @@ function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; 
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
 function autoDayFromToday(){
   const td = today(), has = pre => Object.keys(state.done).some(k => { const r = state.done[k]; return r && r.on && k.startsWith(pre) && dkey(new Date(r.t))===td; });
-  const want = {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
+  const want = IS_J ? {wis: omcToday()>=2, tech:false} : {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
   let ch = false; DAYK.forEach(k => { const id = dayId(td, k); if(want[k] && !state.done[id]){ state.done[id] = {on:true, t:Date.now(), auto:true}; ch = true; } });
   if(ch) save(); return ch;
 }
@@ -3021,7 +3240,7 @@ document.addEventListener("click", e => {
   const os = e.target.closest("[data-openstep]"); if(os){ showTab("plan"); const d = document.querySelector('details.s[data-id="'+os.dataset.openstep+'"]'); if(d){ d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}), 30); } return; }
   const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
   const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on); sfx(on?"good":"tap");
-    if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); if(n===4){ toast("Alle vier gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(4-n)+" blok"+(4-n===1?"":"ken")+" te gaan."); } } return; }
+    if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); const NB = DAYK.length; if(n===NB){ toast((IS_J?"Beide blokken":"Alle vier")+" gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(NB-n)+" blok"+(NB-n===1?"":"ken")+" te gaan."); } } return; }
   const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); logEv({k:"mel", id:eo.dataset.earok, ok:true}); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
   const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald! +50 XP"); celebrate(); return; }
 });
@@ -3279,7 +3498,7 @@ $("sfxTog").checked = sfxOn;
 $("sfxTog").addEventListener("change", e => { sfxOn = e.target.checked; try{ localStorage.setItem("bluesroad.sfx", sfxOn?"1":"0"); }catch(_){} if(sfxOn) sfx("good"); });
 render(); renderTally();
 try{ showTab(localStorage.getItem("bluesroad.tab")||"vandaag", false); }catch(e){ showTab("vandaag", false); }
-try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+if(!NEEDPICK) try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
 initCloud();
 })();
 </script>

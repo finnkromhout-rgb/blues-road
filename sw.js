@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-35";
+const VERSION = "br-36";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -61,7 +61,7 @@ function xpByDay(state){
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(amsDate(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.iv);
-    else if(/^[a-f]\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
+    else if(/^([a-f]\d|j\d+)$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
   }
   return m;
 }
@@ -72,7 +72,22 @@ function streak(m){
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
+function composeJ(slot, state){
+  const m = xpByDay(state), now = new Date(), td = m[amsDate(now)] || 0;
+  const wd = (now.getDay()+6)%7, mon = new Date(now.getTime() - wd*86400000);
+  let dw = 0; for(let i=0;i<=wd;i++){ if(m[amsDate(new Date(mon.getTime()+i*86400000))]) dw++; }
+  let need = 5; try{ const st = new Date(state.start+"T12:00:00"); const sw = (st.getDay()+6)%7, smon = new Date(st.getTime() - sw*86400000); if(amsDate(smon)===amsDate(mon)) need = Math.min(5, 7-sw); }catch(e){}
+  const left = Math.max(0, need-dw), daysLeft = 7-wd;
+  if(td >= 30) return {title:"Bo: lekker gespeeld 🎸", body: dw>=need ? "Je weekdoel is binnen. Alles wat je nu nog speelt is bonus." : "Dag "+dw+" van de "+need+" deze week zit erin."};
+  if(td > 0) return {title:"Bo: nog even doorspelen?", body:"Nog een minuutje akkoordwissels of je nummer één keer helemaal, dan zit je dag erop."};
+  if(dw >= need) return {title:"Bo: weekdoel al binnen 🎉", body:"Je hebt deze week al "+dw+" dagen gespeeld. Vandaag is bonus, maar je vingers vinden het vast leuk."};
+  if(left >= daysLeft) return {title:"Bo: vandaag telt, maat", body:"Je hebt nog "+left+" dag"+(left===1?"":"en")+" nodig voor je weekdoel en er zijn er nog "+daysLeft+". Tien minuten is genoeg."};
+  if(slot === "middag") return {title:"Bo: 20 minuutjes gitaar? 🎸", body:"Begin met één minuut akkoordwissels. Daarna je nummer van de week."};
+  if(slot === "laat") return {title:"Bo: nog 5 minuten?", body:"Twee minuten akkoordwissels tellen al mee voor je week. Deze week: "+dw+" van de "+need+"."};
+  return {title:"Bo: tijd voor je nummer", body:"Deze week: "+dw+" van de "+need+" dagen. Pak je gitaar, 20 minuten is genoeg."};
+}
 function compose(slot, state){
+  if(state && state.profile === "jozef") return composeJ(slot, state);
   const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
   // Dagdoel groeit met de reeks tot gisteren: 50 + 2 per dag, max 100 (zelfde als in de app).
   let before = 0, d = new Date(Date.now() - 86400000); while(m[amsDate(d)] && before < 2000){ before++; d = new Date(d.getTime() - 86400000); }
