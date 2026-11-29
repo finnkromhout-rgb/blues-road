@@ -1278,6 +1278,11 @@ const short = s => s.split(" ¦ ")[0];
 const today = () => dkey(new Date());
 const dayId = (d,k) => "day:"+d+":"+k;
 const DAYK = ["ear","iv","fret","tech"];
+/* Een dag is pas 'compleet' met XP-doel én minstens 3 van de 4 blokken (dus ook iets met je gitaar). */
+const DAY_FULL = 3;
+function blocksToday(){ return DAYK.filter(k => isDone(dayId(today(), k))).length; }
+function dayFull(){ return (xpByDay()[today()]||0) >= goalToday() && blocksToday() >= DAY_FULL; }
+function blocksLeftTxt(){ const n = DAY_FULL - blocksToday(); return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":"")+(isDone(dayId(today(),"ear"))||isDone(dayId(today(),"tech")) ? "" : ", liefst met je gitaar (blok 1 of 4)"); }
 function scaled(e){ const f = state.months/12; const a = Math.round((e.w[0]-1)*f)+1; return [a, Math.max(a, Math.round(e.w[1]*f))]; }
 function overlap(items, a, b){ return items.filter(e => { const r = scaled(e); return r[0] <= b && r[1] >= a; }); }
 
@@ -1541,7 +1546,7 @@ function addXp(n, msg){
 function afterXp(before, lvB, msg){
   const now = xpByDay()[today()]||0, lvA = levelOf(totalXp());
   if(lvA.i > lvB.i){ toast("Level omhoog! Je bent nu: "+lvA.name); celebrate(); }
-  else if(before < goalToday() && now >= goalToday()){ toast("Dagdoel gehaald! +15 plectrums. Je reeks staat op "+streakDays()+"."); celebrate(); }
+  else if(before < goalToday() && now >= goalToday()){ toast("XP-doel gehaald! +15 plectrums. Je reeks staat op "+streakDays()+"."+(blocksToday()<DAY_FULL ? " Voor een complete dag: "+blocksLeftTxt()+"." : "")); celebrate(); }
   else if(msg) toast(msg);
 }
 const totalXp = () => Object.values(xpByDay()).reduce((a,b)=>a+b,0);
@@ -1583,7 +1588,7 @@ function renderStats(){
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
   $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
-  $("goalMsg").textContent = td>=goalToday() ? "Dagdoel gehaald. Alles wat je nu nog doet is bonus." : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
+  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald en "+blocksToday()+" blokken gedaan. Alles wat je nu nog doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
   $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0);
   const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
   const mx = Math.max(goalToday(), ...days.map(d=>m[dkey(d)]||0));
@@ -2282,6 +2287,8 @@ function boSvg(expr, cls){ return portraitSvg(Object.assign({}, BO, {expr: expr|
 function boHello(){
   const m = xpByDay(), td = m[today()]||0, st = streakNow(), g = goalFor(today()), h = new Date().getHours();
   const groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
+  if(td >= g && blocksToday() < DAY_FULL){ const gt = isDone(dayId(today(),"ear")) || isDone(dayId(today(),"tech")) || isDone(dayId(today(),"fret"));
+    return {e:"knipoog", t: gt ? "XP-doel is binnen, netjes. Nog "+(DAY_FULL-blocksToday())+" blok"+(DAY_FULL-blocksToday()>1?"ken":"")+" en dan is je dag compleet." : "XP-doel is binnen, maar je gitaar heeft vandaag nog niks gezegd. Pak hem even: blok 1 of blok 4."}; }
   if(td >= g) return {e:"lachend", t: pickDay(["Dagdoel binnen. Zo klinkt iemand die serieus wordt, maat.", "Klaar voor vandaag. Alles wat je nu nog speelt is pure jam.", "Mooi gewerkt. Laat die vingers maar even rusten, of speel nog wat voor de lol."])};
   if(td > 0) return {e:"knipoog", t: pickDay(["Je bent lekker op weg. Nog "+(g-td)+" XP en het dagdoel is binnen.", "Goed bezig. Nog even doorspelen: "+(g-td)+" XP te gaan."])};
   if(st > 0) return {e:"blij", t: groet+"! Je staat op "+st+(st===1?" dag":" dagen")+" op rij. Die reeks laten we niet lopen, toch?"};

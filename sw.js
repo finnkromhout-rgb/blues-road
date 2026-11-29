@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-24";
+const VERSION = "br-25";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -79,6 +79,12 @@ function compose(slot, state){
   const GOAL = Math.min(100, 50 + 2 * before);
   const dagen = n => n + (n === 1 ? " dag" : " dagen");
   // Bo, je coach: een oude bluesman, warm en een tikje droog.
+  const today = amsDate(new Date()), blocks = ["ear","iv","fret","tech"].filter(k => { const r = (state.done||{})["day:"+today+":"+k]; return r && r.on; }), guitar = blocks.some(k => k!=="iv");
+  if(td >= GOAL && blocks.length < 3){
+    return {title: "Bo: XP binnen, gitaar nog niet", body: guitar
+      ? "Je XP-doel is binnen. Nog " + (3 - blocks.length) + " blok" + (3 - blocks.length > 1 ? "ken" : "") + " en je dag is echt compleet."
+      : "Je XP-doel is binnen, maar je gitaar heeft vandaag nog niks gezegd. Pak hem even: blok 1 of blok 4."};
+  }
   if(td >= GOAL){
     return {title: "Bo: dagdoel binnen 🎉", body: pick([
       "Zo ken ik je. Reeks: " + dagen(st) + ". Alles wat je nu speelt is bonus, maat.",
