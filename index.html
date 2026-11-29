@@ -2282,21 +2282,21 @@ function coachTips(){
 }
 const COACHI = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>';
 /* ---------------- Bo, je coach ---------------- */
-const BO = {skin:"s5", hair:"kort", hairC:"h6", expr:"blij", eyeC:"e1", beard:"kort", beardC:"h11", glasses:"geen", hat:"h6", top:"t1"};
+const BO = {skin:"s4", hair:"kort", hairC:"h6", expr:"blij", eyeC:"e1", beard:"snor", beardC:"h11", glasses:"geen", hat:"h6", top:"t1"};
 function boSvg(expr, cls){ return portraitSvg(Object.assign({}, BO, {expr: expr||"blij"}), cls||"bo", "#f2d9a6"); }
 function boHello(){
   const m = xpByDay(), td = m[today()]||0, st = streakNow(), g = goalFor(today()), h = new Date().getHours();
   const groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
   if(td >= g && blocksToday() < DAY_FULL){ const gt = isDone(dayId(today(),"ear")) || isDone(dayId(today(),"tech")) || isDone(dayId(today(),"fret"));
     return {e:"knipoog", t: gt ? "XP-doel is binnen, netjes. Nog "+(DAY_FULL-blocksToday())+" blok"+(DAY_FULL-blocksToday()>1?"ken":"")+" en dan is je dag compleet." : "XP-doel is binnen, maar je gitaar heeft vandaag nog niks gezegd. Pak hem even: blok 1 of blok 4."}; }
-  if(td >= g) return {e:"lachend", t: pickDay(["Dagdoel binnen. Zo klinkt iemand die serieus wordt, maat.", "Klaar voor vandaag. Alles wat je nu nog speelt is pure jam.", "Mooi gewerkt. Laat die vingers maar even rusten, of speel nog wat voor de lol."])};
+  if(td >= g) return {e:"knipoog", t: pickDay(["Dagdoel binnen. Zo klinkt iemand die serieus wordt, maat.", "Klaar voor vandaag. Alles wat je nu nog speelt is pure jam.", "Mooi gewerkt. Laat die vingers maar even rusten, of speel nog wat voor de lol."])};
   if(td > 0) return {e:"knipoog", t: pickDay(["Je bent lekker op weg. Nog "+(g-td)+" XP en het dagdoel is binnen.", "Goed bezig. Nog even doorspelen: "+(g-td)+" XP te gaan."])};
   if(st > 0) return {e:"blij", t: groet+"! Je staat op "+st+(st===1?" dag":" dagen")+" op rij. Die reeks laten we niet lopen, toch?"};
   return {e:"ontspannen", t: pickDay([groet+". Ik ben Bo. Pak je gitaar, dan kijken we wat er vandaag in zit.", groet+". Elke bluesman is ooit begonnen met één noot. Vandaag de jouwe?"])};
 }
 function pickDay(arr){ const d = today(); let h = 0; for(const c of d) h = (h*31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; }
 function streakNow(){ const m = xpByDay(); let n = 0, d = new Date(); if(!m[dkey(d)]) d.setDate(d.getDate()-1); while(m[dkey(d)]){ n++; d.setDate(d.getDate()-1); } return n; }
-function boFace(ic){ return ic==="good" ? "lachend" : ic==="tech" || ic==="iv" ? "neutraal" : "blij"; }
+function boFace(ic){ return ic==="good" ? "knipoog" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
   const tips = coachTips().slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
@@ -2307,7 +2307,7 @@ function renderCoach(){
 function boShow(text){
   if(!text) return; const old = $("boPop"); if(old) old.remove(); const sp = $("splash"); if(sp) sp.remove();
   const d = document.createElement("div"); d.id = "boPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Bericht van Bo");
-  d.innerHTML = '<div class="bopop">'+boSvg("lachend","bobig")+'<div class="bobub big"><b>Bo</b><p>'+esc(text)+'</p></div><button class="btn" type="button" id="boGo">Aan de slag 🎸</button></div>';
+  d.innerHTML = '<div class="bopop">'+boSvg("blij","bobig")+'<div class="bobub big"><b>Bo</b><p>'+esc(text)+'</p></div><button class="btn" type="button" id="boGo">Aan de slag 🎸</button></div>';
   document.body.appendChild(d); sfx("nudge");
   const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 300); };
   d.addEventListener("click", ev => { if(ev.target.id==="boGo" || ev.target===d){ close(); showTab("vandaag"); } });
