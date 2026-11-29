@@ -1,10 +1,7 @@
 name: Meldingen
 on:
-  schedule:
-    # Hoofdwekker: cron-job.org roept deze taak stipt aan (workflow_dispatch, slot=auto).
-    # Reserve: elke 15 minuten kijken; het script stuurt alleen rond 12:45, 18:45 en 22:00 (Nederlandse tijd),
-    # en hooguit één keer per moment per dag. Zo maakt het niet uit als GitHub een keer te laat is.
-    - cron: "2,17,32,47 * * * *"
+  # De dagelijkse meldingen lopen nu via Supabase (functie "api", aangeroepen door cron-job.org).
+  # Deze taak blijft alleen bestaan om met de hand een test te sturen.
   workflow_dispatch:
     inputs:
       slot:

@@ -128,6 +128,31 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .bobub p{margin:3px 0 0}
 #boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
 #boPop.out{animation:splashOut .3s ease forwards}
+
+/* samen: leaderboard */
+#samen:empty{display:none}
+.samen{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;margin-top:14px}
+.samen .sh{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin-bottom:6px}
+.samen .sh h2{font-size:1.05rem;font-weight:800;margin:0}
+.srow{display:grid;grid-template-columns:18px 52px 1fr;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .rk{font-weight:800;font-size:1.05rem;width:22px;text-align:center}
+.srow .sav{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#cfe0ff}
+.srow .sav svg{width:100%;height:100%;display:block}
+.srow .snm{font-weight:800}
+.srow .snm small{font-weight:600;color:var(--muted)}
+.sstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.86rem;margin-top:2px}
+.sstats b{font-variant-numeric:tabular-nums}
+.sjour{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted);margin-top:4px;white-space:nowrap}
+.sjour .bar{display:block;flex:1;min-width:40px;height:6px;max-width:160px}
+.sgear{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.sgear .gi{width:26px;height:26px;background:#f1f3f9;border-radius:7px;padding:2px}
+.snudge{margin-top:8px}
+.sinbox{background:#fff7e0;border:1px solid #f2d68a;border-radius:12px;padding:8px 12px;font-size:.9rem;margin-bottom:6px}
+.nudgeopts{display:grid;gap:8px;margin:6px 0 12px;text-align:left}
+.nudgeopts button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}
+.nudgeopts button[aria-pressed="true"]{border-color:var(--c-iv);background:#eef2ff}
+#nudgeTxt{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;resize:none;margin-bottom:12px}
 .bopop{background:var(--bg);border-radius:24px;padding:24px 20px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px #0007}
 svg.bobig{width:120px;height:120px;border-radius:50%;margin:-70px auto 12px;display:block;border:4px solid var(--bg)}
 .bobub.big{text-align:left;margin-bottom:14px}
@@ -685,6 +710,7 @@ label.ed.cur{background:var(--c-ear-s)}
       <div class="gstreak"><span class="flame" id="bigFlame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.4 9.6 7.6 12 2z"/></svg></span><div><b class="num" id="streakN">0</b><small id="streakL">dagen op rij</small></div></div>
       <div class="week" id="weekBars" aria-label="XP per dag deze week"></div>
     </div>
+    <div id="samen"></div>
     <div id="jmini"></div>
     <div id="coach"></div>
   </div>
@@ -887,7 +913,7 @@ label.ed.cur{background:var(--c-ear-s)}
     </div>
     <div class="card" id="notifCard">
       <h2>Meldingen</h2>
-      <p class="muted small" style="margin:0 0 10px">Rond 12:45, 18:45 en 22:00 krijg je een seintje; om 22:00 is het de laatste kans voor je reeks. De app kijkt zelf wat je vandaag al gedaan hebt: nog niets, bijna je dagdoel, of reeks in gevaar.</p>
+      <p class="muted small" style="margin:0 0 10px">Rond 12:45, 18:45 en 21:45 krijg je een seintje van Bo. De app kijkt zelf wat je vandaag al gedaan hebt: nog niets, bijna je dagdoel, of reeks in gevaar. Ook de aanmoedigingen van je maat komen als melding binnen.</p>
       <div id="notifInstall" class="check" hidden style="background:var(--c-tech-s)"><b style="color:var(--c-tech)">Eerst installeren:</b> op een iPhone kunnen meldingen alleen als de app op je beginscherm staat. Open deze pagina in Safari, tik op het deel-icoon en kies "Zet op beginscherm". Open daarna Blues Road vanaf je beginscherm en kom hier terug.</div>
       <div class="btnrow" style="margin-top:0"><button class="btn" type="button" id="notifOn">Meldingen aanzetten</button><button class="btn ghost" type="button" id="notifTest">Test-melding</button></div>
       <p class="hint" id="notifStatus" style="margin:10px 0 0"></p>
@@ -1629,7 +1655,7 @@ try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(
 
 let cloudRef = null, busy = false, dirty = false, tmr = null;
 function idbPut(v){ try{ const o = indexedDB.open("bluesroad", 1); o.onupgradeneeded = () => o.result.createObjectStore("kv"); o.onsuccess = () => { try{ o.result.transaction("kv","readwrite").objectStore("kv").put(JSON.parse(JSON.stringify(v)), "state"); }catch(e){} }; }catch(e){} }
-function save(){ if(NEEDPICK) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} idbPut(state); if(cloudRef){ dirty = true; clearTimeout(tmr); tmr = setTimeout(flush, 1000); } }
+function save(){ if(NEEDPICK) return; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} idbPut(state); try{ queueStats(); }catch(e){} if(cloudRef){ dirty = true; clearTimeout(tmr); tmr = setTimeout(flush, 1000); } }
 async function flush(){
   if(!cloudRef || busy || !dirty) return; busy = true; dirty = false;
   try{ await cloudRef.set({state: JSON.parse(JSON.stringify(state)), updatedAt: Date.now()}); setSync("Opgeslagen in je account"); }
@@ -3463,7 +3489,7 @@ async function notifUI(){
     st.textContent = isIOS && !standalone ? "Zet de app eerst op je beginscherm (zie hierboven)." : "Meldingen werken hier niet; open de app vanaf je beginscherm."; return; }
   try{
     const reg = swReg || await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
-    if(sub && Notification.permission === "granted"){ st.textContent = "Meldingen staan aan op dit apparaat."; $("notifOn").textContent = "Code opnieuw tonen"; }
+    if(sub && Notification.permission === "granted"){ st.textContent = "Meldingen staan aan op dit apparaat."; $("notifOn").textContent = "Opnieuw koppelen"; }
     else if(Notification.permission === "denied") st.textContent = "Meldingen zijn geblokkeerd. Zet ze aan in de instellingen van je telefoon (Meldingen → Blues Road).";
     else st.textContent = "Meldingen staan nog uit.";
   }catch(e){}
@@ -3475,8 +3501,9 @@ $("notifOn").addEventListener("click", async () => {
     const reg = swReg || await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC)});
+    if(await cloudSub(sub)){ $("notifCodeBox").hidden = true; notifUI(); toast("Meldingen aan! Je krijgt herinneringen en aanmoedigingen."); return; }
     $("notifCode").value = JSON.stringify(sub); $("notifCodeBox").hidden = false; notifUI();
-    toast("Meldingen aan! Kopieer nu je code.");
+    toast("Meldingen aan, maar koppelen lukte niet. Kopieer je code.");
   }catch(err){ $("notifStatus").textContent = "Aanzetten lukte niet: " + (err && err.message || err); }
 });
 $("notifCopy").addEventListener("click", async () => { const t = $("notifCode"); try{ await navigator.clipboard.writeText(t.value); toast("Gekopieerd. Plak hem in de chat."); }catch(e){ t.select(); try{ document.execCommand("copy"); }catch(_){} toast("Gekopieerd."); } });
@@ -3492,6 +3519,156 @@ $("bkIn").addEventListener("click", () => {
   const code = prompt("Plak hier je voortgangscode:"); if(!code) return;
   try{ const r = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); merge(r); save(); render(); toast("Voortgang teruggezet."); }catch(e){ toast("Die code klopt niet."); }
 });
+
+/* ---------------- samen: leaderboard en aanmoedigen (Supabase) ---------------- */
+var API = "https://gfqvkuvzkrvufreummjx.supabase.co/functions/v1/api", API_KEY = "sb_publishable_pPC90lThH0bXrWiMaQ0Wkg_zslZg0FB";
+var TOKK = "bluesroad.tok." + PROFILE, board = null, boardErr = "", statTmr = null, lastStats = "", nudgeShown = 0;
+async function api(action, body){
+  const r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json", apikey: API_KEY}, body: JSON.stringify(Object.assign({action, player: PROFILE}, body||{}))});
+  let j = {}; try{ j = await r.json(); }catch(e){}
+  if(!r.ok){ const e = new Error(j.error || ("HTTP "+r.status)); e.status = r.status; e.data = j; throw e; }
+  return j;
+}
+function tok(){ try{ return localStorage.getItem(TOKK) || ""; }catch(e){ return ""; } }
+async function cloudLink(){
+  if(NEEDPICK || location.protocol==="file:") return false;
+  if(tok()) return true;
+  try{ const j = await api("register"); localStorage.setItem(TOKK, j.token); boardErr = ""; return true; }
+  catch(e){ boardErr = e.status===409 ? "linked" : "offline"; return false; }
+}
+function xpWeek(){ const m = xpByDay(), w = weekKey(new Date()); let n = 0; for(const d in m) if(weekKey(parseDay(d))===w) n += m[d]; return n; }
+function myStats(){
+  const x = totalXp(), L = levelOf(x), cv = curVenue(), all = PHASES.flatMap(p => p.steps);
+  return {v:1, name: PROFILES[PROFILE].name, xp: x, week: xpWeek(), today: xpByDay()[today()]||0, goal: goalToday(), day: today(),
+    streak: streakDays(), sk: IS_J ? "w" : "d", wdays: IS_J ? daysThisWeek() : null, wneed: IS_J ? weekNeed() : null,
+    lvl: L.n, lvlName: L.name, venue: cv, venues: VENUES.length, vname: VENUES[cv].name,
+    steps: all.filter(s => isDone(s.id)).length, stepsAll: all.length, blocks: blocksToday(), dayFull: DAY_FULL,
+    av: avAll(), gear: GEAR.filter(g => owns(g.id) && isEquipped(g.id)).map(g => g.id), owned: GEAR.filter(g => owns(g.id)).length};
+}
+function queueStats(){ if(NEEDPICK) return; clearTimeout(statTmr); statTmr = setTimeout(sendStats, 2500); }
+async function sendStats(){
+  if(!(await cloudLink())) return;
+  const s = myStats(), js = JSON.stringify(s); if(js === lastStats) return;
+  try{
+    await api("update", {token: tok(), stats: s}); lastStats = js;
+    if(board){ const me = board.players.find(p => p.id===PROFILE); if(me){ me.stats = s; me.updated_at = new Date().toISOString(); } renderSamen(); }
+  }catch(e){ if(e.status===401){ try{ localStorage.removeItem(TOKK); }catch(_){} } }
+}
+async function cloudSub(sub){
+  if(!sub || !(await cloudLink())) return false;
+  try{ await api("subscribe", {token: tok(), sub: sub.toJSON ? sub.toJSON() : sub}); localStorage.setItem("bluesroad.subsent."+PROFILE, sub.endpoint+"|"+today()); return true; }catch(e){ return false; }
+}
+async function syncSub(){
+  try{
+    if(!("serviceWorker" in navigator) || !("Notification" in window) || Notification.permission !== "granted") return;
+    const reg = swReg || await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if(sub && localStorage.getItem("bluesroad.subsent."+PROFILE) !== sub.endpoint+"|"+today()) await cloudSub(sub);
+  }catch(e){}
+}
+async function loadBoard(){
+  if(NEEDPICK) return;
+  await cloudLink();
+  try{ board = await api("board"); if(boardErr !== "linked") boardErr = ""; }catch(e){ if(!board) boardErr = "offline"; }
+  renderSamen(); checkInbox();
+}
+function agoTxt(iso){
+  if(!iso) return ""; const m = Math.round((Date.now() - new Date(iso).getTime())/60000);
+  if(m < 2) return "net"; if(m < 60) return m+" min geleden"; const h = Math.round(m/60); if(h < 24) return h+" uur geleden";
+  const d = Math.round(h/24); return d===1 ? "gisteren" : d+" dagen geleden";
+}
+function pName(id){ const p = board && board.players.find(x => x.id===id); return (p && (p.stats && p.stats.name || p.name)) || (PROFILES[id] && PROFILES[id].name) || id; }
+function pPortrait(id){ const p = board && board.players.find(x => x.id===id); return p && p.stats && p.stats.av ? portraitSvg(p.stats.av, "", "#cfe0ff") : boSvg("blij"); }
+function samenRow(p, rank, lead){
+  const s = p.stats || {}, me = p.id===PROFILE, fresh = s.day===today(), tdy = fresh ? (s.today||0) : 0;
+  const started = s.xp != null;
+  const streak = s.streak != null ? s.streak + (s.sk==="w" ? (s.streak===1 ? " week" : " weken") : (s.streak===1 ? " dag" : " dagen")) : "–";
+  const goalOk = fresh && tdy >= (s.goal||30);
+  const jp = s.stepsAll ? Math.round(100*(s.steps||0)/s.stepsAll) : 0;
+  const gearIds = (s.gear||[]).filter(id => { const g = gear(id); return g && ["guitar","amp","pedal","acc"].includes(g.slot); }).slice(0, 7);
+  let h = '<div class="srow"><span class="rk">'+(lead ? "👑" : rank)+'</span><span class="sav">'+(s.av ? portraitSvg(s.av, "", "#cfe0ff") : boSvg("blij"))+'</span><div>';
+  h += '<div class="snm">'+esc(s.name || p.name)+(me ? ' <small>(jij)</small>' : '')+(s.lvlName ? ' <small>· '+esc(s.lvlName)+'</small>' : '')+'</div>';
+  if(!started){ h += '<div class="sstats muted">Nog niet begonnen'+(me ? '' : '. Stuur een duwtje!')+'</div>'; }
+  else {
+    h += '<div class="sstats"><span><b>'+(s.week||0)+'</b> XP deze week</span><span>🔥 <b>'+esc(streak)+'</b></span><span>'+(goalOk ? '✅ dagdoel' : 'vandaag <b>'+tdy+'</b>/'+(s.goal||30))+'</span><span><b>'+(s.xp||0)+'</b> XP totaal</span></div>';
+    h += '<div class="sjour">📍 '+esc(s.vname||"")+' · '+((s.venue||0)+1)+'/'+(s.venues||7)+'<span class="bar"><i style="width:'+jp+'%;background:var(--c-tech)"></i></span></div>';
+    if(gearIds.length) h += '<div class="sgear" aria-label="Setup">'+gearIds.map(id => '<span title="'+esc(gear(id).n)+'">'+gearIcon(gear(id))+'</span>').join("")+(s.owned > gearIds.length ? '<small class="muted" style="align-self:center">+'+(s.owned - gearIds.length)+' in de kast</small>' : '')+'</div>';
+  }
+  if(!me){
+    const left = Math.max(0, (board.perDay||2) - ((board.sentToday||{})[p.id]||0));
+    h += '<div class="snudge">'+(left ? '<button class="btn small" type="button" data-nudge="'+esc(p.id)+'">👋 Aanmoedigen <span class="muted small">('+left+' over)</span></button>' : '<span class="muted small">Je hebt vandaag al 2 duwtjes gestuurd. Morgen weer.</span>')+
+      (p.updated_at ? ' <span class="muted small">· actief '+agoTxt(p.updated_at)+'</span>' : '')+'</div>';
+  }
+  return h + '</div></div>';
+}
+function renderSamen(){
+  const el = $("samen"); if(!el || NEEDPICK) return;
+  if(!board){ el.innerHTML = boardErr==="offline" ? '<div class="samen"><div class="sh"><h2>Samen</h2></div><p class="muted small" style="margin:0">Het leaderboard laadt als je internet hebt.</p></div>' : ''; return; }
+  const ps = board.players.slice().sort((a,b) => ((b.stats||{}).week||0) - ((a.stats||{}).week||0));
+  const topW = (ps[0].stats||{}).week||0, tie = ps.length > 1 && ((ps[1].stats||{}).week||0) === topW;
+  let h = '<div class="samen"><div class="sh"><h2>Samen · deze week</h2><span class="muted small">telt van maandag t/m zondag</span></div>';
+  const inb = (board.inbox||[])[0];
+  if(inb && Date.now() - new Date(inb.created_at).getTime() < 36*3600000) h += '<div class="sinbox">💬 <b>'+esc(pName(inb.from_player))+'</b>: '+esc(inb.msg)+' <span class="muted small">· '+agoTxt(inb.created_at)+'</span></div>';
+  if(boardErr==="linked") h += '<p class="muted small">Dit profiel is al aan een andere telefoon gekoppeld. Je ziet het leaderboard, maar je stand wordt hier niet bijgewerkt.</p>';
+  ps.forEach((p, i) => { h += samenRow(p, i+1, i===0 && topW > 0 && !tie); });
+  el.innerHTML = h + '</div>';
+}
+function checkInbox(){
+  const inb = board && (board.inbox||[])[0]; if(!inb) return;
+  let seen = 0; try{ seen = +localStorage.getItem("bluesroad.seen."+PROFILE) || 0; }catch(e){}
+  if(inb.id <= seen) return;
+  try{ localStorage.setItem("bluesroad.seen."+PROFILE, inb.id); }catch(e){}
+  if(Date.now() - nudgeShown < 120000) return; // al getoond via de melding
+  if(Date.now() - new Date(inb.created_at).getTime() < 36*3600000) friendShow(inb.from_player, inb.msg);
+}
+function friendShow(fromId, msg, fromName){
+  if(!msg) return; nudgeShown = Date.now(); const old = $("boPop"); if(old) old.remove(); const sp = $("splash"); if(sp) sp.remove();
+  const d = document.createElement("div"); d.id = "boPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aanmoediging");
+  d.innerHTML = '<div class="bopop"><div class="bobig" style="width:110px;height:110px;border-radius:50%;overflow:hidden;margin:0 auto 10px">'+pPortrait(fromId)+'</div><div class="bobub big"><b>'+esc(fromName || pName(fromId))+' 👋</b><p>'+esc(msg)+'</p></div><button class="btn" type="button" id="boGo">Ik ga spelen 🎸</button></div>';
+  document.body.appendChild(d); sfx("nudge");
+  const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 300); };
+  d.addEventListener("click", ev => { if(ev.target.id==="boGo" || ev.target===d){ close(); showTab("vandaag"); } });
+}
+function nudgeIdeas(p){
+  const s = p.stats || {}, n = esc(s.name || p.name).split(" ")[0], fresh = s.day===today(), tdy = fresh ? (s.today||0) : 0, mine = xpWeek();
+  const L = [];
+  if(!tdy) L.push("Hé "+n+", je gitaar staat zielig in de hoek 🎸", "Vijf minuutjes maar. Kom op!");
+  else if(tdy < (s.goal||30)) L.push("Bijna je dagdoel! Nog even doorzetten 💪", "Nog één rondje en je bent binnen.");
+  else L.push("Lekker bezig vandaag! 🔥", "Dagdoel binnen, respect 🤘");
+  if(mine > (s.week||0)) L.push("Ik sta voor deze week… gewoon even zeggen 😏"); else L.push("Ik kom eraan deze week, kijk maar uit 👀");
+  if(s.streak) L.push("Je reeks van "+s.streak+(s.sk==="w" ? " weken" : " dagen")+" rekent op je!");
+  L.push("Bo vroeg naar je. Ik zei dat je zo komt spelen.");
+  return L.slice(0, 5);
+}
+function nudgeSheet(id){
+  const p = board && board.players.find(x => x.id===id); if(!p) return;
+  const ideas = nudgeIdeas(p), nm = esc((p.stats && p.stats.name) || p.name);
+  const d = document.createElement("div"); d.id = "boPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aanmoedigen");
+  d.innerHTML = '<div class="bopop" style="text-align:left"><h2 style="margin:0 0 4px">Duwtje naar '+nm+'</h2><p class="muted small" style="margin:0 0 8px">Kies een bericht of schrijf je eigen. '+nm.split(" ")[0]+' krijgt het meteen als melding.</p><div class="nudgeopts">'+
+    ideas.map((t,i) => '<button type="button" data-nopt="'+i+'" aria-pressed="'+(i===0)+'">'+esc(t)+'</button>').join("")+'</div>'+
+    '<textarea id="nudgeTxt" rows="2" maxlength="140" placeholder="Of typ je eigen bericht…"></textarea><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn ghost" type="button" id="nudgeCancel">Annuleer</button><button class="btn" type="button" id="nudgeSend">Versturen 👋</button></div></div>';
+  document.body.appendChild(d);
+  let pick = ideas[0];
+  const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 300); };
+  d.addEventListener("click", async ev => {
+    const o = ev.target.closest("[data-nopt]");
+    if(o){ pick = ideas[+o.dataset.nopt]; d.querySelectorAll("[data-nopt]").forEach(b => b.setAttribute("aria-pressed", String(b===o))); $("nudgeTxt").value = ""; return; }
+    if(ev.target===d || ev.target.id==="nudgeCancel"){ close(); return; }
+    if(ev.target.id==="nudgeSend"){
+      const own = $("nudgeTxt").value.trim(), msg = own || pick; ev.target.disabled = true;
+      try{
+        if(!(await cloudLink())) throw new Error("niet gekoppeld");
+        const r = await api("nudge", {token: tok(), to: id, msg});
+        board.sentToday = board.sentToday || {}; board.sentToday[id] = (board.sentToday[id]||0) + 1; renderSamen(); close(); sfx("good");
+        toast(r.delivered ? "Verstuurd naar "+nm.split(" ")[0]+" 👋" : "Verstuurd. "+nm.split(" ")[0]+" ziet het zodra hij de app opent (zijn meldingen staan nog uit).");
+      }catch(e){ ev.target.disabled = false; toast(e.status===429 ? "Je hebt vandaag al 2 duwtjes gestuurd." : "Versturen lukte niet. Heb je internet?"); }
+    }
+  });
+  $("nudgeTxt").addEventListener("input", e => { if(e.target.value.trim()) d.querySelectorAll("[data-nopt]").forEach(b => b.setAttribute("aria-pressed","false")); });
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-nudge]"); if(b) nudgeSheet(b.dataset.nudge); });
+(function(){ try{ const u = new URL(location.href), n = u.searchParams.get("nudge"); if(n){ u.searchParams.delete("nudge"); history.replaceState(null, "", u.pathname + (u.search||"") + u.hash); const i = n.indexOf("|"); const fid = n.slice(0, i), rest = n.slice(i+1), j = rest.indexOf("|"); setTimeout(() => friendShow(fid, rest.slice(j+1), rest.slice(0, j)), 60); } }catch(e){}
+  if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { if(ev.data && ev.data.nudge){ const n = ev.data.nudge; friendShow(n.fromId, n.msg, n.from); loadBoard(); } }); })();
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ loadBoard(); syncSub(); } else if(statTmr){ clearTimeout(statTmr); sendStats(); } });
 notifUI(); idbPut(state);
 
 $("sfxTog").checked = sfxOn;
@@ -3500,6 +3677,7 @@ render(); renderTally();
 try{ showTab(localStorage.getItem("bluesroad.tab")||"vandaag", false); }catch(e){ showTab("vandaag", false); }
 if(!NEEDPICK) try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
 initCloud();
+if(!NEEDPICK){ setTimeout(() => { loadBoard().then(() => { queueStats(); syncSub(); }); }, 400); }
 })();
 </script>
 </body>

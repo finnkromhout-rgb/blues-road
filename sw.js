@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-36";
+const VERSION = "br-37";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -126,7 +126,15 @@ function compose(slot, state){
 }
 
 self.addEventListener("push", e => {
-  let slot = "avond"; try{ const d = e.data ? e.data.json() : {}; if(d.slot) slot = d.slot; }catch(err){}
+  let slot = "avond", nudge = null; try{ const d = e.data ? e.data.json() : {}; if(d.slot) slot = d.slot; if(d.nudge) nudge = d.nudge; }catch(err){}
+  if(nudge){
+    const from = String(nudge.from || "Je maat"), msg = String(nudge.msg || "");
+    e.waitUntil(self.registration.showNotification(from + " 👋", {
+      body: msg, icon: "icons/icon-192.png", badge: "icons/badge-96.png", tag: "blues-road-nudge", renotify: true,
+      data: {url: "./?nudge=" + encodeURIComponent((nudge.fromId || "") + "|" + from + "|" + msg), nudge}
+    }));
+    return;
+  }
   e.waitUntil(readState().then(state => {
     const msg = compose(slot, state);
     return self.registration.showNotification(msg.title, {
@@ -138,7 +146,7 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const dat = e.notification.data || {};
   e.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(list => {
-    for(const c of list){ if("focus" in c){ if(dat.bo) c.postMessage({bo: dat.bo}); return c.focus(); } }
+    for(const c of list){ if("focus" in c){ if(dat.nudge) c.postMessage({nudge: dat.nudge}); else if(dat.bo) c.postMessage({bo: dat.bo}); return c.focus(); } }
     return self.clients.openWindow(dat.url || "./");
   }));
 });
