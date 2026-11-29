@@ -1893,7 +1893,7 @@ const HAIRC = {h1:"#1d1a1a", h2:"#3b2414", h3:"#7a4a24", h4:"#dcb56a", h11:"#ece
 const EYEC = {e1:"#5a3a1e", e2:"#3b7bd6", e3:"#3f8f4f", e4:"#7a7f87", e5:"#8a6a2a"};
 const TOPC = {blauw:"#3b5bd6", zwart:"#22232b", wit:"#eceae4", groen:"#2f8a5a", mosterd:"#d6a02b", bordeaux:"#7a1f33"};
 const AVDEF = {skin:"s3", hair:"kuif", hairC:"h2", expr:"blij", eyeC:"e1", beard:"geen", beardC:"haar", glasses:"geen", hat:"geen", top:"blauw"};
-const HAIRN = {kuif:"Getextureerde kuif", zijscheiding:"Zijscheiding", kort:"Kort", moptop:"Moptop '64", lang69:"Lang, middenscheiding '69", shag:"Seventies shag", pompadour:"Pompadour '56", krullen:"Krullen", grootkrul:"Grote krullen", afro:"Afro", grunge:"Grunge", lang:"Lang", staart:"Knotje", manbun:"Man bun", hanekam:"Hanekam", buzz:"Buzzcut", kaal:"Kaal"};
+const HAIRN = {kuif:"Getextureerde kuif", zijscheiding:"Zijscheiding", kort:"Kort", moptop:"Moptop '64", harrison:"George Harrison '66", hendrix:"Jimi Hendrix", may:"Brian May", prince:"Prince '84", shag:"Seventies shag", pompadour:"Pompadour '56", krullen:"Krullen", grootkrul:"Grote krullen", afro:"Afro", grunge:"Grunge", lang:"Lang", staart:"Knotje", manbun:"Man bun", hanekam:"Hanekam", buzz:"Buzzcut", kaal:"Kaal"};
 const EXPRN = {blij:"Blij", lachend:"Lachend", cool:"Cool", ontspannen:"Ontspannen", solo:"Solo-gezicht", knipoog:"Knipoog", rock:"Rock-'n-roll", verbaasd:"Verbaasd", neutraal:"Neutraal"};
 const BEARDN = {geen:"Geen", stoppels:"Stoppels", snor:"Snor", sik:"Sik", ankerbaard:"Ankerbaard", bakkebaard:"Bakkebaarden", kort:"Korte baard", vol:"Volle baard"};
 const EXPR = {
@@ -1913,7 +1913,7 @@ const AVOPT = [
 ];
 const SHOPK = {hat:1, glasses:1, top:1};
 function avShop(v, k){ return (!k || SHOPK[k]) && /^[het]\d$/.test(v) && !!gear(v); }
-function av(k){ const r = state.done["av:"+k]; let v = (r && r.on && r.v) ? r.v : AVDEF[k]; if(avShop(v, k) && !owns(v)) v = AVDEF[k]; return v; }
+function av(k){ const r = state.done["av:"+k]; let v = (r && r.on && r.v) ? r.v : AVDEF[k]; if(k==="hair" && !HAIRN[v]) v = "lang"; if(avShop(v, k) && !owns(v)) v = AVDEF[k]; return v; }
 function avAll(){ const o = {}; Object.keys(AVDEF).forEach(k => o[k] = av(k)); return o; }
 function setAv(k, v){ state.done["av:"+k] = {on:true, t:Date.now(), v}; save(); render(); }
 
@@ -1921,10 +1921,13 @@ function shade(hex, f){ const n = parseInt(hex.slice(1),16); let r = n>>16, g = 
 function hairBack(o, hc){
   switch(o.hair){
     case "lang": return '<path d="M20 44 Q18 14 50 13 Q82 14 80 44 L83 92 Q76 98 66 95 L34 95 Q24 98 17 92Z" fill="'+hc+'"/>';
-    case "lang69": return '<path d="M19 42 Q19 12 50 12 Q81 12 81 42 L85 96 Q70 92 62 99 L38 99 Q30 92 15 96Z" fill="'+hc+'"/>';
     case "moptop": return '<path d="M17 62 Q13 13 50 11 Q87 13 83 62 Q81 70 74 68 L26 68 Q19 70 17 62Z" fill="'+hc+'"/>';
     case "shag": return '<path d="M18 46 Q17 13 50 12 Q83 13 82 46 L83 80 L77 74 L73 85 L68 77 L32 77 L27 85 L23 74 L17 80Z" fill="'+hc+'"/>';
     case "afro": return '<circle cx="50" cy="38" r="37" fill="'+hc+'"/>';
+    case "harrison": return '<path d="M18 58 Q13 12 50 10 Q87 12 82 58 L82 76 Q76 81 70 77 L30 77 Q24 81 18 76Z" fill="'+hc+'"/>';
+    case "hendrix": return '<ellipse cx="50" cy="36" rx="38" ry="31" fill="'+hc+'"/>'+[[17,26,13],[83,26,13],[12,44,12],[88,44,12],[16,60,10],[84,60,10],[30,8,13],[50,3,13],[70,8,13],[40,4,10],[60,4,10]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
+    case "may": return '<path d="M14 40 Q14 9 50 8 Q86 9 86 40 L90 88 Q70 98 50 95 Q30 98 10 88Z" fill="'+hc+'"/>'+[[32,14,12],[50,9,13],[68,14,12],[20,30,12],[80,30,12],[15,48,12],[85,48,12],[13,66,12],[87,66,12],[15,83,11],[85,83,11],[27,93,9],[73,93,9],[40,96,7],[60,96,7]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
+    case "prince": return '<path d="M20 58 Q15 13 50 9 Q85 13 80 58 Q78 70 72 68 L28 68 Q22 70 20 58Z" fill="'+hc+'"/>';
     case "grootkrul": return [[22,36,13],[78,36,13],[18,56,12],[82,56,12],[20,74,11],[80,74,11],[30,20,13],[70,20,13],[50,13,14],[26,86,9],[74,86,9]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("");
     case "grunge": return '<path d="M19 44 Q17 13 50 12 Q83 13 81 44 L83 88 L77 82 L73 93 L66 85 L34 85 L27 93 L23 82 L17 88Z" fill="'+hc+'"/>';
     case "staart": return '<circle cx="50" cy="10" r="10.5" fill="'+hc+'"/><path d="M44 6 Q50 2 56 6" stroke="'+shade(hc,.25)+'" stroke-width="1.6" fill="none"/>';
@@ -1940,11 +1943,14 @@ function hairFront(o, hc){
     case "kuif": return sides+'<path d="M24 48 Q21 28 28 21 Q30 10 40 8 Q45 2 53 4 Q60 0 66 6 Q75 7 77 17 Q80 27 76 48 Q75 37 70 32 Q64 27 56 29 Q49 25 42 29 Q34 28 29 34 Q26 40 24 48Z" fill="'+hc+'"/><path d="M36 14 Q44 6 54 7 Q46 10 41 18Z M52 9 Q60 4 68 9 Q60 11 56 18Z" fill="'+lt+'" opacity=".75"/><path d="M29 34 Q34 28 42 29 Q49 25 56 29 Q64 27 70 32 Q62 31 56 32 Q49 29 43 32 Q35 31 29 34Z" fill="'+dk+'" opacity=".55"/>';
     case "zijscheiding": return sides+'<path d="M24 46 Q21 17 46 14 Q76 14 77 42 L76 48 Q74 34 64 30 Q50 26 40 33 Q34 37 33 31 Q27 38 24 46Z" fill="'+hc+'"/><path d="M36 15 Q34 22 35 30" stroke="'+dk+'" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 18 Q60 15 70 24 Q58 21 46 24Z" fill="'+lt+'" opacity=".7"/>';
     case "moptop": return '<path d="M19 60 Q14 13 50 11 Q86 13 81 60 Q79 49 75 43 Q70 42 66 45 Q60 41 54 44 Q48 40 42 44 Q36 41 31 45 Q27 42 25 43 Q21 49 19 60Z" fill="'+hc+'"/><path d="M30 18 Q46 10 64 15 Q48 15 36 24Z" fill="'+lt+'" opacity=".6"/>';
-    case "lang69": return '<path d="M50 14 Q27 14 24 44 L22 76 Q27 55 29 41 Q33 25 50 19Z M50 14 Q73 14 76 44 L78 76 Q73 55 71 41 Q67 25 50 19Z" fill="'+hc+'"/><path d="M50 14 L50 20" stroke="'+dk+'" stroke-width="1.6"/><path d="M30 24 Q38 16 47 16 Q38 20 33 30Z M70 24 Q62 16 53 16 Q62 20 67 30Z" fill="'+lt+'" opacity=".55"/>';
     case "shag": return '<path d="M23 52 Q19 14 50 13 Q81 14 77 52 L73 41 L69 47 L64 37 L59 43 L53 35 L47 42 L42 36 L37 44 L33 38 L28 46Z" fill="'+hc+'"/><path d="M32 20 Q46 12 62 16 Q48 18 38 27Z" fill="'+lt+'" opacity=".6"/>';
     case "pompadour": return sides+'<path d="M24 48 Q21 30 28 23 Q26 6 46 3 Q70 1 76 16 Q80 28 76 48 Q74 35 66 31 Q56 27 45 30 Q35 30 29 36 Q26 41 24 48Z" fill="'+hc+'"/><path d="M33 13 Q48 3 68 11 Q52 8 38 18Z" fill="#fff" opacity=".28"/><path d="M29 36 Q36 30 45 30 Q56 27 66 31 Q56 31 46 33 Q36 33 29 36Z" fill="'+dk+'" opacity=".5"/>';
     case "krullen": return [[26,40,7],[74,40,7],[28,30,9],[36,21,10],[50,17,11],[64,21,10],[72,30,9],[42,27,7],[58,27,7]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[36,19,3],[50,14,3.4],[64,19,3]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".7"/>').join("");
     case "grootkrul": return [[28,26,11],[40,18,11],[54,16,11],[67,21,11],[25,38,8],[75,38,8],[46,27,7],[60,28,7]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[40,15,3.4],[54,13,3.4],[67,18,3]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".6"/>').join("");
+    case "harrison": return '<path d="M21 64 Q14 13 50 11 Q86 13 79 62 Q78 48 74 39 Q67 35 58 38 Q47 43 37 46 Q30 47 26 44 Q23 52 21 64Z" fill="'+hc+'"/><path d="M28 30 Q44 16 66 20 Q50 22 36 36Z" fill="'+lt+'" opacity=".6"/><path d="M36 45 Q48 38 60 37 M42 44 Q52 37 66 37" stroke="'+dk+'" stroke-width="1.2" fill="none" opacity=".55" stroke-linecap="round"/>';
+    case "hendrix": return '<path d="M24 48 Q23 17 50 16 Q77 17 76 48 Q73 38 50 37 Q27 38 24 48Z" fill="'+hc+'"/>'+[[30,12,4],[50,7,4.5],[70,12,4],[18,40,3.5],[82,40,3.5]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".35"/>').join("")+'<path d="M23 33 Q50 22 77 33 L77 38.5 Q50 27.5 23 38.5Z" fill="#c0392b"/><path d="M23 35.5 Q50 24.5 77 35.5" stroke="#f1c40f" stroke-width="1" stroke-dasharray="2 2.5" fill="none"/><path d="M77 34 L88 47 L84 49Z M77 36 L85 54 L81 54Z" fill="#a93226"/>';
+    case "may": return [[29,27,8],[39,20,8],[61,20,8],[71,27,8],[25,39,6.5],[75,39,6.5],[45,24,5],[55,24,5]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[39,17,3],[61,17,3],[29,24,2.6],[71,24,2.6]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".55"/>').join("")+'<path d="M50 14 L50 22" stroke="'+dk+'" stroke-width="1.4"/>';
+    case "prince": return '<path d="M25 46 Q23 12 50 8 Q77 12 75 46 Q71 31 50 31 Q29 31 25 46Z" fill="'+hc+'"/>'+[[34,15,11],[46,5,12],[58,5,12],[68,15,11],[27,30,8],[73,30,8],[52,22,8],[40,26,6],[24,45,6],[76,45,6],[23,56,5.5],[77,56,5.5],[25,66,5],[75,66,5]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+hc+'"/>').join("")+[[46,2,3.6],[58,2,3.6],[34,12,3],[68,12,3]].map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+lt+'" opacity=".55"/>').join("");
     case "afro": return '<path d="M25 46 Q26 26 50 25 Q74 26 75 46 Q73 32 50 31 Q27 32 25 46Z" fill="'+hc+'"/><path d="M28 12 Q44 4 62 8 Q44 10 34 20Z" fill="'+lt+'" opacity=".45"/>';
     case "grunge": return '<path d="M23 54 Q19 13 50 13 Q81 13 77 54 L73 41 L71 51 L65 33 L61 45 L56 29 Q50 35 45 29 L41 45 L36 33 L31 49 L28 39Z" fill="'+hc+'"/><path d="M32 20 Q44 14 58 16 Q46 19 38 28Z" fill="'+lt+'" opacity=".55"/>';
     case "lang": return '<path d="M24 52 Q20 14 50 13 Q80 14 76 52 Q75 30 62 25 Q48 34 30 29 Q26 38 24 52Z" fill="'+hc+'"/><path d="M34 19 Q48 13 62 17 Q48 19 40 26Z" fill="'+lt+'" opacity=".6"/>';
