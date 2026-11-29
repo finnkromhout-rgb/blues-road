@@ -105,7 +105,7 @@ main{padding:22px 0 40px}
 .jump button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cs);color:var(--c);font-size:.8rem}
 .jump button.done b{background:var(--good);color:#fff}
 .jump button.jon{border-color:var(--c);background:var(--cs);color:var(--c)}
-.blk{scroll-margin-top:124px}
+.blk{scroll-margin-top:124px} .drill{scroll-margin-top:70px}
 @media (max-width:720px){ .jump{top:0;margin-left:-4px;margin-right:-4px;padding:8px 4px} .jump button{font-size:.78rem;gap:4px;padding:8px 2px} .blk{scroll-margin-top:66px} }
 @media (max-width:380px){ .jump button{font-size:.72rem} .jump button b{width:20px;height:20px} }
 #splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(120% 80% at 50% 30%,#2a2540 0%,#17161d 70%);color:#f2efe8;padding:32px 28px calc(28px + env(safe-area-inset-bottom));text-align:center;cursor:pointer;animation:splashOut .45s ease 3.2s forwards}
@@ -580,7 +580,16 @@ label.ed.cur{background:var(--c-ear-s)}
 .fbwrap{overflow-x:auto;margin:6px 0 8px}
 .fb{display:block;min-width:470px;width:100%;height:auto}
 .fbm{stroke:#fff;stroke-width:1.5}
-.fbm.alt{fill:#9aa3b2} .halsbox{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)} .hcsel{display:flex;flex-wrap:wrap;gap:4px} .hclist{margin:8px 0 0;font-size:.9rem}
+.fbm.alt{fill:#9aa3b2} .fbm.nat{fill:#b8322f} .fbm.acc{fill:#8d93a0} .fbm.hid{fill:#5a4a3a} .fbm.base2{fill:#6c4bd6} .fbm.ok2{fill:#2e9a5a}
+.fbvwrap{display:flex;justify-content:center} svg.fbv{width:100%;max-width:340px;height:auto;touch-action:manipulation} svg.fbv.mini{max-width:180px}
+.dotk{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin:0 2px} .dotk.nat{background:#b8322f} .dotk.acc{background:#8d93a0}
+.octgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px} .octc{border:1.5px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--surface)} .octc b{display:block} .octc span{display:block;font-size:.8rem;color:var(--muted)} .octc p{margin:4px 0 0;font-size:.85rem;font-weight:700}
+.drill{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--surface)}
+.drhd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;margin-bottom:8px}
+.drtgt{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.drtgt .big{font-size:2.6rem;font-weight:900;line-height:1;color:var(--c-fret)} .drtgt .str{font-weight:800;color:var(--muted);font-size:.9rem}
+.drbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0} .drbar i{display:block;height:100%;width:100%;background:var(--c-fret)}
+.drres{border-radius:12px;padding:10px 12px;margin:4px 0 8px;display:flex;flex-direction:column;gap:2px} .drres.ok{background:var(--good-soft)} .drres.no{background:var(--sunk)} .halsbox{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)} .hcsel{display:flex;flex-wrap:wrap;gap:4px} .hclist{margin:8px 0 0;font-size:.9rem}
 .fbm.ok{fill:var(--good)} .fbm.bad{fill:var(--bad)} .fbm.base{fill:var(--c-fret)}
 .notesgen{margin-top:10px}
 .bignotes{display:flex;gap:10px;margin-top:10px}
@@ -2486,45 +2495,45 @@ const TRAINERS = {
    pass:"5 van 6 melodieën goed, op 2 verschillende dagen, waarvan minstens één keer zonder gitaar. Daarna ben je klaar om echte liedjes op gehoor te leren."}
  ]},
  fret: {title:"Leer de hals", video:"jTCyiq5mjn8", steps:[
-  {id:"f1", t:"Het muzikale alfabet", ts:["1:34","Het muzikale alfabet"], tool:{type:"quiz", q:"alfabet", need:10, days:1},
-   do:["Er zijn 7 natuurlijke noten: A B C D E F G, daarna begint het weer bij A.","Tussen twee natuurlijke noten zitten 2 fretten, behalve B→C en E→F: daar is het 1 fret.","De 12e fret is dezelfde noot als de open snaar, een octaaf hoger."],
-   pass:"10 van 10 in de quiz hieronder."},
-  {id:"f2", t:"Lage E-snaar (= hoge e)", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[0], need:9, days:2},
-   do:["Speel de snaar op en neer en zeg de noten hardop: E F G A B C D E.","Dat zijn fret 0, 1, 3, 5, 7, 8, 10, 12. Op fret 12 moet je weer op E uitkomen.","Kies daarna in je hoofd een willekeurige noot en zoek hem op.","Doe dan de quiz: tik de noot aan op de snaar."],
-   pass:"9 van 10 goed in de quiz, op 2 verschillende dagen. Je kent nu ook de hoge e-snaar: die is precies hetzelfde."},
-  {id:"f3", t:"A-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[1], need:9, days:2},
-   do:["Zelfde aanpak: op en neer met hardop zeggen: A B C D E F G A.","Fret 0, 2, 3, 5, 7, 8, 10, 12.","Daarna willekeurige noten, en dan de quiz."],
-   pass:"9 van 10 goed op 2 verschillende dagen. Met de E- en A-snaar vind je nu de grondtoon van bijna elk akkoord."},
-  {id:"f4", t:"Octaafvormen", ts:["4:45","Octaafvormen"], tool:{type:"quiz", q:"octaaf", need:9, days:2},
-   do:["Lage E of A-snaar: 2 fretten omhoog, 2 snaren verder = dezelfde noot, een octaaf hoger.","D- of G-snaar: 3 fretten omhoog, 2 snaren verder (de B-snaar verspringt).","A- of D-snaar: 2 fretten terug, 3 snaren verder.","Lage E: zelfde fret op de hoge e = twee octaven hoger.","Hiermee vind je elke noot op de D-, G- en B-snaar via de E- en A-snaar."],
+  {id:"f1", t:"Het muzikale alfabet", ts:["1:34","Het muzikale alfabet"], cards:["spiek"], spiekOpen:true, tool:{type:"quiz", q:"alfabet", need:10, days:1},
+   do:["Er zijn 12 noten: A A♯ B C C♯ D D♯ E F F♯ G G♯, daarna begint het weer bij A (een octaaf hoger).","Tussen B en C en tussen E en F zit niets: daar is de stap maar 1 fret. Overal anders is het 2 fretten van natuurlijke noot naar natuurlijke noot.","Je ankerpunten: de open snaren (E A D G B E) en fret 12, waar precies dezelfde noten terugkomen.","Bekijk de spiekkaart hieronder: rood zijn de natuurlijke noten, grijs de kruizen. Zet 'Test jezelf' aan en tik op de rondjes om te raden."],
+   pass:"10 van 10 in de quiz."},
+  {id:"f2", t:"Lage E-snaar (= hoge e)", ts:["7:31","Oefening 1"], cards:["spiek"], spiekStr:0, drill:{kinds:["ladder"], s:0, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[0], need:9, days:2},
+   do:["Oefening 1 uit de video: speel de snaar op en neer en zeg elke noot hardop: E F G A B C D E. Alleen de natuurlijke noten.","Doe dat hieronder bij 'Op tempo': de app tikt op 40 bpm en jij tikt bij elke tik de volgende noot aan. Met gitaar: speel hem tegelijk mee.","Kom je op fret 12 niet op E uit, dan ging er onderweg iets mis.","Daarna willekeurige noten: doe de quiz."],
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen. De hoge e-snaar ken je dan meteen ook."},
+  {id:"f3", t:"A-snaar", ts:["7:31","Oefening 1"], cards:["spiek"], spiekStr:1, drill:{kinds:["ladder"], s:1, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[1], need:9, days:2},
+   do:["Op en neer met hardop zeggen: A B C D E F G A.","Eerst de ladder op tempo, daarna de quiz met willekeurige noten.","Met de E- en A-snaar vind je de grondtoon van bijna elk akkoord."],
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen."},
+  {id:"f4", t:"Octaaf-shortcuts", ts:["4:45","Octave shape shortcuts"], cards:["octaaf","spiek"], octOpen:true, tool:{type:"quiz", q:"octaaf", need:9, days:2},
+   do:["Met vier vormen vind je dezelfde noot een octaaf hoger (of lager: doe de vorm achterstevoren). Bekijk ze in de kaart hieronder.","1. Vanaf de E- of A-snaar: 2 fretten omhoog, 2 snaren verder.","2. Vanaf de D- of G-snaar: 3 fretten omhoog, 2 snaren verder (de B-snaar verschuift alles 1 fret).","3. Vanaf de A- of D-snaar: 2 fretten terug, 3 snaren verder.","4. Lage E en hoge e: zelfde fret, twee octaven verschil.","Zo vind je elke noot op de D-, G- en B-snaar via de E- en A-snaar die je al kent."],
    pass:"9 van 10 goed op 2 verschillende dagen."},
-  {id:"f5", t:"D-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[2], need:9, days:2},
-   do:["Op en neer met hardop zeggen: D E F G A B C D.","Lastig? Vind de noot op de lage E en gebruik de octaafvorm (2 omhoog, 2 snaren verder)."],
-   pass:"9 van 10 goed op 2 verschillende dagen."},
-  {id:"f6", t:"G-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[3], need:9, days:2},
-   do:["Op en neer met hardop zeggen: G A B C D E F G.","Hulp: octaafvorm vanaf de A-snaar (2 omhoog, 2 snaren verder)."],
-   pass:"9 van 10 goed op 2 verschillende dagen."},
-  {id:"f7", t:"B-snaar", ts:["7:31","Oefening 1"], tool:{type:"quiz", q:"zoek", strings:[4], need:9, days:2},
-   do:["Op en neer met hardop zeggen: B C D E F G A B.","Hulp: octaafvorm vanaf de D-snaar (3 omhoog, 2 snaren verder)."],
-   pass:"9 van 10 goed op 2 verschillende dagen. Je kent nu alle snaren!"},
-  {id:"f8", t:"Eén noot op alle snaren", ts:["10:50","Oefening 2"], tool:{type:"quiz", q:"alle", need:4, days:2, metro:40},
-   do:["Kies een noot, bijvoorbeeld A. Zet de metronoom op 40.","Speel bij elke tik die noot op de volgende snaar, van de lage E naar de hoge e, en terug. Zeg hem hardop.","Sla open snaren over; gebruik fret 1 tot 12.","Doe dit met alle 7 noten, in willekeurige volgorde."],
-   pass:"In de quiz alle plekken van een noot vinden met hooguit 1 fout, 4 van 5 keer, op 2 dagen. En met de gitaar: één noot op alle snaren op 40 bpm."},
-  {id:"f9", t:"Een frase van drie noten", ts:["12:42","Oefening 2A"], tool:{type:"notes", n:1, metro:40},
-   do:["Neem een startnoot, bijvoorbeeld A, en speel A-B-C op elke snaar.","Zo zie je hoe hetzelfde loopje op veel plekken op de hals ligt.","Metronoom op 40, en zeg de noten hardop."],
-   pass:"Een frase van drie noten op alle snaren, heen en terug op 40 bpm, voor drie verschillende startnoten."},
-  {id:"f10", t:"Twee willekeurige noten", ts:["13:21","Oefening 3 en 3A"], tool:{type:"notes", n:2, metro:40},
-   do:["Laat de app twee noten kiezen.","3: speel beide noten op elke snaar, van de lage E naar de hoge e, en terug.","3A: wissel af: noot 1 op de E, noot 2 op de A, noot 1 op de D, enzovoort."],
-   pass:"Beide varianten op 40 bpm zonder te stoppen, met drie verschillende paren."},
-  {id:"f11", t:"Drie willekeurige noten", ts:["14:48","Oefening 4 en 4A"], tool:{type:"notes", n:3, metro:40},
-   do:["Hetzelfde als stap 10, maar met drie noten.","4: alle drie op elke snaar. 4A: om de beurt per snaar."],
-   pass:"Beide varianten op 40 bpm zonder te stoppen."},
-  {id:"f12", t:"De octaafroute", ts:["16:08","Oefening 5"], tool:{type:"metro", bpm:40},
-   do:["Kies een noot ergens in het midden van de hals.","Spring met de octaafvormen omhoog over de hals, en weer terug.","Kom je bij de hoge e, spring dan naar de lage E op dezelfde fret.","Zeg de noot steeds hardop."],
-   pass:"De route heen en terug op 40 bpm, met drie verschillende noten."},
-  {id:"f13", t:"Kruizen, mollen en tempo", ts:["15:52","Daarna"], tool:{type:"quiz", q:"naam", strings:[0,1,2,3,4,5], sharps:true, need:9, days:2},
-   do:["Herhaal de oefeningen, nu met kruizen en mollen (een kruis = 1 fret hoger, een mol = 1 fret lager).","Zet de metronoom steeds iets sneller.","Daarna: af en toe even herhalen zodat je het niet kwijtraakt."],
-   pass:"9 van 10 goed bij 'noem de noot' over de hele hals, op 2 dagen. Dan ken je de hals!"}
+  {id:"f5", t:"D-snaar", ts:["7:31","Oefening 1"], cards:["spiek","octaaf"], spiekStr:2, drill:{kinds:["ladder"], s:2, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[2], need:9, days:2},
+   do:["Op en neer met hardop zeggen: D E F G A B C D.","Lastig? Zoek de noot op de lage E en gebruik shortcut 1 (2 omhoog, 2 snaren verder)."],
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen."},
+  {id:"f6", t:"G-snaar", ts:["7:31","Oefening 1"], cards:["spiek","octaaf"], spiekStr:3, drill:{kinds:["ladder"], s:3, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[3], need:9, days:2},
+   do:["Op en neer met hardop zeggen: G A B C D E F G.","Hulp: shortcut 1 vanaf de A-snaar (2 omhoog, 2 snaren verder)."],
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen."},
+  {id:"f7", t:"B-snaar", ts:["7:31","Oefening 1"], cards:["spiek","octaaf"], spiekStr:4, drill:{kinds:["ladder"], s:4, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[4], need:9, days:2},
+   do:["Op en neer met hardop zeggen: B C D E F G A B.","Hulp: shortcut 2 vanaf de D-snaar (3 omhoog, 2 snaren verder)."],
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen. Je kent nu alle snaren!"},
+  {id:"f8", t:"Eén noot op alle snaren", ts:["10:50","Oefening 2"], cards:["octaaf","spiek"], drill:{kinds:["noot"], goal:40, days:2},
+   do:["Oefening 2: de app kiest een noot. Vind hem op elke snaar, van de lage E naar de hoge e en weer terug. Eén noot per tik.","Open snaren tellen niet mee: gebruik fret 1 tot 12.","Zeg de noot hardop bij elke tik. Te snel? Zet hem op 'Zonder tijd' om eerst te oefenen.","Tip: gebruik de octaaf-shortcuts om van snaar naar snaar te springen."],
+   pass:"Een ronde op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f9", t:"Een frase van drie noten", ts:["12:42","Oefening 2A"], cards:["spiek"], drill:{kinds:["frase"], goal:40, days:2},
+   do:["Oefening 2A: de app kiest een startnoot, bijvoorbeeld A. Speel A-B-C op elke snaar, van laag naar hoog.","Zo zie je hoe hetzelfde loopje op heel veel plekken op de hals ligt."],
+   pass:"Een ronde op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f10", t:"Twee willekeurige noten", ts:["13:21","Oefening 3 en 3A"], cards:["spiek"], drill:{kinds:["twee","tweeA"], goal:40, days:2},
+   do:["Oefening 3: de app kiest twee noten. Vind beide noten op elke snaar, van de lage E naar de hoge e.","Oefening 3A: wissel af: noot 1 op de E, noot 2 op de A, noot 1 op de D, enzovoort, en weer terug."],
+   pass:"Beide varianten minstens één keer op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f11", t:"Drie willekeurige noten", ts:["14:48","Oefening 4 en 4A"], cards:["spiek"], drill:{kinds:["drie","drieA"], goal:40, days:2},
+   do:["Oefening 4: hetzelfde, maar met drie noten op elke snaar.","Oefening 4A: om de beurt: noot 1, 2, 3 op steeds de volgende snaar, en weer terug."],
+   pass:"Beide varianten minstens één keer op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f12", t:"De octaafroute", ts:["16:08","Oefening 5"], cards:["octaaf"], octOpen:true, drill:{kinds:["octroute"], goal:40, days:2},
+   do:["Oefening 5: begin op een noot in het midden van de hals en spring met de octaaf-shortcuts steeds naar de volgende plek van dezelfde noot.","Op de hoge e: spring naar de lage E op dezelfde fret. Op de B-snaar: shortcut 3 achterstevoren (2 fretten omhoog, terug naar de A-snaar).","Kom je bovenaan de hals, dan keer je om en ga je terug.","Onder het doel staat steeds welke shortcut je nodig hebt."],
+   pass:"De route op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f13", t:"Kruizen, mollen en sneller", ts:["15:52","Daarna"], cards:["spiek"], drill:{kinds:["noot#"], goal:50, days:2}, tool:{type:"quiz", q:"naam", strings:[0,1,2,3,4,5], sharps:true, need:9, days:2},
+   do:["Nu ook met kruizen en mollen: een kruis is 1 fret hoger, een mol 1 fret lager (C♯ = D♭).","Doe oefening 2 met alle 12 noten, en zet het tempo steeds iets hoger.","Daarna: af en toe even herhalen zodat je het niet kwijtraakt."],
+   pass:"Oefening 2 met kruizen op 50 bpm met hooguit 1 fout, en 9 van 10 bij 'noem de noot', op 2 verschillende dagen. Dan heb je de hals echt in je vingers!"}
  ]}
 };
 const OPENM = [40,45,50,55,59,64], STRN = ["lage E","A","D","G","B","hoge e"], NATS = ["C","D","E","F","G","A","B"];
@@ -2550,7 +2559,7 @@ function tpoRuns(step){ return results("tpo:"+step.id+":"); }
 function tpoBest(step){ const q = step.tool, rs = tpoRuns(step); if(!rs.length) return null; return rs.reduce((a,r)=> q.lower ? Math.min(a,r.v) : Math.max(a,r.v), q.lower ? 999 : 0); }
 function tpoHit(step){ const q = step.tool; return new Set(tpoRuns(step).filter(r => q.lower ? r.v<=q.goal : r.v>=q.goal).map(r=>dkey(new Date(r.t)))).size; }
 function trStats(id, need){ return statsFor("trq:"+id+":", need); }
-function trPassed(step){ const q = step.tool; if(q && q.goal) return tpoHit(step) >= (q.days||1); if(!q || q.type!=="quiz") return false; const st = trStats(step.id, q.need); const days = new Set(results("trq:"+step.id+":").filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))); if(q.nogtr && !results("trq:"+step.id+":").some(r=>r.v>=q.need && r.g===0)) return false; return days.size >= (q.days||1); }
+function trPassed(step){ if(step.drill && !drPassed(step)) return false; const q = step.tool; if(!q) return !!step.drill; if(q && q.goal) return tpoHit(step) >= (q.days||1); if(q.type!=="quiz") return false; const st = trStats(step.id, q.need); const days = new Set(results("trq:"+step.id+":").filter(r=>r.v>=q.need).map(r=>dkey(new Date(r.t)))); if(q.nogtr && !results("trq:"+step.id+":").some(r=>r.v>=q.need && r.g===0)) return false; return days.size >= (q.days||1); }
 function trProgressLine(step){
   const q = step.tool;
   if(q && q.goal){ const need = q.days||1, hit = Math.min(tpoHit(step), need), best = tpoBest(step), from = q.bpm, pct = best==null ? 0 : Math.max(0, Math.min(100, (q.lower ? (from-best)/(from-q.goal) : (best-from)/(q.goal-from))*100));
@@ -2579,6 +2588,146 @@ function fbSvg(strings, marks, opt){
   for(let f=0; f<=F; f+=1) if(f%3===0 || f===12 || f===5 || f===7) s += '<text x="'+(x0+(f+0.5)*w)+'" y="'+(H-3)+'" text-anchor="middle" font-size="9" fill="var(--muted)">'+f+'</text>';
   return s + '</svg>';
 }
+
+/* ---------------- Leer de hals: verticale hals, spiekkaart, shortcuts en oefeningen op tempo ---------------- */
+const NAMESB = ["C","D♭","D","E♭","E","F","G♭","G","A♭","A","B♭","B"];
+const isNatPc = pc => [0,2,4,5,7,9,11].includes(pc);
+const pcOf = (st,f) => (OPENM[st]+f)%12;
+function fbVert(marks, opt){
+  opt = opt || {}; const from = opt.from||0, to = opt.to==null ? 12 : opt.to, w = opt.w||44, h = opt.h||34, x0 = opt.x0==null ? 30 : opt.x0, y0 = 22, n = to-from+1;
+  const W = x0 + 6*w + 6, H = y0 + n*h + 6, X = st => x0 + (st+0.5)*w, Y = f => y0 + (f-from+0.5)*h;
+  let g = '<svg viewBox="0 0 '+W+' '+H+'" class="fbv'+(opt.cls?' '+opt.cls:'')+'" role="group" aria-label="Hals">';
+  const top = from===0 ? y0 + h : y0;
+  g += '<rect x="'+(x0+w*0.1)+'" y="'+top+'" width="'+(w*5.8)+'" height="'+(H-6-top)+'" rx="3" fill="#b98a55"/>';
+  if(opt.band!=null) g += '<rect x="'+(X(opt.band)-w/2)+'" y="'+(y0-4)+'" width="'+w+'" height="'+(H-y0)+'" rx="8" fill="var(--c-fret)" opacity=".16"/>';
+  [3,5,7,9,15].forEach(f => { if(f>from && f<=to) g += '<circle cx="'+(x0+3*w)+'" cy="'+Y(f)+'" r="5" fill="#f2efe8" opacity=".85"/>'; });
+  if(12>from && 12<=to) g += '<circle cx="'+(x0+2*w)+'" cy="'+Y(12)+'" r="5" fill="#f2efe8" opacity=".85"/><circle cx="'+(x0+4*w)+'" cy="'+Y(12)+'" r="5" fill="#f2efe8" opacity=".85"/>';
+  for(let f=Math.max(from,1); f<=to; f++) g += '<line x1="'+(x0+w*0.1)+'" y1="'+(y0+(f-from+1)*h)+'" x2="'+(x0+w*5.9)+'" y2="'+(y0+(f-from+1)*h)+'" stroke="#8a8f98" stroke-width="1.4"/>';
+  if(from===0) g += '<rect x="'+(x0+w*0.1)+'" y="'+(y0+h-4)+'" width="'+(w*5.8)+'" height="6" rx="2" fill="#2b2b2b"/>';
+  for(let st=0; st<6; st++){ g += '<line x1="'+X(st)+'" y1="'+top+'" x2="'+X(st)+'" y2="'+(H-6)+'" stroke="#ece6da" stroke-width="'+(2.6-st*0.32)+'"/><text x="'+X(st)+'" y="'+(y0-7)+'" text-anchor="middle" font-size="11" font-weight="800" fill="var(--muted)">'+["E","A","D","G","B","e"][st]+'</text>'; }
+  if(!opt.nonum) for(let f=from; f<=to; f++) if(f===0 || f%2===1 || f===12) g += '<text x="'+(x0-8)+'" y="'+(Y(f)+4)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+f+'</text>';
+  (opt.lines||[]).forEach(([a,b]) => { const [s1,f1] = a.split(",").map(Number), [s2,f2] = b.split(",").map(Number); g += '<line x1="'+X(s1)+'" y1="'+Y(f1)+'" x2="'+X(s2)+'" y2="'+Y(f2)+'" stroke="var(--c-fret)" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>'; });
+  for(let st=0; st<6; st++) for(let f=from; f<=to; f++){ const m = marks && marks[st+","+f], cx = X(st), cy = Y(f), r = Math.min(w,h)*0.4;
+    if(m) g += '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbm '+m.c+'"/>'+(m.l!=null?'<text x="'+cx+'" y="'+(cy+r*0.33)+'" text-anchor="middle" font-size="'+(m.l.length>2?r*0.75:r*0.9)+'" font-weight="800" fill="#fff" pointer-events="none">'+m.l+'</text>':'');
+    if(opt.click) g += '<rect x="'+(cx-w/2)+'" y="'+(cy-h/2)+'" width="'+w+'" height="'+h+'" fill="transparent" data-'+opt.click+'="'+st+','+f+'" style="cursor:pointer"/>'; }
+  return g + '</svg>';
+}
+/* spiekkaart */
+let spiek = {acc:"#", nat:false, test:false, seen:{}};
+function spiekHtml(step){
+  const band = step && step.spiekStr!=null ? step.spiekStr : null, marks = {};
+  for(let st=0; st<6; st++) for(let f=0; f<=12; f++){ const pc = pcOf(st,f), nat = isNatPc(pc); if(spiek.nat && !nat) continue;
+    const nm = (spiek.acc==="#" ? NAMES : NAMESB)[pc], hid = spiek.test && !spiek.seen[st+","+f];
+    marks[st+","+f] = {c: hid ? "hid" : nat ? "nat" : "acc", l: hid ? "?" : nm}; }
+  const o = step && step.spiekOpen;
+  return '<details class="tool spiek"'+(o?' open':'')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg></span><span>Spiekkaart <small>· alle noten op de hals</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<div class="seg hcsel"><button type="button" aria-pressed="'+(spiek.acc==="#")+'" data-spk="acc:#">Kruizen ♯</button><button type="button" aria-pressed="'+(spiek.acc==="b")+'" data-spk="acc:b">Mollen ♭</button><button type="button" aria-pressed="'+spiek.nat+'" data-spk="nat">Alleen natuurlijke</button><button type="button" aria-pressed="'+spiek.test+'" data-spk="test">Test jezelf</button></div>'+
+    '<p class="hint" style="margin:8px 0">'+(spiek.test ? 'Raad de noot en tik op een rondje om hem te zien. <button type="button" class="linkbtn" data-spk="reset">Alles weer verbergen</button>' : '<span class="dotk nat"></span> natuurlijke noten · <span class="dotk acc"></span> kruizen en mollen. Na fret 12 begint alles opnieuw, een octaaf hoger.')+'</p>'+
+    '<div class="fbvwrap">'+fbVert(marks, {band, click: spiek.test ? "spk" : null})+'</div></div></details>';
+}
+/* octaaf-shortcuts */
+const OCTS = [
+  {n:"1", t:"E- of A-snaar", d:"2 fretten omhoog, 2 snaren verder", a:"0,5", b:"2,7", a2:"1,3", b2:"3,5"},
+  {n:"2", t:"D- of G-snaar", d:"3 fretten omhoog, 2 snaren verder", a:"2,5", b:"4,8", a2:"3,2", b2:"5,5"},
+  {n:"3", t:"A- of D-snaar", d:"2 fretten terug, 3 snaren verder", a:"1,3", b:"4,1", a2:"2,5", b2:"5,3"},
+  {n:"4", t:"Lage E → hoge e", d:"zelfde fret, 2 octaven hoger", a:"0,5", b:"5,5"}
+];
+function octHtml(step){
+  const card = o => { const nm = p => { const [st,f] = p.split(",").map(Number); return NAMES[pcOf(st,f)]; }, marks = {}; marks[o.a] = {c:"base", l:nm(o.a)}; marks[o.b] = {c:"ok", l:nm(o.b)}; const lines = [[o.a,o.b]];
+    if(o.a2){ marks[o.a2] = {c:"base2", l:nm(o.a2)}; marks[o.b2] = {c:"ok2", l:nm(o.b2)}; lines.push([o.a2,o.b2]); }
+    return '<div class="octc"><b>Shortcut '+o.n+'</b><span>'+o.t+'</span>'+fbVert(marks, {from:0, to:9, w:26, h:22, x0:18, lines, nonum:true, cls:"mini"})+'<p>'+o.d+'</p></div>'; };
+  return '<details class="tool octs"'+(step && step.octOpen?' open':'')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg></span><span>Octaaf-shortcuts <small>· dezelfde noot, een octaaf verder</small></span><span class="chev">▶</span></summary><div class="toolb"><div class="octgrid">'+OCTS.map(card).join("")+'</div><p class="hint" style="margin:8px 0 0">Elke shortcut werkt ook achterstevoren: dan vind je dezelfde noot een octaaf lager.</p></div></details>';
+}
+/* oefeningen op tempo */
+const DRN = {ladder:"Op en neer langs de snaar", noot:"Eén noot op alle snaren", "noot#":"Eén noot op alle snaren (ook ♯)", frase:"Frase van 3 noten", twee:"Beide noten per snaar", tweeA:"Om de beurt", drie:"Alle drie per snaar", drieA:"Om de beurt", octroute:"Octaafroute"};
+const ALPHA = ["A","B","C","D","E","F","G"], PCN = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+let dr = null, drBpm = {}, drMode = {}, drKind = {};
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function drTargets(step, kind){
+  const T = [], down = [0,1,2,3,4,5], back = [4,3,2,1,0];
+  const pickN = (k, ex) => { const a = ALPHA.filter(x => !(ex||[]).includes(x)).sort(()=>Math.random()-0.5); return a.slice(0,k); };
+  if(kind==="ladder"){ const st = step.drill.s, up = []; for(let f=0; f<=12; f++) if(isNatPc(pcOf(st,f))) up.push(f); up.concat(up.slice(0,-1).reverse()).forEach(f => T.push({s:st, pos:st+","+f, pc:pcOf(st,f)})); return {T, info:"Snaar "+["lage E","A","D","G","B","hoge e"][st]+": omhoog tot fret 12 en weer terug."}; }
+  if(kind==="noot" || kind==="noot#"){ const pc = kind==="noot#" ? Math.floor(Math.random()*12) : PCN[rnd(ALPHA)]; down.concat(back).forEach(st => T.push({s:st, pc, min:1})); return {T, info:"Noot "+NAMES[pc]+(NAMES[pc].length>1?" (= "+NAMESB[pc]+")":"")+": op elke snaar, fret 1 tot 12."}; }
+  if(kind==="frase"){ const a = ALPHA.indexOf(rnd(ALPHA)), ph = [0,1,2].map(k => ALPHA[(a+k)%7]); down.forEach(st => ph.forEach(nm => T.push({s:st, pc:PCN[nm], min:1}))); return {T, info:"Frase "+ph.join("-")+" op elke snaar."}; }
+  if(kind==="twee" || kind==="drie"){ const ns = pickN(kind==="twee"?2:3); down.forEach(st => ns.forEach(nm => T.push({s:st, pc:PCN[nm], min:1}))); return {T, info:"Noten "+ns.join(", ")+": allemaal op elke snaar."}; }
+  if(kind==="tweeA" || kind==="drieA"){ const ns = pickN(kind==="tweeA"?2:3); down.concat(back).forEach((st,k) => T.push({s:st, pc:PCN[ns[k%ns.length]], min:1})); return {T, info:"Noten "+ns.join(", ")+": om de beurt, steeds de volgende snaar."}; }
+  if(kind==="octroute"){ let st = rnd([0,1,2]), f = 3+Math.floor(Math.random()*4), dir = 1; const pc = pcOf(st,f); T.push({s:st, pos:st+","+f, pc, start:true});
+    const UP = {0:[2,2,"Shortcut 1: 2 omhoog, 2 snaren verder"],1:[3,2,"Shortcut 1: 2 omhoog, 2 snaren verder"],2:[4,3,"Shortcut 2: 3 omhoog, 2 snaren verder"],3:[5,3,"Shortcut 2: 3 omhoog, 2 snaren verder"],4:[1,2,"Shortcut 3 achterstevoren: 2 omhoog, terug naar de A-snaar"],5:[0,0,"Shortcut 4: zelfde fret op de lage E"]};
+    const DN = {2:[0,-2,"Shortcut 1 achterstevoren: 2 terug, 2 snaren lager"],3:[1,-2,"Shortcut 1 achterstevoren: 2 terug, 2 snaren lager"],4:[2,-3,"Shortcut 2 achterstevoren: 3 terug, 2 snaren lager"],5:[3,-3,"Shortcut 2 achterstevoren: 3 terug, 2 snaren lager"],1:[4,-2,"Shortcut 3: 2 terug, 3 snaren verder"],0:[5,0,"Shortcut 4: zelfde fret op de hoge e"]};
+    for(let k=0; k<10; k++){ let m = (dir>0 ? UP : DN)[st]; if(f+m[1] > 12 || f+m[1] < 0){ dir = -dir; m = (dir>0 ? UP : DN)[st]; } if(f+m[1] > 12 || f+m[1] < 0) break; st = m[0]; f = f+m[1]; T.push({s:st, pos:st+","+f, pc, hint:m[2]}); }
+    return {T, info:"Noot "+NAMES[pc]+": spring met de shortcuts over de hals."}; }
+  return {T, info:""};
+}
+function drOk(t, st, f){ if(t.pos) return t.pos===st+","+f; return st===t.s && f>=(t.min||0) && f<=12 && pcOf(st,f)===t.pc; }
+function drSol(t){ if(t.pos) return t.pos; for(let f=(t.min||0); f<=12; f++) if(pcOf(t.s,f)===t.pc) return t.s+","+f; return null; }
+function drStart(id, kind){
+  const step = findTr(id); if(!ensureAudio()) return; if(metro) metroToggle();
+  const g = drTargets(step, kind), tempo = (drMode[id]||"tempo")==="tempo", bpm = drBpm[id] || drDefBpm(step);
+  dr && clearTimeout(dr.to); dr = {step:id, kind, T:g.T, info:g.info, i:0, tempo, bpm, miss:0, missed:{}, marks:{}, bad:null, phase:"intro", t:Date.now()};
+  if(g.T[0] && g.T[0].start){ dr.marks[g.T[0].pos] = {c:"base", l:NAMES[g.T[0].pc]}; dr.i = 1; }
+  if(tempo){ dr.phase = "count"; const beat = 60/bpm, t0 = AC.currentTime+0.1; for(let k=0;k<4;k++) tone(k===0?1760:1320, t0+k*beat, 0.05, 0.14, "square"); dr.count = 4; drRender(); const tick = () => { if(!dr || dr.phase!=="count") return; dr.count--; if(dr.count<=0){ dr.phase = "run"; drActivate(); } else { drRender(); dr.to = setTimeout(tick, beat*1000); } }; dr.to = setTimeout(tick, beat*1000); }
+  else { dr.phase = "run"; drActivate(); }
+  setTimeout(() => { const el = $("drBox-"+id); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }, 60);
+}
+function drDefBpm(step){ const rs = drRuns(step).filter(r=>r.ok).map(r=>r.v); return rs.length ? Math.max(...rs) : step.drill.goal; }
+function drActivate(){
+  if(!dr) return; clearTimeout(dr.to); dr.bad = null; drRender();
+  if(dr.tempo){ const ms = 60000/dr.bpm; tone(1320, AC.currentTime+0.01, 0.04, 0.1, "square"); const bar = $("drBar"); if(bar){ bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = "width "+ms+"ms linear"; bar.style.width = "0%"; }
+    dr.to = setTimeout(() => { if(!dr) return; const t = dr.T[dr.i]; if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } const sp = drSol(t); if(sp) dr.marks[sp] = {c:"alt", l:NAMES[t.pc]}; sfx("bad"); drNext(); }, ms); }
+}
+function drNext(){ dr.i++; if(dr.i >= dr.T.length) drFinish(); else drActivate(); }
+function drTap(st, f){
+  if(!dr || dr.phase!=="run") return; const t = dr.T[dr.i];
+  if(drOk(t, st, f)){ clearTimeout(dr.to); dr.marks[st+","+f] = {c:"ok", l:NAMES[t.pc]}; pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); drNext(); }
+  else { if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } dr.bad = st+","+f; sfx("bad"); drRender(); }
+}
+function drRuns(step){ const out = []; for(const k in state.done){ if(!k.startsWith("trd:"+step.id+":")) continue; const r = state.done[k]; if(!r || !r.on) continue; out.push({kind:k.split(":")[2], v:r.v||0, ok:(r.v||0) >= step.drill.goal, t:r.t}); } return out; }
+function drPassed(step){ const d = step.drill; if(!d) return true; const rs = drRuns(step), ok = rs.filter(r=>r.ok); if(!d.kinds.every(k => ok.some(r=>r.kind===k))) return false; return new Set(ok.map(r=>dkey(new Date(r.t)))).size >= (d.days||1); }
+function drFinish(){
+  const step = findTr(dr.step), good = dr.miss <= 1, t = Date.now();
+  if(dr.tempo) state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v: good ? dr.bpm : 0};
+  else state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v:0, free:true};
+  save(); logEv({k:"dr", id:step.id, kind:dr.kind, ok:good, bpm:dr.bpm, tempo:dr.tempo});
+  dr.phase = "done"; dr.good = good; const passed = !trDone(step.id) && trPassed(step);
+  drRender(); sfx(good ? "cheer" : "nudge");
+  if(passed) setTimeout(() => trMark(step.id, true, true), 900);
+  else addXp(good ? 8 : 3, good ? (dr.tempo ? "Ronde op "+dr.bpm+" bpm gehaald! +8 XP" : "Ronde gehaald! +8 XP") : "Ronde klaar: "+dr.miss+" fouten. +3 XP");
+}
+function drIdle(step){
+  const d = step.drill, id = step.id, kind = d.kinds.includes(drKind[id]) ? drKind[id] : d.kinds[0], mode = drMode[id]||"tempo", bpm = drBpm[id] || drDefBpm(step), rs = drRuns(step);
+  return '<p class="lbl" style="margin:0 0 6px">Oefening op tempo</p>'+
+    (d.kinds.length>1 ? '<div class="seg hcsel" style="margin-bottom:8px">'+d.kinds.map(k => '<button type="button" aria-pressed="'+(k===kind)+'" data-drk="'+id+':'+k+'">'+DRN[k]+(rs.some(r=>r.kind===k && r.ok)?' ✓':'')+'</button>').join("")+'</div>' : '')+
+    '<div class="seg hcsel" style="margin-bottom:8px"><button type="button" aria-pressed="'+(mode==="tempo")+'" data-drm="'+id+':tempo">Op tempo</button><button type="button" aria-pressed="'+(mode==="vrij")+'" data-drm="'+id+':vrij">Zonder tijd</button></div>'+
+    (mode==="tempo" ? '<div class="metro" style="margin:0 0 8px"><span class="lbl" style="margin:0">1 noot per tik</span><button class="seg1" type="button" data-drb="'+id+':-5">−5</button><b class="num">'+bpm+' bpm</b><button class="seg1" type="button" data-drb="'+id+':5">+5</button><span class="hint" style="margin:0">doel '+d.goal+'</span></div>' : '<p class="hint" style="margin:0 0 8px">Zonder tijd telt niet mee voor doorgaan, maar is fijn om eerst rustig te leren.</p>')+
+    '<button class="btn small" type="button" data-drs="'+id+':'+kind+'">▶ Start: '+DRN[kind]+'</button>'+
+    '<p class="hint" style="margin:8px 0 0">Zeg elke noot hardop. Met gitaar: speel hem tegelijk mee. Zonder gitaar: tik hem aan op de hals.</p>';
+}
+function drInner(){
+  const step = findTr(dr.step), t = dr.T[Math.min(dr.i, dr.T.length-1)], marks = Object.assign({}, dr.marks);
+  if(dr.bad && !marks[dr.bad]) marks[dr.bad] = {c:"bad", l:"✕"};
+  const done = dr.phase==="done", nm = t ? NAMES[t.pc] : "";
+  let h = '<div class="drhd"><span class="num">'+Math.min(dr.i+(done?0:1), dr.T.length)+' / '+dr.T.length+'</span><span>'+(dr.tempo?dr.bpm+' bpm':'zonder tijd')+' · fouten: <b>'+dr.miss+'</b></span><button class="linkbtn" type="button" data-drstop="1">stop</button></div>';
+  if(done) h += '<div class="drres '+(dr.good?'ok':'no')+'"><b>'+(dr.good ? 'Gehaald!' : 'Nog niet: '+dr.miss+' fouten')+'</b><span>'+(dr.good ? (dr.tempo ? (dr.bpm>=step.drill.goal ? 'Telt mee voor doorgaan. Durf je 5 bpm sneller?' : 'Nu nog op '+step.drill.goal+' bpm voor het doel.') : 'Probeer hem nu op tempo.') : 'Hooguit 1 fout mag. Iets langzamer of eerst zonder tijd?')+'</span><div class="btnrow" style="margin:8px 0 0"><button class="btn small" type="button" data-drs="'+dr.step+':'+dr.kind+'">Nog eens</button>'+(dr.good&&dr.tempo?'<button class="btn small ghost" type="button" data-drup="'+dr.step+':'+dr.kind+'">+5 bpm en nog eens</button>':'')+'<button class="btn small ghost" type="button" data-drstop="1">Klaar</button></div></div>';
+  else if(dr.phase==="count") h += '<div class="drtgt"><span class="big">'+dr.count+'</span><span>klaar voor de start…</span></div>';
+  else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'');
+  h += '<p class="hint" style="margin:4px 0 6px">'+esc(dr.info)+'</p><div class="fbvwrap">'+fbVert(marks, {band: done ? null : t.s, click: done ? null : "dfb", h:27})+'</div>';
+  return h;
+}
+function drHtml(step){ if(!step.drill) return ""; return '<div class="drill" id="drBox-'+step.id+'">'+(dr && dr.step===step.id ? drInner() : drIdle(step))+'</div>'; }
+function drRender(){ if(!dr) return; const el = $("drBox-"+dr.step); if(el) el.innerHTML = drInner(); }
+function drLine(step){ const d = step.drill; if(!d) return ""; const ok = drRuns(step).filter(r=>r.ok), days = new Set(ok.map(r=>dkey(new Date(r.t)))).size;
+  let dots = '<span class="pdots">'; for(let k=0;k<(d.days||1);k++) dots += '<i class="'+(k<days?'on':'')+'"></i>'; dots += '</span>';
+  return '<div class="passline">'+dots+'<span><b>'+Math.min(days,d.days||1)+'/'+(d.days||1)+' dagen</b> op '+d.goal+' bpm'+(d.kinds.length>1 ? ' · '+d.kinds.map(k => (ok.some(r=>r.kind===k)?'✓ ':'○ ')+DRN[k]).join(' · ') : '')+'</span></div>'; }
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-dfb]"); if(a){ const [st,f] = a.dataset.dfb.split(",").map(Number); drTap(st,f); return; }
+  const k = e.target.closest("[data-drk]"); if(k){ const [id,v] = k.dataset.drk.split(":"); drKind[id] = v; render(); sfx("tap"); return; }
+  const m = e.target.closest("[data-drm]"); if(m){ const [id,v] = m.dataset.drm.split(":"); drMode[id] = v; render(); sfx("tap"); return; }
+  const b = e.target.closest("[data-drb]"); if(b){ const [id,v] = b.dataset.drb.split(":"); const st = findTr(id); drBpm[id] = Math.max(30, Math.min(160, (drBpm[id]||drDefBpm(st)) + (+v))); render(); return; }
+  const s0 = e.target.closest("[data-drs]"); if(s0){ const [id,v] = s0.dataset.drs.split(":"); drStart(id, v); return; }
+  const up = e.target.closest("[data-drup]"); if(up){ const [id,v] = up.dataset.drup.split(":"); drBpm[id] = (dr ? dr.bpm : drDefBpm(findTr(id))) + 5; drStart(id, v); return; }
+  if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } render(); return; }
+  const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ spiek.seen[v] = 1; const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
+});
 /* quiz-motor */
 let tq = null, tqLast = null;
 function tqNew(step, gtr){
@@ -2727,7 +2876,7 @@ function trToolHtml(step){
 function trStepHtml(step, key, state0){
   const T = TRAINERS[key];
   return '<div class="trstep '+state0+'"><div class="trhd"><span class="trdot">'+(state0==="done"?CHECK:'')+'</span><b>'+esc(step.t)+'</b>'+(step.kind&&state0==="cur"?'<span class="pill kind">'+esc(step.kind)+'</span>':'')+(state0==="cur"&&step.ts?'<a class="chip yt" href="'+tlink(T.video, step.ts[0])+'" target="_blank" rel="noopener">'+PLAY+' '+step.ts[0]+'</a>':'')+'</div>'+
-    (state0==="cur" ? '<div class="trbody"><ul class="todo">'+step.do.map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul>'+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+trToolHtml(step)+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
+    (state0==="cur" ? '<div class="trbody"><ul class="todo">'+step.do.map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul>'+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+drHtml(step)+trToolHtml(step)+(step.cards||[]).map(c => c==="spiek" ? spiekHtml(step) : c==="octaaf" ? octHtml(step) : "").join("")+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+drLine(step)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
 }
 function trHtml(key, compact){
   const T = TRAINERS[key], cur = trCur(key), ci = cur ? T.steps.indexOf(cur) : T.steps.length;
@@ -2855,7 +3004,7 @@ function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; 
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
 function autoDayFromToday(){
   const td = today(), has = pre => Object.keys(state.done).some(k => { const r = state.done[k]; return r && r.on && k.startsWith(pre) && dkey(new Date(r.t))===td; });
-  const want = {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
+  const want = {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
   let ch = false; DAYK.forEach(k => { const id = dayId(td, k); if(want[k] && !state.done[id]){ state.done[id] = {on:true, t:Date.now(), auto:true}; ch = true; } });
   if(ch) save(); return ch;
 }
