@@ -128,6 +128,9 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .bobub p{margin:3px 0 0}
 #boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
 #boPop.out{animation:splashOut .3s ease forwards}
+.rignotes g{animation:noteUp 2.4s ease-in-out infinite;opacity:0}
+@keyframes noteUp{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.rignotes g{animation:none;opacity:.8}}
 #iqLv button.lk{opacity:.55}
 .lki{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:-2px;margin-right:3px}
 .tgrp{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
@@ -848,6 +851,7 @@ label.ed.cur{background:var(--c-ear-s)}
   </div>
   <div class="rigcard">
     <div id="rigBox" class="rigbox"></div>
+    <div class="btnrow" style="margin:8px 0 0"><button class="btn small ghost" type="button" id="rigPlay" aria-pressed="false">Gitaar omhangen</button></div>
     <div class="rigbar"><span class="bal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C8 18 4 12 5 8c.5-3 3.5-5 7-5s6.5 2 7 5c1 4-3 10-7 14z"/></svg><b class="num" id="pickBal">0</b> plectrums</span><span class="muted small" id="rigTxt"></span></div>
   </div>
   <details class="tool" style="margin-top:14px">
@@ -2191,7 +2195,7 @@ function drawAmp(L, x, y){
   return "";
 }
 function drawPedal(L, x, y){ return '<rect x="'+(x+3)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+(x+16)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+x+'" y="'+(y-30)+'" width="24" height="30" rx="4" fill="'+L.c+'" stroke="#00000055"/><rect x="'+(x+1.5)+'" y="'+(y-29)+'" width="21" height="2" rx="1" fill="#ffffff" opacity=".25"/><rect x="'+(x+5)+'" y="'+(y-12.5)+'" width="14" height="1.6" rx=".8" fill="#ffffff" opacity=".35"/><circle cx="'+(x+7)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+17)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+12)+'" cy="'+(y-15)+'" r="1.4" fill="#ff3b3b"/><circle cx="'+(x+12)+'" cy="'+(y-7)+'" r="3.6" fill="#cfd3d8" stroke="#888" stroke-width=".6"/>'; }
-function drawFigure(x, y){
+function drawFigure(x, y, held){
   const o = avAll(), t = o.top, TG = gear(t), tk = TG ? TG.look.kind : "", c = TOPC[t] || (TG ? TG.look.c : TOPC.blauw), sk = SKIN[o.skin];
   const P = (d, f, extra) => '<path d="'+d.replace(/([XY])([-+]?\d*\.?\d+)/g, (m,a,n) => a==="X" ? (x+ +n) : (y+ +n))+'" fill="'+f+'"'+(extra||'')+'/>';
   const pants = "#2b3550", pd = shade(pants,-.25), cd = shade(c,-.22);
@@ -2211,12 +2215,25 @@ function drawFigure(x, y){
   if(tk==="hoodie") s += '<path d="M'+(x-12)+' '+(y-100)+' Q'+x+' '+(y-108)+' '+(x+12)+' '+(y-100)+'" stroke="'+shade(c,-.2)+'" stroke-width="6" fill="none"/><line x1="'+(x-4)+'" y1="'+(y-97)+'" x2="'+(x-4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/><line x1="'+(x+4)+'" y1="'+(y-97)+'" x2="'+(x+4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/>';
   if(tk==="tee") s += '<circle cx="'+x+'" cy="'+(y-76)+'" r="7" fill="none" stroke="'+TG.look.c2+'" stroke-width="2"/>';
   if(tk==="leather") s += '<path d="M'+(x-6)+' '+(y-99)+' L'+x+' '+(y-84)+' L'+(x+6)+' '+(y-99)+'" fill="#3a3a3a"/><line x1="'+(x+3)+'" y1="'+(y-84)+'" x2="'+(x+3)+'" y2="'+(y-46)+'" stroke="#8a8a8a" stroke-width="1.4"/>';
+  if(held){
+    // gitaar in de handen: eerst de gitaar, dan de armen eroverheen
+    s += held;
+    const arm = (sx, sy, ex, ey, hx, hy, d) => {
+      s += '<path d="M'+sx+' '+sy+' Q'+(ex+d*2)+' '+(ey-6)+' '+ex+' '+ey+' L'+hx+' '+hy+'" stroke="'+c+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+      s += '<path d="M'+ex+' '+ey+' L'+hx+' '+hy+'" stroke="'+shade(c,-.3)+'" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>';
+      s += '<ellipse cx="'+hx+'" cy="'+hy+'" rx="4.6" ry="4.2" fill="'+sk+'"/>';
+    };
+    arm(x+22, y-94, x+33, y-74, x+40, y-74, 1);   // grijphand op de hals
+    arm(x-22, y-94, x-30, y-70, x-6, y-52, -1);   // aanslaghand bij het klankgat
+    s += '<path d="M'+(x-9)+' '+(y-55)+' l-3 -5" stroke="#f2b134" stroke-width="2.4" stroke-linecap="round"/>';
+  } else {
   // armen: mouwen met elleboog-knik en handjes
-  [-1,1].forEach(d => { const sx = x+d*22, ex = x+d*29, hx = x+d*28;
-    s += '<path d="M'+sx+' '+(y-97)+' Q'+(x+d*30)+' '+(y-95)+' '+(x+d*31)+' '+(y-84)+' L'+(ex+d*1)+' '+(y-60)+' Q'+ex+' '+(y-56)+' '+(ex-d*4)+' '+(y-57)+' L'+(x+d*24)+' '+(y-80)+' Q'+(x+d*23)+' '+(y-88)+' '+(x+d*20)+' '+(y-90)+'Z" fill="'+c+'"/>';
-    s += '<path d="M'+(x+d*24)+' '+(y-80)+' L'+(ex-d*4)+' '+(y-58)+'" stroke="'+shade(c,-.38)+'" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
-    s += '<ellipse cx="'+hx+'" cy="'+(y-52)+'" rx="4.6" ry="5.6" fill="'+sk+'"/><path d="M'+(hx-d*3.6)+' '+(y-54)+' q'+(-d*2.2)+' 2 '+(-d*0.6)+' 5" stroke="'+sk+'" stroke-width="3" stroke-linecap="round" fill="none"/>';
-  });
+    [-1,1].forEach(d => { const sx = x+d*22, ex = x+d*29, hx = x+d*28;
+      s += '<path d="M'+sx+' '+(y-97)+' Q'+(x+d*30)+' '+(y-95)+' '+(x+d*31)+' '+(y-84)+' L'+(ex+d*1)+' '+(y-60)+' Q'+ex+' '+(y-56)+' '+(ex-d*4)+' '+(y-57)+' L'+(x+d*24)+' '+(y-80)+' Q'+(x+d*23)+' '+(y-88)+' '+(x+d*20)+' '+(y-90)+'Z" fill="'+c+'"/>';
+      s += '<path d="M'+(x+d*24)+' '+(y-80)+' L'+(ex-d*4)+' '+(y-58)+'" stroke="'+shade(c,-.38)+'" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
+      s += '<ellipse cx="'+hx+'" cy="'+(y-52)+'" rx="4.6" ry="5.6" fill="'+sk+'"/><path d="M'+(hx-d*3.6)+' '+(y-54)+' q'+(-d*2.2)+' 2 '+(-d*0.6)+' 5" stroke="'+sk+'" stroke-width="3" stroke-linecap="round" fill="none"/>';
+    });
+  }
   s += '<path d="M'+(x-5)+' '+(y-106)+' L'+(x+5)+' '+(y-106)+' L'+(x+6)+' '+(y-99)+' Q'+x+' '+(y-95)+' '+(x-6)+' '+(y-99)+'Z" fill="'+sk+'"/><path d="M'+(x-5)+' '+(y-101)+' Q'+x+' '+(y-98.5)+' '+(x+5)+' '+(y-101)+'" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>';
   s += '<g transform="translate('+(x-31)+','+(y-150)+') scale(.62)">'+headSvg(o)+'</g>';
   if(eqKind("inears").length) s += '<circle cx="'+(x-16)+'" cy="'+(y-116)+'" r="2.6" fill="#d4af37" stroke="#7a5a10" stroke-width=".6"/><path d="M'+(x-16)+' '+(y-113)+' q-3 10 2 16" stroke="#222" stroke-width="1" fill="none"/>';
@@ -2228,19 +2245,30 @@ function rigSvg(){
   s += '<rect width="400" height="220" fill="#0b0b14" opacity=".4"/><rect y="186" width="400" height="34" fill="#000" opacity=".35"/>';
   if(aId) s += '<g>'+drawAmp(gear(aId).look, 22, 196)+'</g>';
   if(eqKind("wireless").length && aId) s += '<rect x="30" y="'+(196-(gear(aId).look.kind==="wall"?150:80))+'" width="18" height="10" rx="2" fill="#333"/><line x1="44" y1="'+(196-(gear(aId).look.kind==="wall"?150:80))+'" x2="48" y2="'+(186-(gear(aId).look.kind==="wall"?150:80))+'" stroke="#333" stroke-width="1.5"/>';
-  // standaard + gitaar
-  s += '<path d="M188 198 L200 168 L212 198" stroke="#111" stroke-width="3" fill="none"/>';
-  const strp = eqKind("strap"); if(strp.length) s += '<path d="M178 70 Q160 130 182 176" stroke="'+strp[strp.length-1].look.c+'" stroke-width="4" fill="none"/>';
-  s += '<g>'+drawGuitar(gL, 200, 186, 0.95)+'</g>';
-  const cp = eqKind("capo"); if(cp.length) s += '<rect x="192" y="47" width="16" height="5" rx="2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>';
-  if(eqKind("tuner").length) s += '<rect x="203" y="23" width="9" height="7" rx="2" fill="#2b2b2b"/><rect x="204.5" y="24.5" width="6" height="4" fill="#9be564"/>';
+  const playing = !!state.rigPlay, strp = eqKind("strap"), cp = eqKind("capo");
+  let held = "";
+  if(playing){
+    // gitaar om: kast bij de heup, hals schuin omhoog naar rechts
+    const gs = 0.56, bx = 324, by = 150;
+    if(strp.length) held += '<path d="M'+(bx-14)+' '+(by+14)+' Q'+(bx-26)+' '+(by-40)+' '+(bx+10)+' '+(by-58)+' Q'+(bx+30)+' '+(by-62)+' '+(bx+36)+' '+(by-34)+'" stroke="'+strp[strp.length-1].look.c+'" stroke-width="3.2" fill="none"/>';
+    held += '<g transform="translate('+bx+' '+by+') rotate(64) translate(0 '+(40*gs)+')">'+drawGuitar(gL, 0, 0, gs)+
+      (cp.length ? '<rect x="-5" y="'+(-147*gs)+'" width="10" height="3" rx="1.2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>' : '')+
+      (eqKind("tuner").length ? '<rect x="-3" y="'+(-182*gs)+'" width="6" height="5" rx="1.2" fill="#2b2b2b"/><rect x="-2" y="'+(-181*gs)+'" width="4" height="3" fill="#9be564"/>' : '')+'</g>';
+  } else {
+    s += '<path d="M188 198 L200 168 L212 198" stroke="#111" stroke-width="3" fill="none"/>';
+    if(strp.length) s += '<path d="M178 70 Q160 130 182 176" stroke="'+strp[strp.length-1].look.c+'" stroke-width="4" fill="none"/>';
+    s += '<g>'+drawGuitar(gL, 200, 186, 0.95)+'</g>';
+    if(cp.length) s += '<rect x="192" y="47" width="16" height="5" rx="2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>';
+    if(eqKind("tuner").length) s += '<rect x="203" y="23" width="9" height="7" rx="2" fill="#2b2b2b"/><rect x="204.5" y="24.5" width="6" height="4" fill="#9be564"/>';
+  }
   // pedalen op de vloer
   const peds = GEAR.filter(g=>g.slot==="pedal" && isEquipped(g.id)).slice(-6);
   if(peds.length){ const w = peds.length*28+10, x0 = 228 - w/2 + 0; if(isEquipped("p7")||peds.length>3) s += '<rect x="'+(x0-6)+'" y="'+(171)+'" width="'+(w+2)+'" height="34" rx="4" fill="#222" opacity=".85"/>'; peds.forEach((p,i)=> s += drawPedal(p.look, x0 + i*28, 202)); }
   // plectrum(s) op de versterker
   eqKind("slide").slice(0,2).forEach((g,i) => { s += '<rect x="'+(160+i*10)+'" y="192" width="6" height="13" rx="2.5" fill="'+g.look.c+'" opacity=".85" stroke="#00000040" stroke-width=".6"/>'; });
   eqKind("pick").slice(0,5).map(g=>g.id).forEach((id,i) => { const c = gear(id).look.c; s += '<path d="M'+(110+i*12)+' 205 l5 -9 l5 9 q-5 4 -10 0z" fill="'+c+'" stroke="#00000055" stroke-width=".6"/>'; });
-  s += '<g>'+drawFigure(330, 200)+'</g>';
+  s += '<g>'+drawFigure(330, 200, held)+'</g>';
+  if(playing) s += '<g class="rignotes" fill="#f2b134">'+[[352,92,0],[366,74,.6],[344,64,1.2]].map(([nx,ny,dl])=>'<g style="animation-delay:'+dl+'s"><circle cx="'+nx+'" cy="'+ny+'" r="3"/><path d="M'+(nx+2.6)+' '+ny+' v-11 l5 2" stroke="#f2b134" stroke-width="1.4" fill="none"/></g>').join('')+'</g>';
   return s + '</svg>';
 }
 function gearIcon(g){
@@ -2271,6 +2299,7 @@ function renderShop(){
   const bal = plectrums(), cv = curVenue();
   $("stPick").querySelector("b").textContent = bal;
   $("rigBox").innerHTML = rigSvg();
+  const rp = $("rigPlay"); if(rp){ rp.setAttribute("aria-pressed", String(!!state.rigPlay)); rp.textContent = state.rigPlay ? "Gitaar op de standaard" : "Gitaar omhangen"; }
   $("pickBal").textContent = bal;
   const eq = ["guitar","amp"].map(s=>equipped(s)).filter(Boolean).map(id=>gear(id).n);
   $("rigTxt").textContent = "Speelt in: "+VENUES[cv].name+" · "+eq.join(" · ");
@@ -3787,6 +3816,7 @@ function nudgeSheet(id){
   });
   $("nudgeTxt").addEventListener("input", e => { if(e.target.value.trim()) d.querySelectorAll("[data-nopt]").forEach(b => b.setAttribute("aria-pressed","false")); });
 }
+document.addEventListener("click", e => { if(e.target.closest("#rigPlay")){ state.rigPlay = !state.rigPlay; save(); renderShop(); sfx(state.rigPlay ? "good" : "tap"); } });
 document.addEventListener("click", e => { const b = e.target.closest("[data-nudge]"); if(b) nudgeSheet(b.dataset.nudge); });
 (function(){ try{ const u = new URL(location.href), n = u.searchParams.get("nudge"); if(n){ u.searchParams.delete("nudge"); history.replaceState(null, "", u.pathname + (u.search||"") + u.hash); const i = n.indexOf("|"); const fid = n.slice(0, i), rest = n.slice(i+1), j = rest.indexOf("|"); setTimeout(() => friendShow(fid, rest.slice(j+1), rest.slice(0, j)), 60); } }catch(e){}
   if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", ev => { if(ev.data && ev.data.nudge){ const n = ev.data.nudge; friendShow(n.fromId, n.msg, n.from); loadBoard(); } }); })();
