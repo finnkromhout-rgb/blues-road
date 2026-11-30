@@ -3416,7 +3416,7 @@ function iqInfo(){
   const el = $("iqInfo"); if(!el) return;
   const st = statsFor("iq:"+iqLevel+":", 12), cur = IVPLAN.find(p=>!isDone(p.id)), test = cur && PASS[cur.id].l===iqLevel;
   el.innerHTML = '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
-    (test ? passLine(cur.id) : (cur ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
+    (test ? passLine(cur.id) : (cur && !(IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id])) ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
     (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKQ+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
 }
 iqLevel = iqDefault(); iqRenderLv();
