@@ -3078,10 +3078,10 @@ const TUNE_NM = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 function pitchMPM(x, sr){
   const n = x.length; let e = 0; for(let i=0;i<n;i++) e += x[i]*x[i];
   const rms = Math.sqrt(e/n); if(rms < 0.006) return {rms, f:0, c:0};
-  const minT = Math.floor(sr/1100), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
-  for(let t=minT; t<=maxT+1; t++){ let a = 0, m = 0; for(let i=0, L=n-t; i<L; i++){ const p = x[i], q = x[i+t]; a += p*q; m += p*p + q*q; } nsdf[t] = m ? 2*a/m : 0; }
+  const minT = Math.floor(sr/1400), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
+  for(let t=1; t<=maxT+1; t++){ let a = 0, m = 0; for(let i=0, L=n-t; i<L; i++){ const p = x[i], q = x[i+t]; a += p*q; m += p*p + q*q; } nsdf[t] = m ? 2*a/m : 0; }
   // pieken na de eerste nuldoorgang
-  let t = minT; while(t <= maxT && nsdf[t] > 0) t++;
+  let t = 1; while(t <= maxT && nsdf[t] > 0) t++; if(t < minT) t = minT;
   const peaks = []; let best = 0;
   for(; t <= maxT; t++){ if(nsdf[t] > 0 && nsdf[t] >= nsdf[t-1] && nsdf[t] >= nsdf[t+1]){ peaks.push(t); if(nsdf[t] > best) best = nsdf[t]; } }
   if(!peaks.length || best < 0.6) return {rms, f:0, c:best};
@@ -3143,8 +3143,8 @@ function tunerOpen(){
   d.innerHTML = '<div class="tpop"><div class="sh" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Stemapparaat</h2><button class="btn small ghost" type="button" id="tunerClose">Sluiten</button></div>'+
     '<p class="muted small" id="tunerMsg" style="margin:4px 0 6px">Speel één snaar en laat hem uitklinken. Houd je telefoon dicht bij de gitaar.</p>'+
     '<div class="tnote"><span id="tnName">–</span><small id="tnOct"></small></div><div id="tnGauge">'+tunerGauge(0,false)+'</div>'+
-    '<p class="tstat" id="tnStat">Luisteren…</p><div class="tstr" id="tnStr">'+TSTR.map((s,i)=>'<span data-ts="'+i+'"><b>'+s[0]+'</b><small>'+s[2]+'</small></span>').join("")+'</div>'+
-    '<p class="muted small" style="margin:8px 0 0">Standaardstemming E A D G B E · A = 440 Hz</p></div>';
+    '<p class="tstat" id="tnStat">Luisteren…</p><p class="lbl" style="margin:0 0 4px">Losse snaren</p><div class="tstr" id="tnStr">'+TSTR.map((s,i)=>'<span data-ts="'+i+'"><b>'+s[0]+'</b><small>'+s[2]+'</small></span>').join("")+'</div>'+
+    '<p class="muted small" style="margin:8px 0 0">Hij herkent alle 12 noten (C, C#, D … B) over de hele hals, van de lage E tot de hoogste fret. Hierboven de losse snaren in standaardstemming · A = 440 Hz</p></div>';
   document.body.appendChild(d);
   const close = () => { if(tunerOff){ tunerOff(); tunerOff = null; } d.remove(); };
   d.addEventListener("click", ev => { if(ev.target===d || ev.target.id==="tunerClose") close(); });
