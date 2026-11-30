@@ -128,6 +128,7 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .bobub p{margin:3px 0 0}
 #boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
 #boPop.out{animation:splashOut .3s ease forwards}
+.tgrp{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
 
 /* samen: leaderboard */
 .tabs button{position:relative}
@@ -763,7 +764,10 @@ label.ed.cur{background:var(--c-ear-s)}
             <div class="tally" id="tally">
               <p class="lbl" style="margin:0 0 6px">Teller · sets van 10 rondes</p>
               <p class="hint" id="tallyHint" style="margin:0 0 8px">Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.</p>
-              <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1" disabled>Gevonden, max. 3 pogingen per noot</button><button class="btn small done" type="button" data-tally="1s" disabled>Gevonden, maar eerst op een andere snaar gezocht</button><button class="btn small ghost" type="button" data-tally="0" disabled>Meer pogingen nodig</button></div>
+              <p class="tgrp">Gelukt, telt als goed</p>
+              <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1p" disabled>Gevonden in 1 poging</button><button class="btn small done" type="button" data-tally="1" disabled>Gevonden, max. 3 pogingen per noot</button><button class="btn small done" type="button" data-tally="1s" disabled>Gevonden, maar eerst op een andere snaar gezocht</button><button class="btn small done" type="button" data-tally="1o" disabled>Goede noot, maar een octaaf te hoog/laag</button><button class="btn small done" type="button" data-tally="1a" disabled>Gevonden, maar vaak opnieuw afgespeeld</button></div>
+              <p class="tgrp">Nog niet gelukt</p>
+              <div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" data-tally="0h" data-multi disabled>Eén noot goed, de rest niet</button><button class="btn small ghost" type="button" data-tally="0" disabled>Meer pogingen nodig</button><button class="btn small ghost" type="button" data-tally="0x" disabled>Niet gevonden, antwoord bekeken</button></div>
               <div class="whybox" id="whyBox" hidden><p class="hint" style="margin:8px 0 6px">Wat ging er mis? (helpt de coach)</p><div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" data-why="richting">Verkeerde kant op</button><button class="btn small ghost" type="button" data-why="afstand">Goede kant, verkeerde afstand</button><button class="btn small ghost" type="button" data-why="neurien">Lastig te neuriën</button><button class="btn small ghost" type="button" data-why="onthouden">Melodie niet onthouden</button><button class="btn small ghost" type="button" data-why="snaar">Bleef op de verkeerde snaar zoeken</button></div></div>
               <div class="tscore" id="tscore"></div>
             </div>
@@ -2450,7 +2454,7 @@ function ivStats(){
   return {by, mode, conf, total: L.length};
 }
 function nsStats(){
-  const L = recent("ns", 200), dist = {klein:{n:0,ok:0}, middel:{n:0,ok:0}, groot:{n:0,ok:0}}, why = {richting:0, afstand:0, neurien:0, onthouden:0, snaar:0};
+  const L = recent("ns", 200), dist = {klein:{n:0,ok:0}, middel:{n:0,ok:0}, groot:{n:0,ok:0}}, why = {richting:0, afstand:0, neurien:0, onthouden:0, snaar:0, octaaf:0, afgespeeld:0, perfect:0, half:0, opgegeven:0};
   L.forEach(e => { const mx = Math.max(...e.d.map(Math.abs)); const b = mx<=2 ? "klein" : mx<=5 ? "middel" : "groot"; dist[b].n++; if(e.ok) dist[b].ok++; if(e.why) why[e.why]++; });
   return {dist, why, total: L.length, ok: L.filter(e=>e.ok).length};
 }
@@ -2481,6 +2485,10 @@ function coachTips(){
     if(fails >= 4 && N.why.richting >= Math.max(3, fails*0.4)) tips.push({p:9, ic:"ear", t:"Bij de noten-speler zoek je vaak de verkeerde kant op.", d:"Eerst de richting goed krijgen scheelt het meest. Een paar minuten hoger-of-lager-training helpt snel.", act:{l:"Hoger of lager? (10 rondes)", v:"dir"}});
     else if(fails >= 4 && N.why.afstand >= Math.max(3, fails*0.4)) tips.push({p:7, ic:"ear", t:"De richting klopt meestal, de afstand nog niet.", d:"Schuif fret voor fret en neurie mee: je hoort het zweven verdwijnen als je goed zit. Gebruik daarna je intervallen: is het een klein stapje (secunde) of een sprong (kwart, kwint)?", act:null});
     else if(recent("ns", 30).filter(e=>e.why==="snaar").length >= 4) tips.push({p:7, ic:"fret", t:"Je zoekt vaak eerst op een andere snaar.", d:"Je oor zit goed, alleen de plek op de hals niet. Zoek de melodie eerst op dezelfde snaar als de startnoot en schuif langs de hals. Pas daarna verplaats je naar een handigere plek. De trainer Intervallen op de hals (blok 2) helpt je om de vormen over de snaren te leren.", act:null});
+    else if(recent("ns", 30).filter(e=>e.why==="octaaf").length >= 4) tips.push({p:6, ic:"ear", t:"Je vindt vaak de goede noot, maar in een andere octaaf.", d:"Je oor hoort de juiste toon, alleen de hoogte nog niet. Vraag je bij elke noot eerst af: klinkt hij hoger of lager dan de startnoot? Zoek hem dan binnen 5 fretten van de startnoot.", act:{l:"Hoger of lager? (10 rondes)", v:"dir"}});
+    else if(recent("ns", 30).filter(e=>e.why==="afgespeeld").length >= 5) tips.push({p:6, ic:"ear", t:"Je laat de melodie vaak opnieuw afspelen.", d:"Prima om te doen, maar train ook je geheugen: luister één keer, zing hem meteen na en zoek dan pas. Kies eventueel een ronde met minder noten.", act:null});
+    else if(N.why.half >= 3) tips.push({p:6, ic:"ear", t:"Vaak lukt de eerste noot wel, de volgende niet.", d:"Zoek de noten één voor één: vind noot 1, speel de melodie opnieuw af en zing alleen de stap naar noot 2. Elke noot is een klein interval vanaf de vorige.", act:null});
+    else if(N.why.opgegeven >= 4) tips.push({p:7, ic:"ear", t:"Je kijkt nogal eens het antwoord.", d:"Geen probleem, maar het werkt beter als je eerst 3 pogingen doet en neuriet. Te moeilijk? Kies een set met minder noten of het kleine bereik.", act:null});
     else if(N.why.onthouden >= 3) tips.push({p:7, ic:"ear", t:"De melodie onthouden gaat soms lastig.", d:"Laat hem 2 à 3 keer afspelen en zing hem mee voordat je gaat zoeken. Lukt het niet in één keer, zoek dan eerst alleen de eerste 2 noten en speel daarna de rest opnieuw af.", act:null});
     else if(N.why.neurien >= 3) tips.push({p:7, ic:"ear", t:"Neuriën gaat soms lastig.", d:"Druk vaker op 'Nog eens' en neurie mee terwijl de noot nog klinkt. Neurie op 'ooo', zacht en in je eigen toonhoogte. Te hoog of te laag? Kies dan het kleine bereik.", act:null});
     const g = N.dist.groot, k = N.dist.klein;
@@ -3446,8 +3454,8 @@ $("nNew").addEventListener("click", () => {
   $("nAns").textContent = ""; tallyBtns(false); $("whyBox").hidden = true; nPlay();
 });
 let sets = {}; try{ sets = JSON.parse(localStorage.getItem("bluesroad.sets")||"{}"); }catch(e){}
-function setCount(n){ nCount = n; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); renderTally(); }
-function tallyBtns(on){ document.querySelectorAll("[data-tally]").forEach(b => b.disabled = !on); $("tallyHint").textContent = on ? "Had je elke noot binnen 3 pogingen? Zocht je eerst op een andere snaar, maar zat je oor goed? Dan telt hij ook als goed." : 'Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.'; }
+function setCount(n){ nCount = n; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); document.querySelectorAll("[data-multi]").forEach(b => b.hidden = n < 2); renderTally(); }
+function tallyBtns(on){ document.querySelectorAll("[data-tally]").forEach(b => { b.disabled = !on; if(b.hasAttribute("data-multi")) b.hidden = nCount < 2; }); $("tallyHint").textContent = on ? "Kies wat het beste past. Zat je oor goed, maar zocht je op een andere snaar of in een andere octaaf? Dan telt hij ook als goed." : 'Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.'; }
 function renderTally(){
   const cur = sets[nCount] || [], ok = cur.filter(Boolean).length, goal = nsGoal(nCount), st = statsFor("ns:"+nCount+":", goal);
   const basisId = Object.keys(PASS).find(id => PASS[id].k==="ns" && PASS[id].n===nCount);
@@ -3459,8 +3467,8 @@ function renderTally(){
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-tally]"); if(!t || t.disabled) return;
-  const ok = t.dataset.tally!=="0", n = nCount; (sets[n] = sets[n] || []).push(ok); sfx(ok?"good":"nudge");
-  const ev = {k:"ns", n, ok, d: nCur.map((m,i) => m - (i===0 ? REF : nCur[i-1]))}; if(t.dataset.tally==="1s") ev.why = "snaar"; logEv(ev); $("whyBox").hidden = ok;
+  const tv = t.dataset.tally, ok = tv.charAt(0)==="1", n = nCount; (sets[n] = sets[n] || []).push(ok); sfx(ok?"good":"nudge");
+  const ev = {k:"ns", n, ok, d: nCur.map((m,i) => m - (i===0 ? REF : nCur[i-1]))}; const WHY = {"1s":"snaar", "1o":"octaaf", "1a":"afgespeeld", "1p":"perfect", "0h":"half", "0x":"opgegeven"}; if(WHY[tv]) ev.why = WHY[tv]; logEv(ev); $("whyBox").hidden = ok;
   nCur.scored = true; tallyBtns(false);
   if(sets[n].length >= 10){
     const score = sets[n].filter(Boolean).length, goal = nsGoal(n), prevBest = statsFor("ns:"+n+":", goal).best;
