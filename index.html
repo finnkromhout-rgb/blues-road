@@ -3004,6 +3004,7 @@ function drStart(id, kind){
   const step = findTr(id); if(!ensureAudio()) return; if(metro) metroToggle();
   const g = drTargets(step, kind), tempo = (drMode[id]||"tempo")==="tempo", bpm = drBpm[id] || drDefBpm(step);
   drMicEnsure();
+  drMicEv = MIC.ev;
   dr && clearTimeout(dr.to); dr = {step:id, kind, T:g.T, info:g.info, i:0, tempo, bpm, miss:0, missed:{}, marks:{}, bad:null, phase:"intro", t:Date.now()};
   if(g.T[0] && g.T[0].start){ dr.marks[g.T[0].pos] = {c:"base", l:NAMES[g.T[0].pc]}; dr.i = 1; }
   if(tempo){ dr.phase = "count"; const beat = 60/bpm, t0 = AC.currentTime+0.1; for(let k=0;k<4;k++) tone(k===0?1760:1320, t0+k*beat, 0.05, 0.14, "square"); dr.count = 4; drRender(); const tick = () => { if(!dr || dr.phase!=="count") return; dr.count--; if(dr.count<=0){ dr.phase = "run"; drActivate(); } else { drRender(); dr.to = setTimeout(tick, beat*1000); } }; dr.to = setTimeout(tick, beat*1000); }
@@ -3070,18 +3071,18 @@ document.addEventListener("click", e => {
   const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ spiek.seen[v] = 1; const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
 });
 /* ---------------- stemapparaat: microfoon + toonhoogte (McLeod-methode) ---------------- */
-const MIC = {on:false, stream:null, src:null, an:null, buf:null, raf:0, last:0, hist:[], subs:new Set(), rms:0, floor:1, onsetAt:0, err:""};
+const MIC = {on:false, stream:null, src:null, an:null, buf:null, raf:0, last:0, hist:[], subs:new Set(), rms:0, rh:[], pend:false, gap:9, cur:null, ev:0, evAt:0, err:""};
 const TUNE_NM = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 function pitchMPM(x, sr){
   const n = x.length; let e = 0; for(let i=0;i<n;i++) e += x[i]*x[i];
-  const rms = Math.sqrt(e/n); if(rms < 0.006) return {rms, f:0, c:0};
+  const rms = Math.sqrt(e/n); if(rms < 0.0015) return {rms, f:0, c:0};
   const minT = Math.floor(sr/1400), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
   for(let t=1; t<=maxT+1; t++){ let a = 0, m = 0; for(let i=0, L=n-t; i<L; i++){ const p = x[i], q = x[i+t]; a += p*q; m += p*p + q*q; } nsdf[t] = m ? 2*a/m : 0; }
   // pieken na de eerste nuldoorgang
   let t = 1; while(t <= maxT && nsdf[t] > 0) t++; if(t < minT) t = minT;
   const peaks = []; let best = 0;
   for(; t <= maxT; t++){ if(nsdf[t] > 0 && nsdf[t] >= nsdf[t-1] && nsdf[t] >= nsdf[t+1]){ peaks.push(t); if(nsdf[t] > best) best = nsdf[t]; } }
-  if(!peaks.length || best < 0.6) return {rms, f:0, c:best};
+  if(!peaks.length || best < (rms < 0.01 ? 0.8 : 0.65)) return {rms, f:0, c:best};
   const k = peaks.find(p => nsdf[p] >= 0.9*best), a = nsdf[k-1], b = nsdf[k], c2 = nsdf[k+1], den = a - 2*b + c2;
   const tau = k + (den ? 0.5*(a - c2)/den : 0);
   return {rms, f: sr/tau, c: b};
@@ -3096,20 +3097,26 @@ async function micStart(){
   }catch(e){ MIC.err = e && e.name==="NotAllowedError" ? "Je hebt de microfoon niet toegestaan. Zet hem aan bij de instellingen van je telefoon (Safari of Chrome → Microfoon)." : "De microfoon starten lukte niet."; try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(_){} return false; }
   if(AC.state !== "running") try{ await AC.resume(); }catch(e){}
   MIC.src = AC.createMediaStreamSource(MIC.stream); MIC.an = AC.createAnalyser(); MIC.an.fftSize = 2048; MIC.src.connect(MIC.an);
-  MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; MIC.hist = []; MIC.floor = 1;
+  MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; MIC.hist = []; MIC.rh = []; MIC.cur = null; MIC.gap = 9; MIC.pend = false;
   const loop = ts => {
     if(!MIC.on) return; MIC.raf = requestAnimationFrame(loop);
     if(ts - MIC.last < 45) return; MIC.last = ts;
     MIC.an.getFloatTimeDomainData(MIC.buf);
     const r = pitchMPM(MIC.buf, AC.sampleRate);
-    // aanslag herkennen: plotselinge toename van het volume
-    const onset = r.rms > 0.02 && r.rms > MIC.floor*2.2; if(onset) MIC.onsetAt = ts;
-    MIC.floor = Math.min(r.rms, MIC.floor*0.85 + r.rms*0.15); MIC.rms = r.rms;
+    // aanslag: het volume springt omhoog t.o.v. de laatste frames
+    const lo = MIC.rh.length ? Math.min(...MIC.rh) : 0; MIC.rh.push(r.rms); if(MIC.rh.length > 5) MIC.rh.shift();
+    if(r.rms > 0.003 && r.rms > lo*1.8 + 0.0015){ MIC.pend = true; MIC.hist = MIC.hist.slice(-1); }
     let note = null;
     if(r.f){ const m = 69 + 12*Math.log2(r.f/440); MIC.hist.push(m); if(MIC.hist.length > 5) MIC.hist.shift();
       const srt = MIC.hist.slice().sort((a,b)=>a-b), med = srt[srt.length>>1], near = MIC.hist.filter(v => Math.abs(v-med) < 0.4);
-      if(near.length >= 3){ const avg = near.reduce((a,b)=>a+b,0)/near.length, mi = Math.round(avg); note = {midi:mi, cents: Math.round((avg-mi)*100), f: 440*Math.pow(2,(avg-69)/12), pc: ((mi%12)+12)%12, at: ts, onsetAt: MIC.onsetAt}; } }
+      if(near.length >= 2 && Math.abs(MIC.hist[MIC.hist.length-1]-med) < 0.4){ const avg = near.reduce((a,b)=>a+b,0)/near.length, mi = Math.round(avg); note = {midi:mi, cents: Math.round((avg-mi)*100), f: 440*Math.pow(2,(avg-69)/12), pc: ((mi%12)+12)%12, at: ts}; } }
     else MIC.hist = [];
+    // een "gebeurtenis" = een nieuwe noot: andere toon, opnieuw aangeslagen, of na een stilte
+    if(note){
+      if(!MIC.cur || MIC.cur.pc !== note.pc || MIC.gap >= 2 || (MIC.pend && ts - MIC.evAt > 300)){ MIC.ev++; MIC.evAt = ts; }
+      MIC.cur = note; MIC.gap = 0; MIC.pend = false; note.ev = MIC.ev; note.evAt = MIC.evAt;
+      if(window.__micdbg && note.evAt===ts) console.log('ev', MIC.ev, TUNE_NM[note.pc]+(Math.floor(note.midi/12)-1), Math.round(ts));
+    } else { MIC.gap++; if(MIC.gap >= 4) MIC.cur = null; }
     MIC.subs.forEach(fn => { try{ fn(note, r.rms); }catch(e){} });
   };
   MIC.raf = requestAnimationFrame(loop);
@@ -3167,36 +3174,37 @@ document.addEventListener("visibilitychange", () => { if(document.hidden && MIC.
 /* luisteren tijdens de fretboard-oefening */
 let drMic = false, drMicAt = 0;
 try{ drMic = localStorage.getItem("bluesroad.drmic")==="1"; }catch(e){}
+let drMicEv = 0;
 function drMicHear(n){
   if(!dr || dr.phase!=="run" || !n) return;
   const tg = dr.T[dr.i]; if(!tg) return;
-  // alleen een nieuwe aanslag telt, en hij moet ±150 ms stabiel zijn
-  if(n.onsetAt <= drMicAt || n.at - n.onsetAt < 120) { drMicLive(n); return; }
   drMicLive(n);
+  if(n.ev <= drMicEv) return;               // deze noot is al verwerkt
   if(n.pc !== tg.pc){
-    // verkeerde noot: pas na ±300 ms vast geluid, dan telt hij net als een verkeerde tik (rood op de hals)
-    if(n.at - n.onsetAt < 300) return;
-    drMicAt = n.onsetAt; const wf = n.midi - OPENM[tg.s];
+    // verkeerde noot: pas als hij ±250 ms klinkt, dan telt hij net als een verkeerde tik (rood op de hals)
+    if(n.at - n.evAt < 250) return;
+    const nx = dr.T[dr.i+1]; if(nx && nx.pc === n.pc && n.at - n.evAt < 1500) return;   // iets te vroeg de volgende noot: telt mee zodra die aan de beurt is
+    drMicEv = n.ev; const wf = n.midi - OPENM[tg.s];
     drTap(tg.s, wf >= 0 && wf <= 12 ? wf : -1, true); return;
   }
-  drMicAt = n.onsetAt;
+  drMicEv = n.ev;
   let f = -1;
   if(tg.pos){ f = +tg.pos.split(",")[1]; } else { const exact = n.midi - OPENM[tg.s]; f = exact >= (tg.min||0) && exact <= 12 ? exact : +String(drSol(tg)).split(",")[1]; }
   drTap(tg.s, f, true);
 }
 function micLiveTxt(n){ return '<i class="mdot"></i>'+(n ? 'Ik hoor: <b>'+TUNE_NM[n.pc]+'</b>'+(Math.abs(n.cents)>25?' <span class="muted">('+(n.cents>0?'+':'')+n.cents+' cent, stem even na?)</span>':'') : 'Luisteren… speel een noot'); }
 function drMicLive(n){ ["drHear","micLive"].forEach(id => { const el = $(id); if(el && n) el.innerHTML = micLiveTxt(n); }); }
-let tqMicAt = 0, tqHeard = false;
+let tqMicEv = 0, tqHeard = false;
 function tqMicHear(n){
   if(!tq || tq.answered || !n) return;
-  if(n.onsetAt <= tqMicAt || n.at - n.onsetAt < 120) return;
+  if(n.ev <= tqMicEv) return;
   let pos = null, opt = null;
   if(tq.type==="zoek"){ const s0 = tq.strings[0]; if(n.pc === PCN[tq.note]){ const ex = s0+","+(n.midi-OPENM[s0]); pos = tq.ok.includes(ex) ? ex : tq.ok[0]; } }
   else if(tq.type==="octaaf"){ if(n.midi === tq.base+12){ for(let ss=0; ss<6 && !pos; ss++){ const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) pos = ss+","+ff; } } }
   else if(tq.type==="ivzie" || tq.type==="ivhoor"){ if(n.midi === tq.tm) pos = (tq.near && tq.near[0]) || (tq.ok && tq.ok[0]); }
   else if(tq.type==="naam"){ if(NAMES[n.pc] === tq.ans) opt = tq.ans; }
   if(!pos && !opt){
-    if(n.at - n.onsetAt < 300) return;
+    if(n.at - n.evAt < 250) return;
     // verkeerde noot, stevig gespeeld: telt als verkeerde tik op de plek die je speelde
     const near = (strs, rf) => { let best = null, bd = 99; strs.forEach(ss => { const ff = n.midi - OPENM[ss]; if(ff>=0 && ff<=12 && Math.abs(ff-rf) < bd){ bd = Math.abs(ff-rf); best = ss+","+ff; } }); return best; };
     if(tq.type==="zoek") pos = near([tq.strings[0]], 6);
@@ -3205,7 +3213,7 @@ function tqMicHear(n){
     else if(tq.type==="naam" && (tq.opts||[]).includes(NAMES[n.pc])) opt = NAMES[n.pc];
     if(!pos && !opt) return;
   }
-  tqMicAt = n.onsetAt;
+  tqMicEv = n.ev;
   const box = $("tqBox-"+tq.step); if(!box) return;
   const el = pos ? box.querySelector('[data-fb="'+pos+'"]') : box.querySelector('[data-tqa="'+opt+'"]');
   if(el){ tqHeard = true; try{ el.dispatchEvent(new MouseEvent("click", {bubbles:true})); } finally { tqHeard = false; }
@@ -3221,7 +3229,7 @@ function listenUI(){
 async function drMicEnsure(){
   if(!drMic){ if(fretMicOff){ fretMicOff(); fretMicOff = null; } listenUI(); return; }
   if(fretMicOff){ listenUI(); return; }
-  if(await micStart()){ drMicAt = tqMicAt = performance.now(); fretMicOff = micSub(fretHear); }
+  if(await micStart()){ drMicEv = tqMicEv = MIC.ev; fretMicOff = micSub(fretHear); }
   else { drMic = false; try{ localStorage.setItem("bluesroad.drmic","0"); }catch(_){} toast(MIC.err || "De microfoon starten lukte niet."); }
   listenUI();
 }
@@ -3234,6 +3242,7 @@ function tqNew(step, gtr){
 }
 function natPositions(note, strings, from){ const out = []; strings.forEach(s => { for(let f=(from||0); f<=12; f++) if(noteOf(s,f)===note) out.push(s+","+f); }); return out; }
 function tqNext(){
+  tqMicEv = MIC.ev;
   if(!tq) return;
   if(tq.i >= tq.n){ tqFinish(); return; }
   tq.i++; tq.answered = false; tq.wrong = 0; tq.found = [];
