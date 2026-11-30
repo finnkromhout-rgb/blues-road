@@ -128,6 +128,17 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .bobub p{margin:3px 0 0}
 #boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
 #boPop.out{animation:splashOut .3s ease forwards}
+#tunerPop{position:fixed;inset:0;z-index:80;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center}
+.tpop{background:var(--surface);color:var(--ink);width:min(460px,100%);border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.tnote{text-align:center;line-height:1;margin-top:4px}.tnote span{font-size:3.6rem;font-weight:800}.tnote small{font-size:1.1rem;color:var(--muted);margin-left:2px}
+.tgauge{width:100%;max-width:300px;display:block;margin:0 auto}
+.tstat{text-align:center;margin:2px 0 10px;min-height:1.4em}
+.tstr{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.tstr span{display:flex;flex-direction:column;align-items:center;padding:6px 0;border:1.5px solid var(--line);border-radius:12px}
+.tstr span b{font-size:1.05rem}.tstr span small{font-size:.62rem;color:var(--muted)}
+.tstr span.on{border-color:#e5484d}.tstr span.ok{border-color:var(--good);background:color-mix(in srgb, var(--good) 14%, transparent)}
+.drhear{margin:6px 0 0;font-size:.9rem;display:flex;align-items:center;gap:6px}
+.mdot{width:8px;height:8px;border-radius:50%;background:#e5484d;display:inline-block;animation:mpulse 1.2s ease-in-out infinite}
+@keyframes mpulse{50%{opacity:.3}}
 .rignotes g{animation:noteUp 2.4s ease-in-out infinite;opacity:0}
 @keyframes noteUp{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){.rignotes g{animation:none;opacity:.8}}
@@ -803,14 +814,14 @@ label.ed.cur{background:var(--c-ear-s)}
     <article class="blk c-fret" id="b-fret">
       <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
         <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
-      <div class="bb"><div id="tFret"></div></div>
+      <div class="bb"><div class="btnrow" style="margin:0 0 8px"><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><div id="tFret"></div></div>
     </article>
 
     <!-- 4 les -->
     <article class="blk c-ear" id="b-wis" hidden>
       <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Akkoordwissels · ± 5 min</p><h2>One Minute Changes</h2></div>
         <button type="button" class="daychk" data-day="wis" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
-      <div class="bb"><div id="tWis"></div></div>
+      <div class="bb"><div class="btnrow" style="margin:0 0 8px"><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><div id="tWis"></div></div>
     </article>
     <article class="blk c-tech" id="b-tech">
       <div class="bh"><span class="bn">4</span><div class="bt"><p class="bk" id="techKicker">Les van deze week · rest van je tijd</p><h2 id="techTitle">Les</h2></div>
@@ -888,6 +899,7 @@ label.ed.cur{background:var(--c-ear-s)}
 <section id="p-meer" role="tabpanel" hidden>
   <div class="pane-head"><h1>Meer</h1></div>
   <div class="stack">
+    <div class="card"><h2>Stemapparaat</h2><p class="muted" style="margin:4px 0 10px">Stem je gitaar met de microfoon van je telefoon. Hij laat zien welke noot je speelt en of je te hoog of te laag zit.</p><button class="btn" type="button" data-tuner="1">Stemapparaat openen</button></div>
     <div class="card">
       <h2 id="lvlName">Level 1</h2>
       <div class="lvlrow"><div class="bar"><i id="lvlBar" style="width:0;background:var(--c-iv)"></i></div><span class="num muted small" id="lvlTxt"></span></div>
@@ -2991,6 +3003,7 @@ function drSol(t){ if(t.pos) return t.pos; for(let f=(t.min||0); f<=12; f++) if(
 function drStart(id, kind){
   const step = findTr(id); if(!ensureAudio()) return; if(metro) metroToggle();
   const g = drTargets(step, kind), tempo = (drMode[id]||"tempo")==="tempo", bpm = drBpm[id] || drDefBpm(step);
+  drMicEnsure();
   dr && clearTimeout(dr.to); dr = {step:id, kind, T:g.T, info:g.info, i:0, tempo, bpm, miss:0, missed:{}, marks:{}, bad:null, phase:"intro", t:Date.now()};
   if(g.T[0] && g.T[0].start){ dr.marks[g.T[0].pos] = {c:"base", l:NAMES[g.T[0].pc]}; dr.i = 1; }
   if(tempo){ dr.phase = "count"; const beat = 60/bpm, t0 = AC.currentTime+0.1; for(let k=0;k<4;k++) tone(k===0?1760:1320, t0+k*beat, 0.05, 0.14, "square"); dr.count = 4; drRender(); const tick = () => { if(!dr || dr.phase!=="count") return; dr.count--; if(dr.count<=0){ dr.phase = "run"; drActivate(); } else { drRender(); dr.to = setTimeout(tick, beat*1000); } }; dr.to = setTimeout(tick, beat*1000); }
@@ -3004,9 +3017,9 @@ function drActivate(){
     dr.to = setTimeout(() => { if(!dr) return; const t = dr.T[dr.i]; if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } const sp = drSol(t); if(sp) dr.marks[sp] = {c:"alt", l:NAMES[t.pc]}; sfx("bad"); drNext(); }, ms); }
 }
 function drNext(){ dr.i++; if(dr.i >= dr.T.length) drFinish(); else drActivate(); }
-function drTap(st, f){
+function drTap(st, f, heard){
   if(!dr || dr.phase!=="run") return; const t = dr.T[dr.i];
-  if(drOk(t, st, f)){ clearTimeout(dr.to); dr.marks[st+","+f] = {c:"ok", l:NAMES[t.pc]}; pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); drNext(); }
+  if(drOk(t, st, f)){ clearTimeout(dr.to); dr.marks[st+","+f] = {c:"ok", l:NAMES[t.pc]}; if(!heard) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); else sfx("tap"); drNext(); }
   else { if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } dr.bad = st+","+f; sfx("bad"); drRender(); }
 }
 function drRuns(step){ const out = []; for(const k in state.done){ if(!k.startsWith("trd:"+step.id+":")) continue; const r = state.done[k]; if(!r || !r.on) continue; out.push({kind:k.split(":")[2], v:r.v||0, ok:(r.v||0) >= step.drill.goal, t:r.t}); } return out; }
@@ -3016,6 +3029,7 @@ function drFinish(){
   if(dr.tempo) state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v: good ? dr.bpm : 0};
   else state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v:0, free:true};
   save(); logEv({k:"dr", id:step.id, kind:dr.kind, ok:good, bpm:dr.bpm, tempo:dr.tempo});
+  if(drMicOff){ drMicOff(); drMicOff = null; }
   dr.phase = "done"; dr.good = good; const passed = !trDone(step.id) && trPassed(step);
   drRender(); sfx(good ? "cheer" : "nudge");
   if(passed) setTimeout(() => trMark(step.id, true, true), 900);
@@ -3027,8 +3041,9 @@ function drIdle(step){
     (d.kinds.length>1 ? '<div class="seg hcsel" style="margin-bottom:8px">'+d.kinds.map(k => '<button type="button" aria-pressed="'+(k===kind)+'" data-drk="'+id+':'+k+'">'+DRN[k]+(rs.some(r=>r.kind===k && r.ok)?' ✓':'')+'</button>').join("")+'</div>' : '')+
     '<div class="seg hcsel" style="margin-bottom:8px"><button type="button" aria-pressed="'+(mode==="tempo")+'" data-drm="'+id+':tempo">Op tempo</button><button type="button" aria-pressed="'+(mode==="vrij")+'" data-drm="'+id+':vrij">Zonder tijd</button></div>'+
     (mode==="tempo" ? '<div class="metro" style="margin:0 0 8px"><span class="lbl" style="margin:0">1 noot per tik</span><button class="seg1" type="button" data-drb="'+id+':-5">−5</button><b class="num">'+bpm+' bpm</b><button class="seg1" type="button" data-drb="'+id+':5">+5</button><span class="hint" style="margin:0">doel '+d.goal+'</span></div>' : '<p class="hint" style="margin:0 0 8px">Zonder tijd telt niet mee voor doorgaan, maar is fijn om eerst rustig te leren.</p>')+
+    '<label class="tog" style="margin:0 0 8px"><input type="checkbox" data-drmic="1"'+(drMic?' checked':'')+'> Met gitaar: de app luistert mee <span class="muted small">(microfoon)</span></label>'+
     '<button class="btn small" type="button" data-drs="'+id+':'+kind+'">▶ Start: '+DRN[kind]+'</button>'+
-    '<p class="hint" style="margin:8px 0 0">Zeg elke noot hardop. Met gitaar: speel hem tegelijk mee. Zonder gitaar: tik hem aan op de hals.</p>';
+    '<p class="hint" style="margin:8px 0 0">Zeg elke noot hardop. '+(drMic ? 'Speel hem op de gitaar: hoort de app de goede noot, dan gaat hij vanzelf door. Tikken op de hals kan ook nog.' : 'Met gitaar: zet hierboven het meeluisteren aan. Zonder gitaar: tik hem aan op de hals.')+'</p>';
 }
 function drInner(){
   const step = findTr(dr.step), t = dr.T[Math.min(dr.i, dr.T.length-1)], marks = Object.assign({}, dr.marks);
@@ -3037,7 +3052,7 @@ function drInner(){
   let h = '<div class="drhd"><span class="num">'+Math.min(dr.i+(done?0:1), dr.T.length)+' / '+dr.T.length+'</span><span>'+(dr.tempo?dr.bpm+' bpm':'zonder tijd')+' · fouten: <b>'+dr.miss+'</b></span><button class="linkbtn" type="button" data-drstop="1">stop</button></div>';
   if(done) h += '<div class="drres '+(dr.good?'ok':'no')+'"><b>'+(dr.good ? 'Gehaald!' : 'Nog niet: '+dr.miss+' fouten')+'</b><span>'+(dr.good ? (dr.tempo ? (dr.bpm>=step.drill.goal ? 'Telt mee voor doorgaan. Durf je 5 bpm sneller?' : 'Nu nog op '+step.drill.goal+' bpm voor het doel.') : 'Probeer hem nu op tempo.') : 'Hooguit 1 fout mag. Iets langzamer of eerst zonder tijd?')+'</span><div class="btnrow" style="margin:8px 0 0"><button class="btn small" type="button" data-drs="'+dr.step+':'+dr.kind+'">Nog eens</button>'+(dr.good&&dr.tempo?'<button class="btn small ghost" type="button" data-drup="'+dr.step+':'+dr.kind+'">+5 bpm en nog eens</button>':'')+'<button class="btn small ghost" type="button" data-drstop="1">Klaar</button></div></div>';
   else if(dr.phase==="count") h += '<div class="drtgt"><span class="big">'+dr.count+'</span><span>klaar voor de start…</span></div>';
-  else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'');
+  else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'')+(drMic ? '<p class="drhear" id="drHear"><i class="mdot"></i>Luisteren… speel de noot</p>' : '');
   h += '<p class="hint" style="margin:4px 0 6px">'+esc(dr.info)+'</p><div class="fbvwrap">'+fbVert(marks, {band: done ? null : t.s, click: done ? null : "dfb", h:27})+'</div>';
   return h;
 }
@@ -3053,9 +3068,127 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-drb]"); if(b){ const [id,v] = b.dataset.drb.split(":"); const st = findTr(id); drBpm[id] = Math.max(30, Math.min(160, (drBpm[id]||drDefBpm(st)) + (+v))); render(); return; }
   const s0 = e.target.closest("[data-drs]"); if(s0){ const [id,v] = s0.dataset.drs.split(":"); drStart(id, v); return; }
   const up = e.target.closest("[data-drup]"); if(up){ const [id,v] = up.dataset.drup.split(":"); drBpm[id] = (dr ? dr.bpm : drDefBpm(findTr(id))) + 5; drStart(id, v); return; }
-  if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } render(); return; }
+  if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } if(drMicOff){ drMicOff(); drMicOff = null; } render(); return; }
+  const mi = e.target.closest("[data-drmic]"); if(mi){ drMic = !drMic; try{ localStorage.setItem("bluesroad.drmic", drMic?"1":"0"); }catch(_){} render(); sfx("tap"); return; }
   const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ spiek.seen[v] = 1; const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
 });
+/* ---------------- stemapparaat: microfoon + toonhoogte (McLeod-methode) ---------------- */
+const MIC = {on:false, stream:null, src:null, an:null, buf:null, raf:0, last:0, hist:[], subs:new Set(), rms:0, floor:1, onsetAt:0, err:""};
+const TUNE_NM = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function pitchMPM(x, sr){
+  const n = x.length; let e = 0; for(let i=0;i<n;i++) e += x[i]*x[i];
+  const rms = Math.sqrt(e/n); if(rms < 0.006) return {rms, f:0, c:0};
+  const minT = Math.floor(sr/1100), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
+  for(let t=minT; t<=maxT+1; t++){ let a = 0, m = 0; for(let i=0, L=n-t; i<L; i++){ const p = x[i], q = x[i+t]; a += p*q; m += p*p + q*q; } nsdf[t] = m ? 2*a/m : 0; }
+  // pieken na de eerste nuldoorgang
+  let t = minT; while(t <= maxT && nsdf[t] > 0) t++;
+  const peaks = []; let best = 0;
+  for(; t <= maxT; t++){ if(nsdf[t] > 0 && nsdf[t] >= nsdf[t-1] && nsdf[t] >= nsdf[t+1]){ peaks.push(t); if(nsdf[t] > best) best = nsdf[t]; } }
+  if(!peaks.length || best < 0.6) return {rms, f:0, c:best};
+  const k = peaks.find(p => nsdf[p] >= 0.9*best), a = nsdf[k-1], b = nsdf[k], c2 = nsdf[k+1], den = a - 2*b + c2;
+  const tau = k + (den ? 0.5*(a - c2)/den : 0);
+  return {rms, f: sr/tau, c: b};
+}
+async function micStart(){
+  if(MIC.on) return true; MIC.err = "";
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ MIC.err = "Je browser geeft geen toegang tot de microfoon."; return false; }
+  if(!ensureAudio()) return false;
+  try{ if(navigator.audioSession) navigator.audioSession.type = "play-and-record"; }catch(e){}
+  try{
+    MIC.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  }catch(e){ MIC.err = e && e.name==="NotAllowedError" ? "Je hebt de microfoon niet toegestaan. Zet hem aan bij de instellingen van je telefoon (Safari of Chrome → Microfoon)." : "De microfoon starten lukte niet."; try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(_){} return false; }
+  if(AC.state !== "running") try{ await AC.resume(); }catch(e){}
+  MIC.src = AC.createMediaStreamSource(MIC.stream); MIC.an = AC.createAnalyser(); MIC.an.fftSize = 2048; MIC.src.connect(MIC.an);
+  MIC.buf = new Float32Array(MIC.an.fftSize); MIC.on = true; MIC.hist = []; MIC.floor = 1;
+  const loop = ts => {
+    if(!MIC.on) return; MIC.raf = requestAnimationFrame(loop);
+    if(ts - MIC.last < 45) return; MIC.last = ts;
+    MIC.an.getFloatTimeDomainData(MIC.buf);
+    const r = pitchMPM(MIC.buf, AC.sampleRate);
+    // aanslag herkennen: plotselinge toename van het volume
+    const onset = r.rms > 0.02 && r.rms > MIC.floor*2.2; if(onset) MIC.onsetAt = ts;
+    MIC.floor = Math.min(r.rms, MIC.floor*0.85 + r.rms*0.15); MIC.rms = r.rms;
+    let note = null;
+    if(r.f){ const m = 69 + 12*Math.log2(r.f/440); MIC.hist.push(m); if(MIC.hist.length > 5) MIC.hist.shift();
+      const srt = MIC.hist.slice().sort((a,b)=>a-b), med = srt[srt.length>>1], near = MIC.hist.filter(v => Math.abs(v-med) < 0.4);
+      if(near.length >= 3){ const avg = near.reduce((a,b)=>a+b,0)/near.length, mi = Math.round(avg); note = {midi:mi, cents: Math.round((avg-mi)*100), f: 440*Math.pow(2,(avg-69)/12), pc: ((mi%12)+12)%12, at: ts, onsetAt: MIC.onsetAt}; } }
+    else MIC.hist = [];
+    MIC.subs.forEach(fn => { try{ fn(note, r.rms); }catch(e){} });
+  };
+  MIC.raf = requestAnimationFrame(loop);
+  return true;
+}
+function micStop(){
+  MIC.on = false; cancelAnimationFrame(MIC.raf);
+  try{ MIC.src && MIC.src.disconnect(); }catch(e){}
+  if(MIC.stream) MIC.stream.getTracks().forEach(t => t.stop());
+  MIC.stream = MIC.src = MIC.an = null; MIC.hist = [];
+  try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+}
+function micSub(fn){ MIC.subs.add(fn); return () => { MIC.subs.delete(fn); if(!MIC.subs.size) micStop(); }; }
+
+/* het stemapparaat zelf (pop-up) */
+const TSTR = [["E",40,"lage E"],["A",45,"A"],["D",50,"D"],["G",55,"G"],["B",59,"B"],["e",64,"hoge e"]];
+let tunerOff = null;
+function tunerGauge(cents, live){
+  const a = Math.max(-50, Math.min(50, cents||0)) * 1.4, ok = live && Math.abs(cents) <= 5;
+  const ticks = [-50,-40,-30,-20,-10,0,10,20,30,40,50].map(v => { const r = v*1.4*Math.PI/180, L = v%50===0||v===0 ? 12 : 7; return '<line x1="'+(120+Math.sin(r)*92)+'" y1="'+(120-Math.cos(r)*92)+'" x2="'+(120+Math.sin(r)*(92-L))+'" y2="'+(120-Math.cos(r)*(92-L))+'" stroke="var(--muted)" stroke-width="'+(v===0?2.4:1.4)+'"/>'; }).join("");
+  return '<svg viewBox="0 0 240 132" class="tgauge" aria-hidden="true"><path d="M'+(120-Math.sin(7*Math.PI/180)*100)+','+(120-Math.cos(7*Math.PI/180)*100)+' A100,100 0 0 1 '+(120+Math.sin(7*Math.PI/180)*100)+','+(120-Math.cos(7*Math.PI/180)*100)+'" stroke="var(--good)" stroke-width="10" fill="none" opacity=".35"/>'+ticks+
+    '<text x="34" y="128" font-size="11" fill="var(--muted)">te laag</text><text x="206" y="128" font-size="11" fill="var(--muted)" text-anchor="end">te hoog</text>'+
+    '<g style="transform:rotate('+(live?a:0)+'deg);transform-origin:120px 120px;transition:transform .12s linear"><line x1="120" y1="120" x2="120" y2="34" stroke="'+(live?(ok?"var(--good)":"#e5484d"):"var(--muted)")+'" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="120" cy="120" r="6" fill="var(--ink, #222)"/></svg>';
+}
+function tunerOpen(){
+  const old = $("tunerPop"); if(old) old.remove();
+  const d = document.createElement("div"); d.id = "tunerPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Stemapparaat");
+  d.innerHTML = '<div class="tpop"><div class="sh" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Stemapparaat</h2><button class="btn small ghost" type="button" id="tunerClose">Sluiten</button></div>'+
+    '<p class="muted small" id="tunerMsg" style="margin:4px 0 6px">Speel één snaar en laat hem uitklinken. Houd je telefoon dicht bij de gitaar.</p>'+
+    '<div class="tnote"><span id="tnName">–</span><small id="tnOct"></small></div><div id="tnGauge">'+tunerGauge(0,false)+'</div>'+
+    '<p class="tstat" id="tnStat">Luisteren…</p><div class="tstr" id="tnStr">'+TSTR.map((s,i)=>'<span data-ts="'+i+'"><b>'+s[0]+'</b><small>'+s[2]+'</small></span>').join("")+'</div>'+
+    '<p class="muted small" style="margin:8px 0 0">Standaardstemming E A D G B E · A = 440 Hz</p></div>';
+  document.body.appendChild(d);
+  const close = () => { if(tunerOff){ tunerOff(); tunerOff = null; } d.remove(); };
+  d.addEventListener("click", ev => { if(ev.target===d || ev.target.id==="tunerClose") close(); });
+  micStart().then(ok => {
+    if(!ok){ $("tunerMsg").textContent = MIC.err || "De microfoon starten lukte niet."; $("tnStat").textContent = ""; return; }
+    let quiet = 0;
+    tunerOff = micSub((n) => {
+      if(!$("tunerPop")){ return; }
+      if(!n){ if(++quiet > 25){ $("tnStat").textContent = "Luisteren…"; $("tnGauge").innerHTML = tunerGauge(0,false); $("tnName").textContent = "–"; $("tnOct").textContent = ""; document.querySelectorAll("#tnStr span").forEach(s=>s.classList.remove("on","ok")); } return; }
+      quiet = 0;
+      const ok = Math.abs(n.cents) <= 5;
+      $("tnName").textContent = TUNE_NM[n.pc]; $("tnOct").textContent = Math.floor(n.midi/12)-1;
+      $("tnGauge").innerHTML = tunerGauge(n.cents, true);
+      $("tnStat").innerHTML = ok ? '<b style="color:var(--good)">Zuiver</b> · '+n.f.toFixed(1)+' Hz' : (n.cents < 0 ? 'Iets te laag: <b>draai strakker</b>' : 'Iets te hoog: <b>draai losser</b>')+' · '+(n.cents>0?'+':'')+n.cents+' cent';
+      const si = TSTR.findIndex(s => s[1]===n.midi);
+      document.querySelectorAll("#tnStr span").forEach((s,i)=>{ s.classList.toggle("on", i===si); s.classList.toggle("ok", i===si && ok); });
+    });
+  });
+}
+document.addEventListener("click", e => { if(e.target.closest("[data-tuner]")){ e.preventDefault(); tunerOpen(); } });
+document.addEventListener("visibilitychange", () => { if(document.hidden && MIC.on){ const p = $("tunerPop"); if(p) p.remove(); if(tunerOff){ tunerOff(); tunerOff = null; } if(drMicOff){ drMicOff(); drMicOff = null; } micStop(); } });
+
+/* luisteren tijdens de fretboard-oefening */
+let drMic = false, drMicOff = null, drMicAt = 0;
+try{ drMic = localStorage.getItem("bluesroad.drmic")==="1"; }catch(e){}
+function drMicHear(n){
+  if(!dr || dr.phase!=="run" || !n) return;
+  const tg = dr.T[dr.i]; if(!tg) return;
+  // alleen een nieuwe aanslag telt, en hij moet ±150 ms stabiel zijn
+  if(n.onsetAt <= drMicAt || n.at - n.onsetAt < 120) { drMicLive(n); return; }
+  drMicLive(n);
+  if(n.pc !== tg.pc) return;
+  drMicAt = n.onsetAt;
+  let f = -1;
+  if(tg.pos){ f = +tg.pos.split(",")[1]; } else { const exact = n.midi - OPENM[tg.s]; f = exact >= (tg.min||0) && exact <= 12 ? exact : +String(drSol(tg)).split(",")[1]; }
+  drTap(tg.s, f, true);
+}
+function drMicLive(n){ const el = $("drHear"); if(el) el.innerHTML = '<i class="mdot"></i>Ik hoor: <b>'+TUNE_NM[n.pc]+'</b>'+(Math.abs(n.cents)>25?' <span class="muted">('+(n.cents>0?'+':'')+n.cents+' cent, stem even na?)</span>':''); }
+async function drMicEnsure(){
+  if(!drMic){ if(drMicOff){ drMicOff(); drMicOff = null; } return; }
+  if(drMicOff) return;
+  if(await micStart()){ drMicAt = performance.now(); drMicOff = micSub(drMicHear); }
+  else { drMic = false; toast(MIC.err || "De microfoon starten lukte niet."); render(); }
+}
 /* quiz-motor */
 let tq = null, tqLast = null;
 function tqNew(step, gtr){
