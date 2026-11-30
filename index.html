@@ -128,6 +128,8 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .bobub p{margin:3px 0 0}
 #boPop{position:fixed;inset:0;z-index:998;background:#17161dcc;display:grid;place-items:center;padding:24px;animation:splashIn .3s ease both}
 #boPop.out{animation:splashOut .3s ease forwards}
+#iqLv button.lk{opacity:.55}
+.lki{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:-2px;margin-right:3px}
 .tgrp{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
 
 /* samen: leaderboard */
@@ -3099,6 +3101,8 @@ function trHtml(key, compact){
       h += '<p class="hint" style="margin:0 0 6px">Twee oefeningen tegelijk: wissel ze af. Elk gaat apart door als je het doel haalt.</p><div class="seg trpair">'+cs.map(x=>'<button type="button" aria-pressed="'+(x===sel)+'" data-trsel="'+key+':'+x.id+'">'+esc(x.t.replace(/^\d+\.\s*/,''))+'<small>'+(tpoBest(x)==null?'nog geen tempo':'record '+tpoBest(x)+' / '+x.tool.goal)+'</small></button>').join("")+'</div>';
       h += trStepHtml(sel, key, "cur");
       const nx = T.steps.filter(x=>!trDone(x.id))[cs.length]; if(nx) h += '<p class="hint" style="margin:10px 0 0">Daarna: '+esc(nx.t)+'.</p>';
+    } else if(key==="hals" && halsWait(cur)){ const w = halsWait(cur);
+      h += '<div class="check" style="margin-top:4px"><b>Even wachten op de quiz.</b> Stap '+esc(cur.t)+' opent als je <b>'+esc(w.title)+'</b> van de interval-quiz hierboven hebt gehaald. Zo lopen het horen en de vormen gelijk op. Oefen intussen gerust de vorige stappen opnieuw.</div>';
     } else { h += trStepHtml(cur, key, "cur"); const nx = T.steps[ci+1]; if(nx) h += '<p class="hint" style="margin:10px 0 0">Daarna: '+esc(nx.t)+'.</p>'; } }
   else T.steps.forEach((s,i) => h += trStepHtml(s, key, i<ci ? "done" : i===ci ? "cur" : "todo"));
   if(compact) h += '<details class="trall"><summary>Hele stappenplan bekijken</summary>'+T.steps.map((s,i)=>'<div class="trmini '+(i<ci?'done':i===ci?'cur':'')+'">'+(i<ci?'✓ ':'')+esc(s.t)+(i<ci?' <button type="button" class="linkbtn small" data-trundo="'+s.id+'">terugzetten</button>':'')+'</div>').join("")+'</details>';
@@ -3397,13 +3401,23 @@ const IVTIP = {
  4:"Grote terts: helder en blij, twee stapjes (do-re-mi). Samen klinkt het zoet. Omhoog: Oh When the Saints. Omlaag: Swing Low, Sweet Chariot.",
  5:"Kwart: open en hol, een duidelijke sprong (do-re-mi-fa). Samen klinkt het leeg, als een signaal. Omhoog: Here Comes the Bride, Amazing Grace. Omlaag: begin van Eine kleine Nachtmusik."
 };
-function iqDefault(){ const map = {lv1:1,lv2:3,lv3:4,lv4:6,lv5:9,lv6:10}; const p = IVPLAN.find(p=>!isDone(p.id)); return p ? map[p.id] : 10; }
-function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>'<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'">L'+k+'</button>').join(""); iqInfo(); }
+/* quiz en "Intervallen op de hals" lopen gelijk op: een nieuw quiz-level opent pas als je de vormen van die intervallen kent,
+   en de vormen van het volgende level openen pas als je het quiz-level ervoor hebt gehaald. */
+const LOCKI = '<svg class="lki" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LV_OF_L = {1:"lv1",2:"lv2",3:"lv2",4:"lv3",5:"lv4",6:"lv4",7:"lv5",8:"lv5",9:"lv5",10:"lv6"};
+const IQ_GATE = {lv2:"h3", lv3:"h5", lv4:"h7", lv5:"h9", lv6:"h10"};
+const HALS_GATE = {h3:"lv1", h5:"lv2", h7:"lv3", h9:"lv4", h11:"lv5"};
+function iqLockStep(L){ const g = IQ_GATE[LV_OF_L[L]]; return g && !trDone(g) ? findTr(g) : null; }
+function halsWait(step){ const lv = step && HALS_GATE[step.id]; return lv && !isDone(lv) ? IVPLAN.find(p => p.id===lv) : null; }
+function iqDefault(){ const map = {lv1:1,lv2:2,lv3:4,lv4:5,lv5:7,lv6:10}; const p = IVPLAN.find(p=>!isDone(p.id)); let L = p ? map[p.id] : 10; if(p && p.id==="lv2" && statsFor("iq:2:",12).hits) L = 3; if(p && p.id==="lv4" && statsFor("iq:5:",12).hits) L = 6;
+  while(L > 1 && iqLockStep(L)) L--; return L; }
+function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>{ const lk = iqLockStep(+k); return '<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'"'+(lk?' class="lk" title="Eerst de vormen leren"':'')+'>'+(lk?LOCKI:'')+'L'+k+'</button>'; }).join(""); iqInfo(); }
 function iqInfo(){
   const el = $("iqInfo"); if(!el) return;
   const st = statsFor("iq:"+iqLevel+":", 12), cur = IVPLAN.find(p=>!isDone(p.id)), test = cur && PASS[cur.id].l===iqLevel;
   el.innerHTML = '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
-    (test ? passLine(cur.id) : (cur ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''));
+    (test ? passLine(cur.id) : (cur ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
+    (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKI+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
 }
 iqLevel = iqDefault(); iqRenderLv();
 function iqPlay(){ if(!iq) return; const q = iq.qs[iq.i]; if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
@@ -3415,7 +3429,7 @@ function iqShow(){
   iqPlay();
 }
 document.addEventListener("click", e => {
-  const l = e.target.closest("[data-iql]"); if(l){ iqLevel = +l.dataset.iql; iqRenderLv(); return; }
+  const l = e.target.closest("[data-iql]"); if(l){ const lk = iqLockStep(+l.dataset.iql); if(lk){ toast("L"+l.dataset.iql+" opent als je in Intervallen op de hals stap "+lk.t.replace(/^(\d+)\..*$/,"$1")+" hebt gehaald: daar leer je eerst de vormen van deze intervallen."); return; } iqLevel = +l.dataset.iql; iqRenderLv(); return; }
   const a = e.target.closest("[data-iqa]"); if(a && iq && !iq.answered){
     const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); logEv({k:'iq', l:iq.level, s:q.s, a:s, m:(q.m!==undefined?q.m:MODEN.indexOf(q.mode))}); if(ok){ iq.score++; addXp(2, null); }
     document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
