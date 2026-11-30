@@ -2239,6 +2239,13 @@ function drawFigure(x, y, held){
   if(eqKind("inears").length) s += '<circle cx="'+(x-16)+'" cy="'+(y-116)+'" r="2.6" fill="#d4af37" stroke="#7a5a10" stroke-width=".6"/><path d="M'+(x-16)+' '+(y-113)+' q-3 10 2 16" stroke="#222" stroke-width="1" fill="none"/>';
   return s;
 }
+function strapPath(d, c, w){
+  // gitaarband: donkere rand, kleur, glans en stiksel
+  return '<path d="'+d+'" stroke="'+shade(c,-.45)+'" stroke-width="'+(w+1.4)+'" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>'+
+    '<path d="'+d+'" stroke="#fff" stroke-opacity=".18" stroke-width="'+(w*.3)+'" fill="none" transform="translate(-.5 -.5)"/><path d="'+d+'" stroke="#f2e6d0" stroke-width=".45" stroke-dasharray="1.6 1.4" fill="none" opacity=".75"/>';
+}
+function strapEnd(x, y, a){ return '<g transform="translate('+x+' '+y+') rotate('+a+')"><rect x="-3.4" y="-2" width="6.8" height="7" rx="1.4" fill="#4a2a10" stroke="#2a1606" stroke-width=".5"/><circle cx="0" cy="0" r="1.5" fill="#c9ced6" stroke="#6a6f76" stroke-width=".4"/></g>'; }
+const STRAPBTN = {acoustic:[0,-86], dread:[0,-89], cutaway:[0,-86], strat:[21,-85], semi:[15,-85]};
 function rigSvg(){
   const V = VENUES[curVenue()], gL = gear(equipped("guitar")).look, aId = equipped("amp");
   let s = '<svg viewBox="0 0 400 220" class="rig" role="img" aria-label="Jouw setup"><g opacity=".5">'+V.svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g>';
@@ -2250,14 +2257,19 @@ function rigSvg(){
   if(playing){
     // gitaar om: kast bij de heup, hals schuin omhoog naar rechts
     const gs = 0.56, bx = 324, by = 150;
-    if(strp.length) held += '<path d="M'+(bx-14)+' '+(by+14)+' Q'+(bx-26)+' '+(by-40)+' '+(bx+10)+' '+(by-58)+' Q'+(bx+30)+' '+(by-62)+' '+(bx+36)+' '+(by-34)+'" stroke="'+strp[strp.length-1].look.c+'" stroke-width="3.2" fill="none"/>';
+ const W = (lx, ly) => { const a = 64*Math.PI/180, px = lx*gs, py = (ly+40)*gs; return [bx + px*Math.cos(a) - py*Math.sin(a), by + px*Math.sin(a) + py*Math.cos(a)].map(v => +v.toFixed(1)); };
+    const sb = STRAPBTN[gL.shape] || [0,-86], U = W(sb[0], sb[1]), E = W(0, 1), sc = strp.length ? strp[strp.length-1].look.c : "";
     held += '<g transform="translate('+bx+' '+by+') rotate(64) translate(0 '+(40*gs)+')">'+drawGuitar(gL, 0, 0, gs)+
       (cp.length ? '<rect x="-5" y="'+(-147*gs)+'" width="10" height="3" rx="1.2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>' : '')+
       (eqKind("tuner").length ? '<rect x="-3" y="'+(-182*gs)+'" width="6" height="5" rx="1.2" fill="#2b2b2b"/><rect x="-2" y="'+(-181*gs)+'" width="4" height="3" fill="#9be564"/>' : '')+'</g>';
+    // band: van de bovenste knop over je schouder, en van de eindknop onder je arm door naar je rug
+    if(sc) held += strapPath('M'+U[0]+' '+U[1]+' C'+(U[0]+2)+' '+(U[1]-14)+' 356 112 348 101', sc, 3.6) + strapPath('M'+E[0]+' '+E[1]+' C'+(E[0]-6)+' '+(E[1]-6)+' 304 140 307 128', sc, 3.6) + strapEnd(U[0], U[1], 150) + strapEnd(E[0], E[1], 60);
   } else {
     s += '<path d="M188 198 L200 168 L212 198" stroke="#111" stroke-width="3" fill="none"/>';
-    if(strp.length) s += '<path d="M178 70 Q160 130 182 176" stroke="'+strp[strp.length-1].look.c+'" stroke-width="4" fill="none"/>';
+    const sb = STRAPBTN[gL.shape] || [0,-86], ux = 200+sb[0]*.95, uy = 186+sb[1]*.95, sc = strp.length ? strp[strp.length-1].look.c : "";
+    if(sc) s += strapPath('M'+ux+' '+uy+' C'+(ux-30)+' '+(uy+16)+' 158 168 166 190 C170 199 192 200 200 188', sc, 4.2);
     s += '<g>'+drawGuitar(gL, 200, 186, 0.95)+'</g>';
+    if(sc) s += strapEnd(ux, uy, -30) + strapEnd(200, 188, 20);
     if(cp.length) s += '<rect x="192" y="47" width="16" height="5" rx="2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>';
     if(eqKind("tuner").length) s += '<rect x="203" y="23" width="9" height="7" rx="2" fill="#2b2b2b"/><rect x="204.5" y="24.5" width="6" height="4" fill="#9be564"/>';
   }
