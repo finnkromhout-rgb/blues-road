@@ -814,7 +814,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <article class="blk c-fret" id="b-fret">
       <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
         <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
-      <div class="bb"><div class="btnrow" style="margin:0 0 8px"><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><div id="tFret"></div></div>
+      <div class="bb"><div class="btnrow" style="margin:0 0 6px"><button class="btn small" type="button" data-listen="1" aria-pressed="false"><i class="mdot" style="background:var(--muted);animation:none"></i> Meeluisteren: uit</button><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><p class="drhear" id="micLive" hidden></p><p class="hint" style="margin:0 0 8px">Met gitaar? Zet <b>Meeluisteren</b> aan: bij de oefeningen en bij de quiz "tik de noot aan" speel je de noot gewoon, de app hoort of hij goed is.</p><div id="tFret"></div></div>
     </article>
 
     <!-- 4 les -->
@@ -3029,7 +3029,6 @@ function drFinish(){
   if(dr.tempo) state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v: good ? dr.bpm : 0};
   else state.done["trd:"+step.id+":"+dr.kind+":"+t] = {on:true, t, v:0, free:true};
   save(); logEv({k:"dr", id:step.id, kind:dr.kind, ok:good, bpm:dr.bpm, tempo:dr.tempo});
-  if(drMicOff){ drMicOff(); drMicOff = null; }
   dr.phase = "done"; dr.good = good; const passed = !trDone(step.id) && trPassed(step);
   drRender(); sfx(good ? "cheer" : "nudge");
   if(passed) setTimeout(() => trMark(step.id, true, true), 900);
@@ -3041,9 +3040,8 @@ function drIdle(step){
     (d.kinds.length>1 ? '<div class="seg hcsel" style="margin-bottom:8px">'+d.kinds.map(k => '<button type="button" aria-pressed="'+(k===kind)+'" data-drk="'+id+':'+k+'">'+DRN[k]+(rs.some(r=>r.kind===k && r.ok)?' ✓':'')+'</button>').join("")+'</div>' : '')+
     '<div class="seg hcsel" style="margin-bottom:8px"><button type="button" aria-pressed="'+(mode==="tempo")+'" data-drm="'+id+':tempo">Op tempo</button><button type="button" aria-pressed="'+(mode==="vrij")+'" data-drm="'+id+':vrij">Zonder tijd</button></div>'+
     (mode==="tempo" ? '<div class="metro" style="margin:0 0 8px"><span class="lbl" style="margin:0">1 noot per tik</span><button class="seg1" type="button" data-drb="'+id+':-5">−5</button><b class="num">'+bpm+' bpm</b><button class="seg1" type="button" data-drb="'+id+':5">+5</button><span class="hint" style="margin:0">doel '+d.goal+'</span></div>' : '<p class="hint" style="margin:0 0 8px">Zonder tijd telt niet mee voor doorgaan, maar is fijn om eerst rustig te leren.</p>')+
-    '<label class="tog" style="margin:0 0 8px"><input type="checkbox" data-drmic="1"'+(drMic?' checked':'')+'> Met gitaar: de app luistert mee <span class="muted small">(microfoon)</span></label>'+
     '<button class="btn small" type="button" data-drs="'+id+':'+kind+'">▶ Start: '+DRN[kind]+'</button>'+
-    '<p class="hint" style="margin:8px 0 0">Zeg elke noot hardop. '+(drMic ? 'Speel hem op de gitaar: hoort de app de goede noot, dan gaat hij vanzelf door. Tikken op de hals kan ook nog.' : 'Met gitaar: zet hierboven het meeluisteren aan. Zonder gitaar: tik hem aan op de hals.')+'</p>';
+    '<p class="hint" style="margin:8px 0 0">Zeg elke noot hardop. '+(fretMicOff ? 'Speel hem op de gitaar: hoort de app de goede noot, dan gaat hij vanzelf door. Tikken op de hals kan ook nog.' : 'Met gitaar: zet bovenaan dit blok <b>Meeluisteren</b> aan, dan hoort de app wat je speelt. Zonder gitaar: tik hem aan op de hals.')+'</p>';
 }
 function drInner(){
   const step = findTr(dr.step), t = dr.T[Math.min(dr.i, dr.T.length-1)], marks = Object.assign({}, dr.marks);
@@ -3052,7 +3050,7 @@ function drInner(){
   let h = '<div class="drhd"><span class="num">'+Math.min(dr.i+(done?0:1), dr.T.length)+' / '+dr.T.length+'</span><span>'+(dr.tempo?dr.bpm+' bpm':'zonder tijd')+' · fouten: <b>'+dr.miss+'</b></span><button class="linkbtn" type="button" data-drstop="1">stop</button></div>';
   if(done) h += '<div class="drres '+(dr.good?'ok':'no')+'"><b>'+(dr.good ? 'Gehaald!' : 'Nog niet: '+dr.miss+' fouten')+'</b><span>'+(dr.good ? (dr.tempo ? (dr.bpm>=step.drill.goal ? 'Telt mee voor doorgaan. Durf je 5 bpm sneller?' : 'Nu nog op '+step.drill.goal+' bpm voor het doel.') : 'Probeer hem nu op tempo.') : 'Hooguit 1 fout mag. Iets langzamer of eerst zonder tijd?')+'</span><div class="btnrow" style="margin:8px 0 0"><button class="btn small" type="button" data-drs="'+dr.step+':'+dr.kind+'">Nog eens</button>'+(dr.good&&dr.tempo?'<button class="btn small ghost" type="button" data-drup="'+dr.step+':'+dr.kind+'">+5 bpm en nog eens</button>':'')+'<button class="btn small ghost" type="button" data-drstop="1">Klaar</button></div></div>';
   else if(dr.phase==="count") h += '<div class="drtgt"><span class="big">'+dr.count+'</span><span>klaar voor de start…</span></div>';
-  else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'')+(drMic ? '<p class="drhear" id="drHear"><i class="mdot"></i>Luisteren… speel de noot</p>' : '');
+  else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'')+(fretMicOff ? '<p class="drhear" id="drHear"><i class="mdot"></i>Luisteren… speel de noot</p>' : '');
   h += '<p class="hint" style="margin:4px 0 6px">'+esc(dr.info)+'</p><div class="fbvwrap">'+fbVert(marks, {band: done ? null : t.s, click: done ? null : "dfb", h:27})+'</div>';
   return h;
 }
@@ -3068,8 +3066,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-drb]"); if(b){ const [id,v] = b.dataset.drb.split(":"); const st = findTr(id); drBpm[id] = Math.max(30, Math.min(160, (drBpm[id]||drDefBpm(st)) + (+v))); render(); return; }
   const s0 = e.target.closest("[data-drs]"); if(s0){ const [id,v] = s0.dataset.drs.split(":"); drStart(id, v); return; }
   const up = e.target.closest("[data-drup]"); if(up){ const [id,v] = up.dataset.drup.split(":"); drBpm[id] = (dr ? dr.bpm : drDefBpm(findTr(id))) + 5; drStart(id, v); return; }
-  if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } if(drMicOff){ drMicOff(); drMicOff = null; } render(); return; }
-  const mi = e.target.closest("[data-drmic]"); if(mi){ drMic = !drMic; try{ localStorage.setItem("bluesroad.drmic", drMic?"1":"0"); }catch(_){} render(); sfx("tap"); return; }
+  if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } render(); return; }
   const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ spiek.seen[v] = 1; const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
 });
 /* ---------------- stemapparaat: microfoon + toonhoogte (McLeod-methode) ---------------- */
@@ -3165,10 +3162,10 @@ function tunerOpen(){
   });
 }
 document.addEventListener("click", e => { if(e.target.closest("[data-tuner]")){ e.preventDefault(); tunerOpen(); } });
-document.addEventListener("visibilitychange", () => { if(document.hidden && MIC.on){ const p = $("tunerPop"); if(p) p.remove(); if(tunerOff){ tunerOff(); tunerOff = null; } if(drMicOff){ drMicOff(); drMicOff = null; } micStop(); } });
+document.addEventListener("visibilitychange", () => { if(document.hidden && MIC.on){ const p = $("tunerPop"); if(p) p.remove(); if(tunerOff){ tunerOff(); tunerOff = null; } if(fretMicOff){ fretMicOff(); fretMicOff = null; } micStop(); listenUI(); } });
 
 /* luisteren tijdens de fretboard-oefening */
-let drMic = false, drMicOff = null, drMicAt = 0;
+let drMic = false, drMicAt = 0;
 try{ drMic = localStorage.getItem("bluesroad.drmic")==="1"; }catch(e){}
 function drMicHear(n){
   if(!dr || dr.phase!=="run" || !n) return;
@@ -3182,13 +3179,39 @@ function drMicHear(n){
   if(tg.pos){ f = +tg.pos.split(",")[1]; } else { const exact = n.midi - OPENM[tg.s]; f = exact >= (tg.min||0) && exact <= 12 ? exact : +String(drSol(tg)).split(",")[1]; }
   drTap(tg.s, f, true);
 }
-function drMicLive(n){ const el = $("drHear"); if(el) el.innerHTML = '<i class="mdot"></i>Ik hoor: <b>'+TUNE_NM[n.pc]+'</b>'+(Math.abs(n.cents)>25?' <span class="muted">('+(n.cents>0?'+':'')+n.cents+' cent, stem even na?)</span>':''); }
-async function drMicEnsure(){
-  if(!drMic){ if(drMicOff){ drMicOff(); drMicOff = null; } return; }
-  if(drMicOff) return;
-  if(await micStart()){ drMicAt = performance.now(); drMicOff = micSub(drMicHear); }
-  else { drMic = false; toast(MIC.err || "De microfoon starten lukte niet."); render(); }
+function micLiveTxt(n){ return '<i class="mdot"></i>'+(n ? 'Ik hoor: <b>'+TUNE_NM[n.pc]+'</b>'+(Math.abs(n.cents)>25?' <span class="muted">('+(n.cents>0?'+':'')+n.cents+' cent, stem even na?)</span>':'') : 'Luisteren… speel een noot'); }
+function drMicLive(n){ ["drHear","micLive"].forEach(id => { const el = $(id); if(el && n) el.innerHTML = micLiveTxt(n); }); }
+let tqMicAt = 0, tqHeard = false;
+function tqMicHear(n){
+  if(!tq || tq.answered || !n) return;
+  if(n.onsetAt <= tqMicAt || n.at - n.onsetAt < 120) return;
+  let pos = null, opt = null;
+  if(tq.type==="zoek"){ const s0 = tq.strings[0]; if(n.pc === PCN[tq.note]){ const ex = s0+","+(n.midi-OPENM[s0]); pos = tq.ok.includes(ex) ? ex : tq.ok[0]; } }
+  else if(tq.type==="octaaf"){ if(n.midi === tq.base+12){ for(let ss=0; ss<6 && !pos; ss++){ const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) pos = ss+","+ff; } } }
+  else if(tq.type==="ivzie" || tq.type==="ivhoor"){ if(n.midi === tq.tm) pos = (tq.near && tq.near[0]) || (tq.ok && tq.ok[0]); }
+  else if(tq.type==="naam"){ if(NAMES[n.pc] === tq.ans) opt = tq.ans; }
+  if(!pos && !opt) return;
+  tqMicAt = n.onsetAt;
+  const box = $("tqBox-"+tq.step); if(!box) return;
+  const el = pos ? box.querySelector('[data-fb="'+pos+'"]') : box.querySelector('[data-tqa="'+opt+'"]');
+  if(el){ tqHeard = true; try{ el.dispatchEvent(new MouseEvent("click", {bubbles:true})); } finally { tqHeard = false; }
+    const q = tq, qi = tq && tq.i; if(q && q.answered) setTimeout(() => { if(tq===q && tq.i===qi && tq.answered){ const nx = $("tqNext"); if(nx) nx.click(); } }, 1300); }
 }
+let fretMicOff = null;
+function fretHear(n){ drMicLive(n); if(dr && dr.phase==="run") drMicHear(n); else if(tq) tqMicHear(n); }
+function listenUI(){
+  const on = !!fretMicOff;
+  document.querySelectorAll("[data-listen]").forEach(b => { b.setAttribute("aria-pressed", String(on)); b.innerHTML = '<i class="mdot"'+(on?'':' style="background:var(--muted);animation:none"')+'></i> Meeluisteren: '+(on?'aan':'uit'); });
+  const l = $("micLive"); if(l){ l.hidden = !on; if(on && !/Ik hoor/.test(l.innerHTML)) l.innerHTML = micLiveTxt(null); }
+}
+async function drMicEnsure(){
+  if(!drMic){ if(fretMicOff){ fretMicOff(); fretMicOff = null; } listenUI(); return; }
+  if(fretMicOff){ listenUI(); return; }
+  if(await micStart()){ drMicAt = tqMicAt = performance.now(); fretMicOff = micSub(fretHear); }
+  else { drMic = false; try{ localStorage.setItem("bluesroad.drmic","0"); }catch(_){} toast(MIC.err || "De microfoon starten lukte niet."); }
+  listenUI();
+}
+document.addEventListener("click", e => { if(e.target.closest("[data-listen]")){ drMic = !fretMicOff; try{ localStorage.setItem("bluesroad.drmic", drMic?"1":"0"); }catch(_){} drMicEnsure().then(() => { if(fretMicOff) toast("De app luistert mee. Speel de noot op je gitaar: is hij goed, dan gaat hij vanzelf verder."); render(); }); sfx("tap"); } });
 /* quiz-motor */
 let tq = null, tqLast = null;
 function tqNew(step, gtr){
@@ -3358,9 +3381,9 @@ function trHtml(key, compact){
 document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
 if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
 document.addEventListener("click", e => {
-  const ts = e.target.closest("[data-tqstart]"); if(ts){ const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
+  const ts = e.target.closest("[data-tqstart]"); if(ts){ if(drMic && !fretMicOff) drMicEnsure(); const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
   const fb = e.target.closest("[data-fb]");
-  if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
+  if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); if(!tqHeard) try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
     if(tq.type==="zoek"){ const ok = n===tq.note; tq.badpos = ok ? null : s+","+f; if(ok) tq.found = [s+","+f]; tqAnswer(ok, ok ? "Goed: "+STRN[s]+"-snaar, fret "+f+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
     else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed!" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
     else if(tq.type==="ivzie" || tq.type==="ivhoor"){ const m = OPENM[s]+f, ok = m===tq.tm, p = s+","+f;
