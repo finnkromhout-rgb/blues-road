@@ -749,11 +749,6 @@ label.ed.cur{background:var(--c-ear-s)}
               <button type="button" data-ncount="3" aria-pressed="false">3 noten</button>
               <button type="button" data-ncount="5" aria-pressed="false">5 noten</button>
             </div>
-            <div class="seg" role="group" aria-label="Bereik">
-              <button type="button" data-nrange="5" aria-pressed="true">Klein ±5</button>
-              <button type="button" data-nrange="9" aria-pressed="false">Middel ±9</button>
-              <button type="button" data-nrange="0" aria-pressed="false">Alles</button>
-            </div>
             <label class="tog"><input type="checkbox" id="nRef" checked> Eerst de startnoot spelen</label>
             <div class="btnrow">
               <button class="btn" type="button" id="nNew"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Speel nieuwe noten</button>
@@ -2488,9 +2483,9 @@ function coachTips(){
     else if(recent("ns", 30).filter(e=>e.why==="octaaf").length >= 4) tips.push({p:6, ic:"ear", t:"Je vindt vaak de goede noot, maar in een andere octaaf.", d:"Je oor hoort de juiste toon, alleen de hoogte nog niet. Vraag je bij elke noot eerst af: klinkt hij hoger of lager dan de startnoot? Zoek hem dan binnen 5 fretten van de startnoot.", act:{l:"Hoger of lager? (10 rondes)", v:"dir"}});
     else if(recent("ns", 30).filter(e=>e.why==="afgespeeld").length >= 5) tips.push({p:6, ic:"ear", t:"Je laat de melodie vaak opnieuw afspelen.", d:"Prima om te doen, maar train ook je geheugen: luister één keer, zing hem meteen na en zoek dan pas. Kies eventueel een ronde met minder noten.", act:null});
     else if(N.why.half >= 3) tips.push({p:6, ic:"ear", t:"Vaak lukt de eerste noot wel, de volgende niet.", d:"Zoek de noten één voor één: vind noot 1, speel de melodie opnieuw af en zing alleen de stap naar noot 2. Elke noot is een klein interval vanaf de vorige.", act:null});
-    else if(N.why.opgegeven >= 4) tips.push({p:7, ic:"ear", t:"Je kijkt nogal eens het antwoord.", d:"Geen probleem, maar het werkt beter als je eerst 3 pogingen doet en neuriet. Te moeilijk? Kies een set met minder noten of het kleine bereik.", act:null});
+    else if(N.why.opgegeven >= 4) tips.push({p:7, ic:"ear", t:"Je kijkt nogal eens het antwoord.", d:"Geen probleem, maar het werkt beter als je eerst 3 pogingen doet en neuriet. Te moeilijk? Kies even een set met minder noten.", act:null});
     else if(N.why.onthouden >= 3) tips.push({p:7, ic:"ear", t:"De melodie onthouden gaat soms lastig.", d:"Laat hem 2 à 3 keer afspelen en zing hem mee voordat je gaat zoeken. Lukt het niet in één keer, zoek dan eerst alleen de eerste 2 noten en speel daarna de rest opnieuw af.", act:null});
-    else if(N.why.neurien >= 3) tips.push({p:7, ic:"ear", t:"Neuriën gaat soms lastig.", d:"Druk vaker op 'Nog eens' en neurie mee terwijl de noot nog klinkt. Neurie op 'ooo', zacht en in je eigen toonhoogte. Te hoog of te laag? Kies dan het kleine bereik.", act:null});
+    else if(N.why.neurien >= 3) tips.push({p:7, ic:"ear", t:"Neuriën gaat soms lastig.", d:"Druk vaker op 'Nog eens' en neurie mee terwijl de noot nog klinkt. Neurie op 'ooo', zacht en in je eigen toonhoogte. Te hoog of te laag om te neuriën? Neurie hem een octaaf hoger of lager; dat telt ook.", act:null});
     const g = N.dist.groot, k = N.dist.klein;
     if(g.n >= 5 && pct(g) < 50 && (pct(k)||0) >= 70) tips.push({p:5, ic:"ear", t:"Kleine stapjes gaan goed ("+pct(k)+"%), grote sprongen nog niet ("+pct(g)+"%).", d:"Bij een grote sprong: denk aan je intervalvormen. Klinkt het als Here Comes the Bride (kwart) of Twinkle Twinkle (kwint)? Spring dan meteen 5 of 7 fretten.", act:null});
   }
@@ -3365,7 +3360,7 @@ function sfx(kind){
 /* noten-speler */
 const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const OPEN = [[40,"lage E"],[45,"A"],[50,"D"],[55,"G"],[59,"B"],[64,"hoge E"]];
-let nCount = 1, nCur = [], nRange = 5; const REF = 52;
+let nCount = 1, nCur = [], nRange = 0; const REF = 52;
 function where(m){ return OPEN.filter(([o])=>m-o>=0 && m-o<=12).map(([o,n])=>n+"-snaar "+(m-o===0?"open":(m-o)+"e fret")).slice(0,3).join(", "); }
 document.addEventListener("click", e => {
   const r = e.target.closest("[data-nrange]"); if(r){ nRange = +r.dataset.nrange; document.querySelectorAll("[data-nrange]").forEach(b=>b.setAttribute("aria-pressed", String(b===r))); return; }
