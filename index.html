@@ -750,6 +750,7 @@ label.ed.cur{background:var(--c-ear-s)}
               <button type="button" data-ncount="5" aria-pressed="false">5 noten</button>
             </div>
             <label class="tog"><input type="checkbox" id="nRef" checked> Eerst de startnoot spelen</label>
+            <label class="tog" id="nOnceL"><input type="checkbox" id="nOnce"> Startnoot alleen bij de eerste ronde van een set <span class="muted small">(daarna houd je de E zelf in je hoofd)</span></label>
             <div class="btnrow">
               <button class="btn" type="button" id="nNew"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Speel nieuwe noten</button>
               <button class="btn ghost" type="button" id="nAgain">Nog eens</button>
@@ -2489,6 +2490,8 @@ function coachTips(){
     const g = N.dist.groot, k = N.dist.klein;
     if(g.n >= 5 && pct(g) < 50 && (pct(k)||0) >= 70) tips.push({p:5, ic:"ear", t:"Kleine stapjes gaan goed ("+pct(k)+"%), grote sprongen nog niet ("+pct(g)+"%).", d:"Bij een grote sprong: denk aan je intervalvormen. Klinkt het als Here Comes the Bride (kwart) of Twinkle Twinkle (kwint)? Spring dan meteen 5 of 7 fretten.", act:null});
   }
+  // volgende stap noten-speler: startnoot vasthouden
+  try{ if(!IS_J && isDone("ob3") && localStorage.getItem("bluesroad.nonce")!=="1") tips.push({p:4, ic:"ear", t:"5 noten gaat goed. Tijd voor de volgende stap.", d:"Zet bij de noten-speler 'Startnoot alleen bij de eerste ronde van een set' aan. Dan houd je de E zelf vast in je hoofd, net als de toonsoort van een nummer.", act:null}); }catch(e){}
   // tempo per oefening (snelle vingers)
   trCurs("vingers").forEach(st => { const r = tpoTrend(st), q = st.tool, nm = st.t.replace(/^\d+\.\s*/,""); if(!r) return;
     if(r.left <= 0) return;
@@ -3375,10 +3378,15 @@ $("hideShapes").addEventListener("change", () => { document.querySelectorAll(".d
 applyHide();
 function nPlay(){
   const seq = nCur.map(x=>[x,1.1]);
-  if($("nRef").checked) seq.unshift([REF,1.1],[null,0.9]);
+  const firstRound = !(sets[nCount] || []).length;
+  if($("nRef").checked && (!$("nOnce").checked || firstRound)) seq.unshift([REF,1.1],[null,0.9]);
   if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
   let t = AC.currentTime + 0.08; seq.forEach(([m,du]) => { if(m!==null) pluck(m,t); t += du*0.75; });
 }
+try{ $("nOnce").checked = localStorage.getItem("bluesroad.nonce")==="1"; }catch(e){}
+function nOnceUI(){ $("nOnceL").hidden = !$("nRef").checked; }
+$("nOnce").addEventListener("change", () => { try{ localStorage.setItem("bluesroad.nonce", $("nOnce").checked ? "1" : "0"); }catch(e){} toast($("nOnce").checked ? "Je hoort de startnoot nu alleen bij ronde 1 van elke set." : "Je hoort de startnoot weer elke ronde."); });
+$("nRef").addEventListener("change", nOnceUI); nOnceUI();
 /* interval-quiz */
 const IVN = ["Prime","Kleine secunde","Grote secunde","Kleine terts","Grote terts","Kwart","Tritonus","Kwint","Kleine sext","Grote sext","Kleine septiem","Grote septiem","Octaaf"];
 const IVE = ["unison","minor 2nd","major 2nd","minor 3rd","major 3rd","perfect 4th","tritone","perfect 5th","minor 6th","major 6th","minor 7th","major 7th","octave"];
