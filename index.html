@@ -137,6 +137,7 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .tstr span b{font-size:1.05rem}.tstr span small{font-size:.62rem;color:var(--muted)}
 .tstr span.on{border-color:#e5484d}.tstr span.ok{border-color:var(--good);background:color-mix(in srgb, var(--good) 14%, transparent)}
 .drhear{margin:6px 0 0;font-size:.9rem;display:flex;align-items:center;gap:6px}
+.mlvl{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-left:auto}.mlvl i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
 .mdot{width:8px;height:8px;border-radius:50%;background:#e5484d;display:inline-block;animation:mpulse 1.2s ease-in-out infinite}
 @keyframes mpulse{50%{opacity:.3}}
 .rignotes g{animation:noteUp 2.4s ease-in-out infinite;opacity:0}
@@ -3013,14 +3014,17 @@ function drStart(id, kind){
 }
 function drDefBpm(step){ const rs = drRuns(step).filter(r=>r.ok).map(r=>r.v); return rs.length ? Math.max(...rs) : step.drill.goal; }
 function drActivate(){
-  if(!dr) return; clearTimeout(dr.to); dr.bad = null; drRender();
+  if(!dr) return; clearTimeout(dr.to); dr.bad = null; dr.hit = false; drRender();
+  if(window.__micdbg) console.log('ev TARGET', dr.i, NAMES[dr.T[dr.i].pc], Math.round(performance.now()));
   if(dr.tempo){ const ms = 60000/dr.bpm; tone(1320, AC.currentTime+0.01, 0.04, 0.1, "square"); const bar = $("drBar"); if(bar){ bar.style.transition = "none"; bar.style.width = "100%"; void bar.offsetWidth; bar.style.transition = "width "+ms+"ms linear"; bar.style.width = "0%"; }
-    dr.to = setTimeout(() => { if(!dr) return; const t = dr.T[dr.i]; if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } const sp = drSol(t); if(sp) dr.marks[sp] = {c:"alt", l:NAMES[t.pc]}; sfx("bad"); drNext(); }, ms); }
+    // vast ritme: de volgende noot komt altijd op de volgende tik, ook als je deze al goed had
+    dr.to = setTimeout(() => { if(!dr) return; const t = dr.T[dr.i]; if(!dr.hit){ if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } const sp = drSol(t); if(sp) dr.marks[sp] = {c:"alt", l:NAMES[t.pc]}; sfx("bad"); } drNext(); }, ms); }
 }
 function drNext(){ dr.i++; if(dr.i >= dr.T.length) drFinish(); else drActivate(); }
 function drTap(st, f, heard){
-  if(!dr || dr.phase!=="run") return; const t = dr.T[dr.i];
-  if(drOk(t, st, f)){ clearTimeout(dr.to); dr.marks[st+","+f] = {c:"ok", l:NAMES[t.pc]}; if(!heard) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); else sfx("tap"); drNext(); }
+  if(!dr || dr.phase!=="run" || dr.hit) return; const t = dr.T[dr.i];
+  if(drOk(t, st, f)){ dr.marks[st+","+f] = {c:"ok", l:NAMES[t.pc]}; if(!heard && !fretMicOff) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4);
+    if(dr.tempo){ dr.hit = true; dr.bad = null; drRender(); } else { clearTimeout(dr.to); drNext(); } }
   else { if(!dr.missed[dr.i]){ dr.missed[dr.i] = 1; dr.miss++; } dr.bad = f >= 0 ? st+","+f : null; sfx("bad"); drRender(); }
 }
 function drRuns(step){ const out = []; for(const k in state.done){ if(!k.startsWith("trd:"+step.id+":")) continue; const r = state.done[k]; if(!r || !r.on) continue; out.push({kind:k.split(":")[2], v:r.v||0, ok:(r.v||0) >= step.drill.goal, t:r.t}); } return out; }
@@ -3076,7 +3080,7 @@ const TUNE_NM = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 function pitchMPM(x, sr){
   const n = x.length; let e = 0; for(let i=0;i<n;i++) e += x[i]*x[i];
   const rms = Math.sqrt(e/n); if(rms < 0.0015) return {rms, f:0, c:0};
-  const minT = Math.floor(sr/1400), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
+  const minT = Math.floor(sr/1250), maxT = Math.min(Math.floor(n/2), Math.floor(sr/65)), nsdf = new Float32Array(maxT+2);
   for(let t=1; t<=maxT+1; t++){ let a = 0, m = 0; for(let i=0, L=n-t; i<L; i++){ const p = x[i], q = x[i+t]; a += p*q; m += p*p + q*q; } nsdf[t] = m ? 2*a/m : 0; }
   // pieken na de eerste nuldoorgang
   let t = 1; while(t <= maxT && nsdf[t] > 0) t++; if(t < minT) t = minT;
@@ -3101,8 +3105,11 @@ async function micStart(){
   const loop = ts => {
     if(!MIC.on) return; MIC.raf = requestAnimationFrame(loop);
     if(ts - MIC.last < 45) return; MIC.last = ts;
+    // tijdens de eigen tikken en geluidjes van de app even niet luisteren
+    if(ts < (MIC.deafUntil||0)){ if(!MIC.deaf){ MIC.deaf = true; MIC.preDeaf = MIC.rms; } return; }
     MIC.an.getFloatTimeDomainData(MIC.buf);
     const r = pitchMPM(MIC.buf, AC.sampleRate);
+    if(MIC.deaf){ MIC.deaf = false; MIC.hist = []; MIC.rh = []; if(r.rms > (MIC.preDeaf||0)*1.8 + 0.0015) MIC.pend = true; }
     // aanslag: het volume springt omhoog t.o.v. de laatste frames
     const lo = MIC.rh.length ? Math.min(...MIC.rh) : 0; MIC.rh.push(r.rms); if(MIC.rh.length > 5) MIC.rh.shift();
     if(r.rms > 0.003 && r.rms > lo*1.8 + 0.0015){ MIC.pend = true; MIC.hist = MIC.hist.slice(-1); }
@@ -3113,7 +3120,7 @@ async function micStart(){
     else MIC.hist = [];
     // een "gebeurtenis" = een nieuwe noot: andere toon, opnieuw aangeslagen, of na een stilte
     if(note){
-      if(!MIC.cur || MIC.cur.pc !== note.pc || MIC.gap >= 2 || (MIC.pend && ts - MIC.evAt > 300)){ MIC.ev++; MIC.evAt = ts; }
+      if(!MIC.cur || MIC.cur.pc !== note.pc || MIC.gap >= 3 || (MIC.pend && ts - MIC.evAt > 300)){ MIC.ev++; MIC.evAt = ts; }
       MIC.cur = note; MIC.gap = 0; MIC.pend = false; note.ev = MIC.ev; note.evAt = MIC.evAt;
       if(window.__micdbg && note.evAt===ts) console.log('ev', MIC.ev, TUNE_NM[note.pc]+(Math.floor(note.midi/12)-1), Math.round(ts));
     } else { MIC.gap++; if(MIC.gap >= 4) MIC.cur = null; }
@@ -3183,7 +3190,8 @@ function drMicHear(n){
   if(n.pc !== tg.pc){
     // verkeerde noot: pas als hij ±250 ms klinkt, dan telt hij net als een verkeerde tik (rood op de hals)
     if(n.at - n.evAt < 250) return;
-    const nx = dr.T[dr.i+1]; if(nx && nx.pc === n.pc && n.at - n.evAt < 1500) return;   // iets te vroeg de volgende noot: telt mee zodra die aan de beurt is
+    const nx = dr.T[dr.i+1]; if(nx && nx.pc === n.pc && n.at - n.evAt < 1500) return;
+    const pv = dr.T[dr.i-1]; if(pv && pv.pc === n.pc){ drMicEv = n.ev; return; }   // de vorige noot klinkt nog na: geen fout   // iets te vroeg de volgende noot: telt mee zodra die aan de beurt is
     drMicEv = n.ev; const wf = n.midi - OPENM[tg.s]; if(window.__micdbg) console.log('ev WRONG', TUNE_NM[n.pc], 'target', TUNE_NM[tg.pc], n.ev);
     drTap(tg.s, wf >= 0 && wf <= 12 ? wf : -1, true); return;
   }
@@ -3193,7 +3201,8 @@ function drMicHear(n){
   drTap(tg.s, f, true);
 }
 function micLiveTxt(n){ return '<i class="mdot"></i>'+(n ? 'Ik hoor: <b>'+TUNE_NM[n.pc]+'</b>'+(Math.abs(n.cents)>25?' <span class="muted">('+(n.cents>0?'+':'')+n.cents+' cent, stem even na?)</span>':'') : 'Luisteren… speel een noot'); }
-function drMicLive(n){ ["drHear","micLive"].forEach(id => { const el = $(id); if(el && n) el.innerHTML = micLiveTxt(n); }); }
+function drMicLive(n){ ["drHear","micLive"].forEach(id => { const el = $(id); if(el && n) el.innerHTML = micLiveTxt(n)+'<span class="mlvl"><i></i></span>'; }); }
+function micLevel(rms){ const w = Math.min(100, Math.round(Math.sqrt(rms||0)*500)); document.querySelectorAll(".mlvl i").forEach(i => i.style.width = w+"%"); }
 let tqMicEv = 0, tqHeard = false;
 function tqMicHear(n){
   if(!tq || tq.answered || !n) return;
@@ -3220,11 +3229,11 @@ function tqMicHear(n){
     const q = tq, qi = tq && tq.i; if(q && q.answered) setTimeout(() => { if(tq===q && tq.i===qi && tq.answered){ const nx = $("tqNext"); if(nx) nx.click(); } }, 1300); }
 }
 let fretMicOff = null;
-function fretHear(n){ drMicLive(n); if(dr && dr.phase==="run") drMicHear(n); else if(tq) tqMicHear(n); }
+function fretHear(n, rms){ drMicLive(n); micLevel(rms); if(dr && dr.phase==="run") drMicHear(n); else if(tq) tqMicHear(n); }
 function listenUI(){
   const on = !!fretMicOff;
   document.querySelectorAll("[data-listen]").forEach(b => { b.setAttribute("aria-pressed", String(on)); b.innerHTML = '<i class="mdot"'+(on?'':' style="background:var(--muted);animation:none"')+'></i> Meeluisteren: '+(on?'aan':'uit'); });
-  const l = $("micLive"); if(l){ l.hidden = !on; if(on && !/Ik hoor/.test(l.innerHTML)) l.innerHTML = micLiveTxt(null); }
+  const l = $("micLive"); if(l){ l.hidden = !on; if(on && !/Ik hoor/.test(l.innerHTML)) l.innerHTML = micLiveTxt(null)+'<span class="mlvl"><i></i></span>'; }
 }
 async function drMicEnsure(){
   if(!drMic){ if(fretMicOff){ fretMicOff(); fretMicOff = null; } listenUI(); return; }
@@ -3406,7 +3415,7 @@ if("IntersectionObserver" in window){ const seen = {}; const io = new Intersecti
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-tqstart]"); if(ts){ if(drMic && !fretMicOff) drMicEnsure(); const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
   const fb = e.target.closest("[data-fb]");
-  if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); if(!tqHeard) try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
+  if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); if(!tqHeard && !fretMicOff) try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
     if(tq.type==="zoek"){ const ok = n===tq.note; tq.badpos = ok ? null : s+","+f; if(ok) tq.found = [s+","+f]; tqAnswer(ok, ok ? "Goed: "+STRN[s]+"-snaar, fret "+f+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
     else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed!" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
     else if(tq.type==="ivzie" || tq.type==="ivhoor"){ const m = OPENM[s]+f, ok = m===tq.tm, p = s+","+f;
@@ -3641,7 +3650,8 @@ function playSeq(seq, beat){ if(!ensureAudio()) { toast("Geluid afspelen lukt ni
 /* ---------------- geluidjes (zacht) ---------------- */
 let sfxOn = true; try{ sfxOn = localStorage.getItem("bluesroad.sfx") !== "0"; }catch(e){}
 function tone(freq, start, dur, vol, type){
-  if(!AC) return; const o = AC.createOscillator(), g = AC.createGain();
+  if(!AC) return; try{ if(MIC.on) MIC.deafUntil = Math.max(MIC.deafUntil||0, performance.now() + (start - AC.currentTime + dur)*1000 + 60); }catch(e){}
+  const o = AC.createOscillator(), g = AC.createGain();
   o.type = type || "sine"; o.frequency.value = freq;
   g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start+0.012); g.gain.exponentialRampToValueAtTime(0.0001, start+dur);
   o.connect(g).connect(AC.destination); o.start(start); o.stop(start+dur+0.05);
