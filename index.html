@@ -3184,7 +3184,7 @@ function drMicHear(n){
     // verkeerde noot: pas als hij ±250 ms klinkt, dan telt hij net als een verkeerde tik (rood op de hals)
     if(n.at - n.evAt < 250) return;
     const nx = dr.T[dr.i+1]; if(nx && nx.pc === n.pc && n.at - n.evAt < 1500) return;   // iets te vroeg de volgende noot: telt mee zodra die aan de beurt is
-    drMicEv = n.ev; const wf = n.midi - OPENM[tg.s];
+    drMicEv = n.ev; const wf = n.midi - OPENM[tg.s]; if(window.__micdbg) console.log('ev WRONG', TUNE_NM[n.pc], 'target', TUNE_NM[tg.pc], n.ev);
     drTap(tg.s, wf >= 0 && wf <= 12 ? wf : -1, true); return;
   }
   drMicEv = n.ev;
