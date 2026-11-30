@@ -3403,7 +3403,7 @@ const IVTIP = {
 };
 /* quiz en "Intervallen op de hals" lopen gelijk op: een nieuw quiz-level opent pas als je de vormen van die intervallen kent,
    en de vormen van het volgende level openen pas als je het quiz-level ervoor hebt gehaald. */
-const LOCKI = '<svg class="lki" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LOCKQ = '<svg class="lki" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const LV_OF_L = {1:"lv1",2:"lv2",3:"lv2",4:"lv3",5:"lv4",6:"lv4",7:"lv5",8:"lv5",9:"lv5",10:"lv6"};
 const IQ_GATE = {lv2:"h3", lv3:"h5", lv4:"h7", lv5:"h9", lv6:"h10"};
 const HALS_GATE = {h3:"lv1", h5:"lv2", h7:"lv3", h9:"lv4", h11:"lv5"};
@@ -3411,13 +3411,13 @@ function iqLockStep(L){ const g = IQ_GATE[LV_OF_L[L]]; return g && !trDone(g) ? 
 function halsWait(step){ const lv = step && HALS_GATE[step.id]; return lv && !isDone(lv) ? IVPLAN.find(p => p.id===lv) : null; }
 function iqDefault(){ const map = {lv1:1,lv2:2,lv3:4,lv4:5,lv5:7,lv6:10}; const p = IVPLAN.find(p=>!isDone(p.id)); let L = p ? map[p.id] : 10; if(p && p.id==="lv2" && statsFor("iq:2:",12).hits) L = 3; if(p && p.id==="lv4" && statsFor("iq:5:",12).hits) L = 6;
   while(L > 1 && iqLockStep(L)) L--; return L; }
-function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>{ const lk = iqLockStep(+k); return '<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'"'+(lk?' class="lk" title="Eerst de vormen leren"':'')+'>'+(lk?LOCKI:'')+'L'+k+'</button>'; }).join(""); iqInfo(); }
+function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>{ const lk = iqLockStep(+k); return '<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'"'+(lk?' class="lk" title="Eerst de vormen leren"':'')+'>'+(lk?LOCKQ:'')+'L'+k+'</button>'; }).join(""); iqInfo(); }
 function iqInfo(){
   const el = $("iqInfo"); if(!el) return;
   const st = statsFor("iq:"+iqLevel+":", 12), cur = IVPLAN.find(p=>!isDone(p.id)), test = cur && PASS[cur.id].l===iqLevel;
   el.innerHTML = '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
     (test ? passLine(cur.id) : (cur ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
-    (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKI+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
+    (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKQ+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
 }
 iqLevel = iqDefault(); iqRenderLv();
 function iqPlay(){ if(!iq) return; const q = iq.qs[iq.i]; if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
