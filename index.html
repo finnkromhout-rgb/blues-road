@@ -3280,7 +3280,7 @@ const JAM_BOX = {
 const jam = {on:false, key:"A", bpm:80, vol:0.7, box:"p1", bar:0, beat:0, next:0, tmr:0, g:null, started:0, cache:{}, noise:null};
 try{ Object.assign(jam, JSON.parse(localStorage.getItem("bluesroad.jam")||"{}"), {on:false}); }catch(e){}
 function jamSave(){ try{ localStorage.setItem("bluesroad.jam", JSON.stringify({key:jam.key, bpm:jam.bpm, vol:jam.vol, box:jam.box})); }catch(e){} }
-const jamOpen = () => !IS_J && isDone("b6");
+const jamOpen = () => { if(IS_J) return false; const ib = ALL.findIndex(x => x.id==="b1"), cur = ALL.findIndex(x => !isDone(x.id)); return isDone("b1") || cur < 0 || cur >= ib; };   // open zodra je bij de les over patroon 1 bent
 function jamBuf(midi){ if(jam.cache[midi]) return jam.cache[midi];
   const sr = AC.sampleRate, len = Math.floor(sr*1.2), buf = AC.createBuffer(1,len,sr), d = buf.getChannelData(0), N = Math.max(2, Math.round(sr/midiHz(midi))), ring = new Float32Array(N);
   for(let i=0;i<N;i++) ring[i] = Math.random()*2-1; let idx = 0;
@@ -3339,8 +3339,8 @@ function jamFret(){
 function renderJam(){
   ["jamBox","jamBoxMeer"].forEach(id => { const el = $(id); if(!el) return;
     if(IS_J){ el.innerHTML = ""; return; }
-    if(!jamOpen()){ el.innerHTML = id==="jamBoxMeer" ? '<div class="card"><h2>Jammen</h2><p class="muted" style="margin:4px 0 0">Een blues-backing track met je toonladder op de hals, om lekker te improviseren. Opent als je de les <b>Je eerste solo improviseren</b> hebt afgerond.</p></div>' : ''; return; }
-    const unlocked = Object.entries(JAM_BOX).filter(([k,b]) => isDone(b.les));
+    if(!jamOpen()){ el.innerHTML = id==="jamBoxMeer" ? '<div class="card"><h2>Jammen</h2><p class="muted" style="margin:4px 0 0">Een blues-backing track met je toonladder op de hals, om lekker te improviseren. Opent zodra je bij de les <b>A mineur pentatonisch, patroon 1</b> bent: dan kun je je nieuwe toonladder meteen gebruiken.</p></div>' : ''; return; }
+    const boxOpen = (k,b) => k==='p1' || isDone(b.les), unlocked = Object.entries(JAM_BOX).filter(([k,b]) => boxOpen(k,b));
     if(!unlocked.some(([k]) => k===jam.box)) jam.box = (unlocked[0]||["p1"])[0];
     let h = '<div class="card jamcard"><div class="sh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Jammen</h2><button class="btn small'+(jam.on?' ghost':'')+'" type="button" data-jam="toggle">'+(jam.on?'■ Stop':'▶ Start backing track')+'</button></div>';
     h += '<p class="muted small" style="margin:4px 0 10px">12-maats bluesshuffle met drums, bas en akkoorden. Improviseer met de toonladder hieronder en luister wat de akkoorden doen.</p>';
@@ -3348,7 +3348,7 @@ function renderJam(){
     h += '<div class="metro"><span class="lbl" style="margin:0">Tempo</span><input type="range" min="60" max="130" step="2" value="'+jam.bpm+'" data-jbpm style="flex:1"><b class="num jambpm">'+jam.bpm+'</b></div>';
     h += '<div class="metro"><span class="lbl" style="margin:0">Volume</span><input type="range" min="0.1" max="1" step="0.05" value="'+jam.vol+'" data-jvol style="flex:1"></div>';
     h += '<div class="jbars">'+JAM_FORM.map((d,i) => '<span data-jbar="'+i+'">'+NAMES[(JAM_KEYS[jam.key].pc + d) % 12]+'7</span>').join("")+'</div><p class="jamchord">'+(jam.on?'':'<span class="muted">Druk op start. De akkoorden lichten hier op.</span>')+'</p>';
-    h += '<div class="metro" style="flex-wrap:wrap"><span class="lbl" style="margin:0">Vorm</span>'+Object.entries(JAM_BOX).map(([k,b]) => isDone(b.les) ? '<button class="seg1'+(jam.box===k?' jsel':'')+'" type="button" data-jbox="'+k+'">'+b.n+'</button>' : '<span class="seg1 lk" title="Opent na de les">'+LOCKQ+b.n+'</span>').join("")+'</div>';
+    h += '<div class="metro" style="flex-wrap:wrap"><span class="lbl" style="margin:0">Vorm</span>'+Object.entries(JAM_BOX).map(([k,b]) => boxOpen(k,b) ? '<button class="seg1'+(jam.box===k?' jsel':'')+'" type="button" data-jbox="'+k+'">'+b.n+'</button>' : '<span class="seg1 lk" title="Opent na de les">'+LOCKQ+b.n+'</span>').join("")+'</div>';
     h += '<div class="jamfb">'+jamFret()+'</div><p class="muted small" style="margin:4px 0 0">Gekleurd: de vorm die je kiest. Vaag: dezelfde toonladder op de rest van de hals. '+NAMES[JAM_KEYS[jam.key].pc]+' = grondtoon. Na 3 minuten jammen telt het mee (+5 XP, één keer per dag).</p></div>';
     el.innerHTML = h;
     const fb = el.querySelector(".jamfb"), B = JAM_BOX[jam.box]; if(fb && B){ const svg = fb.querySelector("svg"), sc = svg.getBoundingClientRect().width / 582, lo = Math.min(...B.pts.map(p => (JAM_KEYS[jam.key].r + p[1]) % 13)); fb.scrollLeft = Math.max(0, (30 + (lo-1)*34)*sc - 10); } });
