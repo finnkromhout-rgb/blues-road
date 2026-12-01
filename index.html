@@ -816,7 +816,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <article class="blk c-fret" id="b-fret">
       <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
         <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
-      <div class="bb"><div class="btnrow" style="margin:0 0 6px"><button class="btn small" type="button" data-listen="1" aria-pressed="false"><i class="mdot" style="background:var(--muted);animation:none"></i> Meeluisteren: uit</button><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><p class="drhear" id="micLive" hidden></p><p class="hint" style="margin:0 0 8px">Met gitaar? Zet <b>Meeluisteren</b> aan: bij de oefeningen en bij de quiz "tik de noot aan" speel je de noot gewoon, de app hoort of hij goed is.</p><div id="tFret"></div></div>
+      <div class="bb"><div class="btnrow" style="margin:0 0 6px"><button class="btn small" type="button" data-listen="1" aria-pressed="false"><i class="mdot" style="background:var(--muted);animation:none"></i> Meeluisteren: uit</button><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><p class="drhear" id="micLive" hidden></p><p class="hint" style="margin:0 0 8px">Met gitaar? Zet <b>Meeluisteren</b> aan: bij de oefeningen en de quizzen van dit blok (Hals) speel je de noot gewoon, de app hoort of hij goed is. Bij de intervallen luistert hij niet mee.</p><div id="tFret"></div></div>
     </article>
 
     <!-- 4 les -->
@@ -3217,7 +3217,6 @@ function tqMicHear(n){
   let pos = null, opt = null;
   if(tq.type==="zoek"){ const s0 = tq.strings[0]; if(n.pc === PCN[tq.note]){ const ex = s0+","+(n.midi-OPENM[s0]); pos = tq.ok.includes(ex) ? ex : tq.ok[0]; } }
   else if(tq.type==="octaaf"){ if(n.midi === tq.base+12){ for(let ss=0; ss<6 && !pos; ss++){ const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) pos = ss+","+ff; } } }
-  else if(tq.type==="ivzie" || tq.type==="ivhoor"){ if(n.midi === tq.tm) pos = (tq.near && tq.near[0]) || (tq.ok && tq.ok[0]); }
   else if(tq.type==="naam"){ if(NAMES[n.pc] === tq.ans) opt = tq.ans; }
   if(!pos && !opt){
     if(n.at - n.evAt < 250) return;
@@ -3225,7 +3224,6 @@ function tqMicHear(n){
     const near = (strs, rf) => { let best = null, bd = 99; strs.forEach(ss => { const ff = n.midi - OPENM[ss]; if(ff>=0 && ff<=12 && Math.abs(ff-rf) < bd){ bd = Math.abs(ff-rf); best = ss+","+ff; } }); return best; };
     if(tq.type==="zoek") pos = near([tq.strings[0]], 6);
     else if(tq.type==="octaaf") pos = near([0,1,2,3,4,5], +tq.pos.split(",")[1]);
-    else if(tq.type==="ivzie" || tq.type==="ivhoor") pos = near([0,1,2,3,4,5], tq.rf);
     else if(tq.type==="naam" && (tq.opts||[]).includes(NAMES[n.pc])) opt = NAMES[n.pc];
     if(!pos && !opt) return;
   }
@@ -3236,7 +3234,7 @@ function tqMicHear(n){
     const q = tq, qi = tq && tq.i; if(q && q.answered) setTimeout(() => { if(tq===q && tq.i===qi && tq.answered){ const nx = $("tqNext"); if(nx) nx.click(); } }, 1300); }
 }
 let fretMicOff = null;
-function fretHear(n, rms){ drMicLive(n); micLevel(rms); if(dr && dr.phase==="run") drMicHear(n); else if(tq) tqMicHear(n); }
+function fretHear(n, rms){ drMicLive(n); micLevel(rms); if(dr && dr.phase==="run") drMicHear(n); else if(tq && ["zoek","octaaf","naam"].includes(tq.type)) tqMicHear(n); }
 function listenUI(){
   const on = !!fretMicOff;
   document.querySelectorAll("[data-listen]").forEach(b => { b.setAttribute("aria-pressed", String(on)); b.innerHTML = '<i class="mdot"'+(on?'':' style="background:var(--muted);animation:none"')+'></i> Meeluisteren: '+(on?'aan':'uit'); });
