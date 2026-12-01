@@ -3295,7 +3295,7 @@ function halsPlay(){ if(!tq || !ensureAudio()) return; const t0 = AC.currentTime
   else { pluck(tq.rm, t0, 0.45); pluck(tq.tm, t0+0.75, 0.45); } }
 function ivName(d){ const a = Math.abs(d), base = a%12===0 && a ? 12 : a%12, oct = a>12; return (d<0?"":"")+IVN[base].toLowerCase()+(oct?" + octaaf":"")+(d<0?" omlaag":d>0?" omhoog":""); }
 function shapeTxt(rs, rf, p){ const [s,f] = p.split(",").map(Number), ds = s-rs, df = f-rf, cross = (rs<=3 && s>=4) || (rs>=4 && s<=3);
-  return (ds===0 ? "zelfde snaar" : Math.abs(ds)+(Math.abs(ds)>1?" snaren":" snaar")+" "+(ds>0?"hoger":"lager"))+", "+(df===0 ? "zelfde fret" : Math.abs(df)+" fret"+(Math.abs(df)>1?"ten":"")+" "+(df>0?"verder":"terug"))+(cross?" (over de B-snaar)":""); }
+  return (ds===0 ? "zelfde snaar" : Math.abs(ds)+(Math.abs(ds)>1?" snaren":" snaar")+" "+(ds>0?"hoger":"lager"))+", "+(df===0 ? "zelfde fret" : Math.abs(df)+" fret"+(Math.abs(df)>1?"ten":"")+" "+(df>0?"verder":"terug"))+(cross?" (+1 fret: je gaat over de G→B-overgang)":""); }
 let halsCard = {};
 function halsCardHtml(step){
   const q = step.tool, list = q.card, cur = halsCard[step.id] || {s:list[0], r:1}, sI = list.includes(cur.s) ? cur.s : list[0], rs = cur.r, rf = [5,5,5,4,4,5][rs], rm = OPENM[rs]+rf;
@@ -3307,7 +3307,7 @@ function halsCardHtml(step){
     '<div class="fbwrap">'+fbSvg([0,1,2,3,4,5], marks, {ro:true})+'</div>'+
     '<ul class="todo hclist">'+up.map(p => '<li><b>'+IVA[sI]+' omhoog</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+dn.map(p => '<li><b>'+IVA[sI]+' omlaag</b>: '+shapeTxt(rs, rf, p)+'</li>').join("")+'</ul>'+
     '<div class="btnrow" style="margin-top:4px"><button class="btn small ghost" type="button" data-hcplay="'+rm+','+(rm+sI)+'">▶ Speel '+IVN[sI].toLowerCase()+'</button></div>'+
-    '<p class="hint">'+(rs===4 ? 'Vanaf de B-snaar is alles weer normaal: B → e is gewoon een kwart.' : up.some(p => +p.split(",")[0]>=4 && rs<=3) ? 'Vormen met "(over de B-snaar)" zijn 1 fret opgeschoven: G → B is een grote terts in plaats van een kwart. Vergelijk de grondtoon op E of A met die op D of G.' : 'Deze vormen raken de B-snaar niet, dus ze zijn op de E-, A-, D- en G-snaar overal hetzelfde.')+' Op één snaar geeft de kaart alleen vormen tot de grote terts; grotere sprongen zijn onhandig (zoals in de PDF).</p></div></details>';
+    '<p class="hint">'+(rs===4 ? 'Vanaf de B-snaar is alles weer normaal: B → e is gewoon een kwart.' : up.some(p => +p.split(",")[0]>=4 && rs<=3) ? 'Let op de <b>+1 fret</b>: tussen de G- en de B-snaar zit een grote terts, tussen alle andere snaren een kwart. Ga je met je vorm van de G-snaar (of lager) naar de B- of hoge e-snaar, dan stap je over die overgang en schuift de noot 1 fret op. De noot hoeft dus niet óp de B-snaar te liggen: van G naar hoge e ga je er ook overheen. Vergelijk maar dezelfde vorm met de grondtoon op E of A (geen overgang) en op D of G (wel).' : 'Deze vormen raken de B-snaar niet, dus ze zijn op de E-, A-, D- en G-snaar overal hetzelfde.')+' Op één snaar geeft de kaart alleen vormen tot de grote terts; grotere sprongen zijn onhandig (zoals in de PDF).</p></div></details>';
 }
 function tqRender(msg){
   const el = $("tqBox-"+(tq&&tq.step)); if(!el || !tq) return;
