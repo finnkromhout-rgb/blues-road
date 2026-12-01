@@ -2789,11 +2789,7 @@ const TRAINERS = {
   {id:"w6", t:"6. Triolen, klik op 2 en 4", kind:"Ritmecontrole", tool:{type:"metro", sub:3, two4:true, bpm:80, goal:60, lower:true, days:2},
    do:["Speel de G mineur pentatonisch van oefening 2, maar nu in triolen: 3 noten per tel. Tel hardop: één-en-de, twee-en-de.","De metronoom tikt alleen op tel 2 en 4. Tel 1 en 3 moet je zelf voelen.","Accent op de eerste noot van elk groepje van drie.","Hier is langzamer moeilijker: begin op 80 en zak per keer 5 bpm.","Extra: speel daarna alleen noten op het 'en' tussen de tellen (off-beat)."],
    tab:"Zelfde noten als oefening 2, in groepjes van drie:\n\nTel:  1 . . 2 . . 3 . . 4 . .\n      E3 E6 A3 A5 D3 D5 G3 G5 B3 B6 e3 e6\n\n12 noten omhoog = precies 1 maat. Terug = de volgende maat.",
-   pass:"8 maten triolen strak op 60 bpm met de klik alleen op 2 en 4: je valt precies samen met elke tik. Op 2 verschillende dagen."},
-  {id:"w7", t:"7. Spider walk", kind:"Onafhankelijkheid", warm:true, tool:{type:"metro", sub:2, bpm:50, goal:100, days:3},
-   do:["Vingers in paren: wijs- en ringvinger horen bij elkaar, middelvinger en pink ook. Vinger 1 speelt fret 1, vinger 2 fret 2, vinger 3 fret 3, pink fret 4.","Begin op de lage E en de A-snaar: E-1 (vinger 1), A-3 (vinger 3), E-2 (vinger 2), A-4 (pink).","Schuif dan één snaar op: A-1, D-3, A-2, D-4. Zo ‘loop’ je als een spin omhoog tot de B- en hoge e-snaar, en dan dezelfde weg terug.","De truc: til een vinger pas op als hij moet verplaatsen. De andere vingers blijven liggen. Dat traint dat je vingers los van elkaar kunnen bewegen.","Achtsten: 2 noten per tik. Langzaam en schoon gaat hier vóór snel; elke noot moet helder doorklinken.","Gaat het makkelijk? Draai de paren om: eerst 2 en 4, dan 1 en 3."],
-   tab:"e|-----------------------------------3---4-|\nB|---------------------------3---4-1---2---|\nG|-------------------3---4-1---2-----------|\nD|-----------3---4-1---2-------------------|\nA|---3---4-1---2---------------------------|\nE|-1---2-----------------------------------|\n\nVolgorde per paar snaren: laag-1, hoog-3, laag-2, hoog-4. Terug naar beneden in omgekeerde volgorde.",
-   pass:"Heen en terug in achtsten op 100 bpm, zonder dat er vingers onnodig loskomen, op 3 verschillende dagen."}
+   pass:"8 maten triolen strak op 60 bpm met de klik alleen op 2 en 4: je valt precies samen met elke tik. Op 2 verschillende dagen."}
  ]},
  hals: {title:"Intervallen op de hals", steps:[
   {id:"h1", t:"1. Vormen: grote secunde, grote terts, kwart", tool:{type:"quiz", nogtr:1, q:"ivzie", set:[2,4,5], fresh:[], card:[2,4,5], need:9, days:2},
@@ -3404,7 +3400,7 @@ function trHtml(key, compact){
   if(!cur) return h+'<p class="lead">Alle stappen gedaan! Herhaal af en toe een oefening om het vast te houden.</p>';
   if(compact){ const cs = trCurs(key);
     if(cs.length>1){ let sel = cs.find(x=>x.id===trSel[key]) || cs[0];
-      h += '<p class="hint" style="margin:0 0 6px">Twee oefeningen tegelijk: wissel ze af. Elk gaat apart door als je het doel haalt. De spider walk doe je er elke keer kort bij, als opwarmer voor je vingers.</p><div class="seg trpair">'+cs.map(x=>'<button type="button" aria-pressed="'+(x===sel)+'" data-trsel="'+key+':'+x.id+'">'+esc(x.t.replace(/^\d+\.\s*/,''))+'<small>'+(tpoBest(x)==null?'nog geen tempo':'record '+tpoBest(x)+' / '+x.tool.goal)+'</small></button>').join("")+'</div>';
+      h += '<p class="hint" style="margin:0 0 6px">Twee oefeningen tegelijk: wissel ze af. Elk gaat apart door als je het doel haalt.</p><div class="seg trpair">'+cs.map(x=>'<button type="button" aria-pressed="'+(x===sel)+'" data-trsel="'+key+':'+x.id+'">'+esc(x.t.replace(/^\d+\.\s*/,''))+'<small>'+(tpoBest(x)==null?'nog geen tempo':'record '+tpoBest(x)+' / '+x.tool.goal)+'</small></button>').join("")+'</div>';
       h += trStepHtml(sel, key, "cur");
       const nx = T.steps.filter(x=>!trDone(x.id))[cs.length]; if(nx) h += '<p class="hint" style="margin:10px 0 0">Daarna: '+esc(nx.t)+'.</p>';
     } else if(key==="hals" && halsWait(cur)){ const w = halsWait(cur);
