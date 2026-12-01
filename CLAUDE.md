@@ -5,5 +5,5 @@
   - "voor mij" / niets gezegd en het gaat over lessen, oefeningen, doelen of Bo's teksten → alleen Finn.
   - "voor Jozef" → alleen Jozef.
   - "voor allebei" of het gaat over de app zelf (uiterlijk, tabbladen, winkel, avatar, leaderboard) → allebei.
-- Finn speelt **zonder plectrum** (met zijn vingers). Tips over picken altijd vertalen naar vingers (bijv. i-m wisselen), met bron.
+- Finn speelt **zonder plectrum** (met zijn vingers). Hij gebruikt vooral zijn duim (en duim + wijsvinger, zoals John Mayer). Tips over picken daarnaar vertalen, met bron. Geen klassieke technieken opdringen.
 - Na elke wijziging: `VERSION` in `sw.js` ophogen, testen, committen en pushen.
