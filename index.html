@@ -134,6 +134,7 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .jamfb{overflow-x:auto}.jamfb svg{min-width:560px}
 .fbm.jbox{fill:var(--c-tech)}.fbm.jroot{fill:#e5484d}.fbm.dim{fill:var(--muted);opacity:.28}.fbm.jroot.dim{fill:#e5484d;opacity:.35}
 .seg1.lk{opacity:.5;cursor:default}
+.akopts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.akopts .btn.ok{background:var(--good);border-color:var(--good);color:#fff}.akopts .btn.bad{background:#e5484d;border-color:#e5484d;color:#fff}
 .seg1.jsel{background:var(--c-tech);border-color:var(--c-tech);color:#fff}
 .srcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}
 #tunerPop{position:fixed;inset:0;z-index:80;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -794,6 +795,17 @@ label.ed.cur{background:var(--c-ear-s)}
             </div>
             <div class="dirbox" id="dirBox" hidden></div>
             <div class="btnrow"><button class="btn small ghost" type="button" data-coach="dir">Hoger of lager? Richting-training</button></div>
+          </div>
+        </details>
+        <details class="tool" id="akqDet">
+          <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 18V6M9 18V6M14 18V6M19 18V6"/><path d="M3 9h18"/></svg></span><span>Akkoorden herkennen <small>· majeur, mineur en reeksen</small></span><span class="chev">▶</span></summary>
+          <div class="toolb">
+            <p class="hint">De app speelt een akkoord: jij hoort welk het is. Naar de oefeningen van JustinGuitar (Ear Training, Stage 2): eerst alleen majeur of mineur, dan welk akkoord uit E, A, D, Em, Am en Dm, en daarna een hele reeks. Justins tip: de laatste klank die je hoort, blijft hangen. Twijfel je? Speel je gok mee op je gitaar.</p>
+            <p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip" href="https://justinguitar.com/guitar-lessons/justin-ear-training-exercises-s2-bc-128" target="_blank" rel="noopener">↗ JustinGuitar: Ear Training Exercises (S2)</a><a class="chip yt" href="https://www.youtube.com/watch?v=B6T1nMvMy4k&t=364s" target="_blank" rel="noopener">▶ 6:04 · GuitarZero2Hero: majeur of mineur?</a></p>
+            <div class="seg" role="group" aria-label="Level" id="akqLv"></div>
+            <div id="akqInfo"></div>
+            <div class="btnrow"><button class="btn" type="button" id="akqStart"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Start</button></div>
+            <div id="akqBody" aria-live="polite"></div>
           </div>
         </details>
       </div>
@@ -3363,6 +3375,61 @@ document.addEventListener("input", e => {
   if(e.target.matches("[data-jvol]")){ jam.vol = +e.target.value; if(jam.g) jam.g.gain.value = jam.vol*0.6; jamSave(); }
 });
 document.addEventListener("visibilitychange", () => { if(document.hidden && jam.on) jamStop(); });
+/* ---------------- Akkoorden herkennen (JustinGuitar Ear Training S2: CQR, SSR, CPR) ---------------- */
+const AKQ_V = {E:[40,47,52,56,59,64], A:[45,52,57,61,64], D:[50,57,62,66], Em:[40,47,52,55,59,64], Am:[45,52,57,60,64], Dm:[50,57,62,65]};
+const AKQ_LV = {
+  1:{n:"Majeur of mineur", sub:"alleen A en Am", opts:["majeur","mineur"], q:10, need:9},
+  2:{n:"Welk akkoord?", sub:"E, A, D, Em, Am, Dm", opts:["E","A","D","Em","Am","Dm"], q:10, need:8},
+  3:{n:"Akkoordenreeks", sub:"4 maten uit dezelfde 6 akkoorden", opts:["E","A","D","Em","Am","Dm"], q:5, need:4}
+};
+let akq = null, akqLv = 1;
+function akqStrum(name, t, n){ const v = AKQ_V[name]; for(let k=0;k<(n||1);k++) v.forEach((m,i) => pluck(m, t + k*0.9 + i*0.022, 0.32)); }
+function akqPlay(){ if(!akq || !ensureAudio()) return; const t = AC.currentTime + 0.08, q = akq.cur;
+  if(akq.lv===3){ q.seq.forEach((c,b) => { for(let k=0;k<4;k++) AKQ_V[c].forEach((m,i) => pluck(m, t + b*2.4 + k*0.6 + i*0.02, 0.28)); }); }
+  else { akqStrum(q.ans, t, akq.lv===2 ? 3 : 1); } }
+function akqNew(){
+  const L = AKQ_LV[akq.lv];
+  if(akq.lv===1){ const ans = Math.random()<0.5 ? "A" : "Am"; akq.cur = {ans, sol: ans==="A" ? "majeur" : "mineur"}; }
+  else if(akq.lv===2){ let ans; do { ans = L.opts[Math.floor(Math.random()*6)]; } while(akq.cur && akq.cur.ans===ans && Math.random()<0.7); akq.cur = {ans, sol: ans}; }
+  else { const seq = [["E","A","D"][Math.floor(Math.random()*3)]]; while(seq.length<4){ const c = L.opts[Math.floor(Math.random()*6)]; if(c!==seq[seq.length-1]) seq.push(c); } akq.cur = {seq, pick:[]}; }
+  akq.answered = false; renderAkq(); setTimeout(akqPlay, 150);
+}
+function akqStart(){ akq = {lv: akqLv, i:0, good:0, cur:null}; akqNew(); }
+function akqAnswer(v){
+  if(!akq || akq.answered) return; const L = AKQ_LV[akq.lv];
+  if(akq.lv===3){ akq.cur.pick.push(v); if(akq.cur.pick.length < 4){ renderAkq(); return; } akq.answered = true; akq.ok = akq.cur.pick.every((c,i) => c===akq.cur.seq[i]); }
+  else { akq.answered = true; akq.pick = v; akq.ok = v===akq.cur.sol; }
+  if(akq.ok){ akq.good++; sfx("good"); } else sfx("bad");
+  renderAkq();
+}
+function akqNext(){ akq.i++; const L = AKQ_LV[akq.lv]; if(akq.i >= L.q){ const g = akq.good; saveResult("akq", akq.lv, g); addXp(5, "Akkoorden herkennen: "+g+"/"+L.q); if(g >= L.need && akq.lv < 3 && !akqOpen(akq.lv+1)) toast("Level "+(akq.lv+1)+" is open!"); akq.done = true; renderAkq(); return; } akqNew(); }
+function akqBest(lv){ const r = results("akq:"+lv+":"); return r.length ? Math.max(...r.map(x=>x.v)) : null; }
+function akqOpen(lv){ return lv===1 || (akqBest(lv-1)||0) >= AKQ_LV[lv-1].need; }
+function renderAkq(){
+  const el = $("akqBody"); if(!el) return;
+  $("akqLv").innerHTML = Object.entries(AKQ_LV).map(([k,L]) => akqOpen(+k) ? '<button type="button" data-akl="'+k+'" aria-pressed="'+(+k===akqLv)+'">'+k+'. '+L.n+'</button>' : '<button type="button" disabled title="Haal eerst het level ervoor">'+LOCKQ+k+'. '+L.n+'</button>').join("");
+  const L = AKQ_LV[akqLv], best = akqBest(akqLv);
+  $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>';
+  if(!akq){ el.innerHTML = ''; return; }
+  if(akq.done){ el.innerHTML = '<p class="big" style="margin:8px 0"><b>'+akq.good+'/'+AKQ_LV[akq.lv].q+'</b> '+(akq.good>=AKQ_LV[akq.lv].need?'Doel gehaald!':'Nog eens? Het wordt elke keer makkelijker.')+'</p>'; return; }
+  const Q = AKQ_LV[akq.lv];
+  let h = '<p class="muted small" style="margin:6px 0">Vraag '+(akq.i+1)+'/'+Q.q+' · '+akq.good+' goed</p><div class="btnrow"><button class="btn small ghost" type="button" data-akplay>▶ Nog eens horen</button></div>';
+  if(akq.lv===3){ h += '<p style="margin:6px 0">Maat '+Math.min(4, akq.cur.pick.length+1)+' van 4: '+akq.cur.pick.map(c=>'<b>'+c+'</b>').join(" → ")+(akq.cur.pick.length && !akq.answered ? ' <button class="btn small ghost" type="button" data-akundo>↶ Wis laatste</button>' : '')+'</p>'; }
+  h += '<div class="akopts">'+Q.opts.map(o => { let c = ""; if(akq.answered && akq.lv!==3){ if(o===akq.cur.sol) c = " ok"; else if(o===akq.pick) c = " bad"; } return '<button class="btn small'+c+'" type="button" data-aka="'+o+'"'+(akq.answered?' disabled':'')+'>'+o+'</button>'; }).join("")+'</div>';
+  if(akq.answered){
+    const sol = akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
+    h += '<p style="margin:8px 0">'+(akq.ok?'<b style="color:var(--good)">Goed!</b>':'<b style="color:#e5484d">Niet goed.</b>')+' Het was: <b>'+sol+'</b>. Pak je gitaar en speel het mee om het te horen.</p><div class="btnrow"><button class="btn small" type="button" data-aknext>Volgende</button></div>';
+  }
+  el.innerHTML = h;
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest("[data-akl]"); if(l){ akqLv = +l.dataset.akl; akq = null; renderAkq(); return; }
+  if(e.target.closest("#akqStart")){ akqStart(); return; }
+  if(e.target.closest("[data-akplay]")){ akqPlay(); return; }
+  const a = e.target.closest("[data-aka]"); if(a){ akqAnswer(a.dataset.aka); return; }
+  if(e.target.closest("[data-aknext]")){ akqNext(); return; }
+  if(e.target.closest("[data-akundo]")){ if(akq && !akq.answered){ akq.cur.pick.pop(); renderAkq(); } return; }
+});
 /* quiz-motor */
 let tq = null, tqLast = null;
 function tqNew(step, gtr){
@@ -3681,7 +3748,7 @@ function profilePicker(){
 })();
 /* ---------------- render ---------------- */
 function render(){
-  backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); }
+  backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
   $("ovDone").textContent = doneN; $("ovAll").textContent = ALL.length; $("ovBar").style.width = (doneN/ALL.length*100)+"%";
@@ -3717,7 +3784,7 @@ function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; 
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
 function autoDayFromToday(){
   const td = today(), has = pre => Object.keys(state.done).some(k => { const r = state.done[k]; return r && r.on && k.startsWith(pre) && dkey(new Date(r.t))===td; });
-  const want = IS_J ? {wis: omcToday()>=2, tech:false} : {ear: has("ns:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
+  const want = IS_J ? {wis: omcToday()>=2, tech:false} : {ear: has("ns:") || has("akq:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
   let ch = false; DAYK.forEach(k => { const id = dayId(td, k); if(want[k] && !state.done[id]){ state.done[id] = {on:true, t:Date.now(), auto:true}; ch = true; } });
   if(ch) save(); return ch;
 }
