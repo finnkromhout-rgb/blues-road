@@ -869,6 +869,7 @@ label.ed.cur{background:var(--c-ear-s)}
       <div class="bb"><div id="tTech"></div></div>
     </article>
   </div>
+  <div id="jamReal"></div>
   <div id="jamBox"></div>
   <div id="vidBox"></div>
 </section>
@@ -3498,6 +3499,7 @@ function jamSchedule(){
   }
 }
 function jamStart(){
+  try{ if(jb.player && jb.player.pauseVideo) jb.player.pauseVideo(); }catch(e){}
   if(!ensureAudio()) { toast("Geluid afspelen lukt niet in deze browser."); return; }
   if(AC.state !== "running") AC.resume();
   jam.g = AC.createGain(); jam.g.gain.value = jam.vol * 0.6; jam.g.connect(AC.destination);
@@ -3520,6 +3522,7 @@ function jamFret(){
   return fbSvg([0,1,2,3,4,5], marks, {ro:true, F});
 }
 function renderJam(){
+  const jr = $("jamReal"); if(jr){ if(!IS_J && !IS_B && jamOpen()) renderJamB(jr); else { jr.innerHTML = ""; jr.dataset.sel = ""; } }
   ["jamBox","jamBoxMeer","jamBoxB"].forEach(id => { const el = $(id); if(!el) return;
     if(IS_J || (IS_B ? id!=="jamBoxB" : id==="jamBoxB")){ el.innerHTML = ""; return; }
     if(IS_B){ renderJamB(el); return; }
@@ -3914,11 +3917,23 @@ const JAMB = [
  {g:"Jam in a style", n:"Knopfler 'Six Blade Knife' jam", id:"-uoU5MJF71E", by:"Now You Shred", info:"A minor. Pentatonic, or try Dorian and Aeolian"},
  {g:"Jam in a style", n:"Jazz blues in F", id:"YzuMzRhRTPE", by:"Guitare Improvisation", info:"Comp with your shell chords, then solo over the changes", les:"k3"}
 ];
+// Finn: echte nummers in de toonsoorten van de jam hieronder, zodat de toonladder op de hals klopt
+const JAMF = [
+ {g:"A", n:"B.B. King slow blues in A", id:"IuXKiFLq_60", by:"JamTrackSociety", key:"A", info:"Langzaam, 12 maten: A7 D7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7. A mineur pentatonisch en A blues"},
+ {g:"A", n:"Clapton-stijl blues in A", id:"LOK7qfDGMPg", by:"AUsher Jam Tracks", key:"A", info:"Rockende blues. A blues en A pentatonisch"},
+ {g:"A", n:"SRV Texas shuffle in A", id:"mguW8fPj23o", by:"Blues Tracks", key:"A", info:"Shuffle in A, standaard bluesschema"},
+ {g:"A", n:"Clapton 'Old Love' jam", id:"eic1POkG27Y", by:"Now You Shred", key:"A", info:"A mineur, 71 BPM, langzaam"},
+ {g:"A", n:"Knopfler 'Six Blade Knife' jam", id:"-uoU5MJF71E", by:"Now You Shred", key:"A", info:"A mineur. Pentatonisch werkt de hele tijd"},
+ {g:"E", n:"SRV 'Texas Flood'-stijl in E", id:"1CB63J7cIjU", by:"Guitar Jams Together", key:"E", info:"Trage shuffle, ongeveer 62 BPM. E blues en E majeur pentatonisch"},
+ {g:"E", n:"SRV Texas shuffle in E", id:"oGxoqefJMaA", by:"Jam Along Backing Tracks", key:"E", info:"Shuffle in E"},
+ {g:"G", n:"John Mayer-stijl blues in G", id:"xEQ4011sNwI", by:"Back in Track", key:"G", info:"Blues in G"}
+];
+const JLIST = IS_B ? JAMB : JAMF;
 const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
 try{ jb.sel = localStorage.getItem("bluesroad.jamb") || null; }catch(e){}
-function jambDefault(){ const cur = ALL[curIdx()]; const m = cur && JAMB.find(t => t.les===cur.id); return (m || JAMB.find(t => t.g==="Jam in a style")).id; }
+function jambDefault(){ if(!IS_B) return JAMF[0].id; const cur = ALL[curIdx()]; const m = cur && JAMB.find(t => t.les===cur.id); return (m || JAMB.find(t => t.g==="Jam in a style")).id; }
 function jbApi(){ if(jb.api) return jb.api; return jb.api = new Promise(ok => { if(window.YT && window.YT.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(e){} ok(); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }); }
-function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JAMB.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker!"); setTimeout(render, 50); }
+function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JLIST.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker!"); setTimeout(render, 50); }
 function jbLoad(id){
   jb.sel = id; try{ localStorage.setItem("bluesroad.jamb", id); }catch(e){} jb.played = 0; jb.counted = false;
   const box = $("jbPlayer"); if(!box) return; box.innerHTML = '<div id="jbFrame"></div>';
@@ -3928,17 +3943,21 @@ function jbLoad(id){
 }
 function renderJamB(el){
   if(el.querySelector("#jbPlayer") && el.dataset.sel === (jb.sel||"")) { el.querySelectorAll("[data-jb]").forEach(b => b.classList.toggle("jsel", b.dataset.jb===jb.sel)); return; }
-  if(!jb.sel || !JAMB.some(t => t.id===jb.sel)) jb.sel = jambDefault();
-  const t = JAMB.find(x => x.id===jb.sel), cur = ALL[curIdx()], groups = [...new Set(JAMB.map(x => x.g))];
-  let h = '<p class="muted small" style="margin:0 0 10px">Echte backing tracks van YouTube. Kies er een, druk op play en speel mee. Na 3 minuten afspelen telt je jam mee (+5 XP, één keer per dag).</p>';
+  if(!jb.sel || !JLIST.some(t => t.id===jb.sel)) jb.sel = jambDefault();
+  const t = JLIST.find(x => x.id===jb.sel), cur = ALL[curIdx()], groups = [...new Set(JLIST.map(x => x.g))];
+  let h = IS_B ? '<p class="muted small" style="margin:0 0 10px">Echte backing tracks van YouTube. Kies er een, druk op play en speel mee. Na 3 minuten afspelen telt je jam mee (+5 XP, één keer per dag).</p>'
+    : '<div class="card jamcard"><h2 style="margin:0 0 4px">Jammen op echte nummers</h2><p class="muted small" style="margin:0 0 10px">Backing tracks van YouTube, gespeeld door echte muzikanten. Kies er een, druk op play en solo met je toonladder: die staat hieronder op de hals, in dezelfde toonsoort. Na 3 minuten telt het mee (+5 XP, één keer per dag).</p>';
   h += '<div class="jbnow"><b>'+esc(t.n)+'</b> <span class="muted small">· '+esc(t.by)+'</span><p class="small" style="margin:2px 0 8px">'+esc(t.info)+(t.les && cur && t.les===cur.id ? ' · <b>past bij je les van nu</b>' : '')+'</p></div>';
   h += '<div class="jbplay" id="jbPlayer"><button class="btn" type="button" data-jbstart>▶ Laad '+esc(t.n)+'</button></div>';
   h += '<p class="srcrow" style="margin:6px 0 12px"><a class="chip yt" href="'+YT(t.id)+'" target="_blank" rel="noopener">▶ Open op YouTube · '+esc(t.by)+'</a></p>';
-  groups.forEach(g => { h += '<p class="lbl" style="margin:10px 0 6px">'+esc(g)+'</p><div class="jblist">'+JAMB.filter(x => x.g===g).map(x => '<button type="button" class="seg1'+(x.id===jb.sel?' jsel':'')+'" data-jb="'+x.id+'">'+esc(x.n)+(x.les && cur && x.les===cur.id ? ' ★' : '')+'</button>').join("")+'</div>'; });
+  groups.forEach(g => { h += '<p class="lbl" style="margin:10px 0 6px">'+esc(IS_B ? g : "In "+g)+'</p><div class="jblist">'+JLIST.filter(x => x.g===g).map(x => '<button type="button" class="seg1'+(x.id===jb.sel?' jsel':'')+'" data-jb="'+x.id+'">'+esc(x.n)+(x.les && cur && x.les===cur.id ? ' ★' : '')+'</button>').join("")+'</div>'; });
+  if(!IS_B) h += '</div>';
   el.dataset.sel = jb.sel; el.innerHTML = h;
 }
-if(IS_B) document.addEventListener("click", e => {
-  const b = e.target.closest("[data-jb]"); if(b){ const was = !!(jb.player); jb.sel = b.dataset.jb; const el = $("jamBoxB"); el.dataset.sel = ""; renderJamB(el); if(was) jbLoad(jb.sel); return; }
+if(!IS_J) document.addEventListener("click", e => {
+  const b = e.target.closest("[data-jb]"); if(b){ const was = !!(jb.player); jb.sel = b.dataset.jb; const t = JLIST.find(x => x.id===jb.sel);
+    if(!IS_B && t && t.key && JAM_KEYS[t.key] && jam.key !== t.key){ if(jam.on) jamStop(); jam.key = t.key; jamSave(); }
+    const el = b.closest("#jamBoxB,#jamReal"); if(el){ el.dataset.sel = ""; renderJamB(el); } if(!IS_B) renderJam(); if(was) jbLoad(jb.sel); return; }
   if(e.target.closest("[data-jbstart]")) jbLoad(jb.sel);
 });
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
