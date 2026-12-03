@@ -3917,14 +3917,14 @@ const JAMB = [
 const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
 try{ jb.sel = localStorage.getItem("bluesroad.jamb") || null; }catch(e){}
 function jambDefault(){ const cur = ALL[curIdx()]; const m = cur && JAMB.find(t => t.les===cur.id); return (m || JAMB.find(t => t.g==="Jam in a style")).id; }
-function jbApi(){ if(jb.api) return jb.api; return jb.api = new Promise(ok => { if(window.YT && YT.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(e){} ok(); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }); }
+function jbApi(){ if(jb.api) return jb.api; return jb.api = new Promise(ok => { if(window.YT && window.YT.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(e){} ok(); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }); }
 function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JAMB.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker!"); setTimeout(render, 50); }
 function jbLoad(id){
   jb.sel = id; try{ localStorage.setItem("bluesroad.jamb", id); }catch(e){} jb.played = 0; jb.counted = false;
   const box = $("jbPlayer"); if(!box) return; box.innerHTML = '<div id="jbFrame"></div>';
   jbApi().then(() => { if(jb.player && jb.player.destroy) try{ jb.player.destroy(); }catch(e){}
-    jb.player = new YT.Player("jbFrame", {videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{playsinline:1, rel:0, modestbranding:1}, events:{onStateChange: e => {
-      clearInterval(jb.tick); if(e.data === YT.PlayerState.PLAYING){ if(jam.on) jamStop(); jb.tick = setInterval(() => { jb.played++; if(jb.played >= 180) { clearInterval(jb.tick); jbCount(); } }, 1000); } }}}); });
+    jb.player = new window.YT.Player("jbFrame", {videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{playsinline:1, rel:0, modestbranding:1}, events:{onStateChange: e => {
+      clearInterval(jb.tick); if(e.data === window.YT.PlayerState.PLAYING){ if(jam.on) jamStop(); jb.tick = setInterval(() => { jb.played++; if(jb.played >= 180) { clearInterval(jb.tick); jbCount(); } }, 1000); } }}}); });
 }
 function renderJamB(el){
   if(el.querySelector("#jbPlayer") && el.dataset.sel === (jb.sel||"")) { el.querySelectorAll("[data-jb]").forEach(b => b.classList.toggle("jsel", b.dataset.jb===jb.sel)); return; }
