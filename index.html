@@ -675,6 +675,13 @@ label.ed.cur{background:var(--c-ear-s)}
 .dialog.show{display:grid}
 .dialog .box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.jamin > .sh h2{display:none}
+.jamin > .sh{justify-content:flex-end!important}
+.vidlist{display:grid;gap:12px;margin-top:12px}
+.vidit{border:1px solid var(--line, #e5ddd0);border-radius:12px;padding:8px;background:var(--card, #fff)}
+.vidit video{width:100%;max-height:60vh;border-radius:8px;background:#000;display:block}
+.vidit .vm{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.vidcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 </head>
 <body>
@@ -757,9 +764,16 @@ label.ed.cur{background:var(--c-ear-s)}
     <button type="button" class="c-iv" data-jump="b-iv"><b>2</b>Intervallen</button>
     <button type="button" class="c-fret" data-jump="b-fret"><b>3</b>Hals</button>
     <button type="button" class="c-ear" data-jump="b-wis" hidden><b>1</b>Wissels</button>
+    <button type="button" class="c-ear" data-jump="b-jam" hidden><b>1</b>Jam</button>
     <button type="button" class="c-tech" data-jump="b-tech"><b>4</b>Les</button>
   </nav>
   <div class="blocks">
+    <!-- Bram: jam als blok 1 -->
+    <article class="blk c-ear" id="b-jam" hidden>
+      <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Backing track · ± 15 min</p><h2>Jammen</h2></div>
+        <button type="button" class="daychk" data-day="jam" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
+      <div class="bb"><div id="jamBoxB"></div></div>
+    </article>
     <!-- 1 melodie -->
     <article class="blk c-ear" id="b-ear">
       <div class="bh"><span class="bn">1</span><div class="bt"><p class="bk">Oortraining · ± 10 min</p><h2 id="earTitle">Melodie van vandaag</h2></div>
@@ -852,6 +866,7 @@ label.ed.cur{background:var(--c-ear-s)}
     </article>
   </div>
   <div id="jamBox"></div>
+  <div id="vidBox"></div>
 </section>
 
 <!-- ===================== REIS ===================== -->
@@ -1006,13 +1021,13 @@ label.ed.cur{background:var(--c-ear-s)}
 (function(){
 "use strict";
 /* ---------------- profielen ---------------- */
-const PROFILES = {finn:{name:"Finn", key:"bluesroad.v2"}, jozef:{name:"Jozef de tweede", key:"bluesroad.jozef.v1"}};
+const PROFILES = {finn:{name:"Finn", key:"bluesroad.v2"}, jozef:{name:"Jozef de tweede", key:"bluesroad.jozef.v1"}, bram:{name:"Bram", key:"bluesroad.bram.v1"}};
 let NEEDPICK = false;
 const PROFILE = (() => { try{ const u = new URL(location.href).searchParams.get("p"); if(u && PROFILES[u]){ localStorage.setItem("bluesroad.profile", u); return u; }
   const st = localStorage.getItem("bluesroad.profile"); if(st && PROFILES[st]) return st;
   if(localStorage.getItem("bluesroad.v2")){ localStorage.setItem("bluesroad.profile", "finn"); return "finn"; }
   NEEDPICK = true; return "finn"; }catch(e){ return "finn"; } })();
-const IS_J = PROFILE==="jozef";
+const IS_J = PROFILE==="jozef", IS_B = PROFILE==="bram";
 const YT = id => id.startsWith("http") ? id : "https://www.youtube.com/watch?v=" + id;
 const REMI = "https://www.youtube.com/@remij1992";
 
@@ -1334,6 +1349,95 @@ const LANES = [
  {key:"fret", name:"Fretboard", dose:"2 min per dag", items:FRET},
  {key:"theory", name:"Theorie", dose:"± 10 min per week", items:THEORY}
 ];
+const PHASES_BRAM = [
+ {n:1, title:"Groove: your right hand", why:"You want to play more rhythm-focused. That starts with the right hand: feel, dynamics and playing ahead of or behind the beat. Every day: jam over a backing track (block 1) and your lesson (block 2).",
+  steps:[
+   {id:"k1", w:2, title:"Right-hand dynamics and the pocket (Remi J)", goal:"Remi J on the right hand: hitting the guitar and pulling the note out at the same moment, and playing ahead of or behind the beat to create a pocket.",
+    v:["BHj5BRTs2O8","MASTER Your Right Hand Dynamics | Guitar Groove Tutorial (Remi J, 8 min)"], ex:[["oHY3WtMW7-c","Remi J: pros and cons of playing with and without a pick"]],
+    watch:[["0:00","Watch the whole video (8 min): the slap-and-trigger technique, time manipulation and right-hand dynamics"]],
+    keep:["Remi's advice: practise this for 30 minutes and let your brain stop thinking","Left hand keeps it simple, right hand does the heavy lifting","Over the backing track: play one chord early, then late, and hear the difference"],
+    done:"You can keep a groove going over the backing track for 3 minutes with the slap-and-pluck feel."},
+   {id:"k2", w:2, title:"John Mayer's fingerstyle technique (Marco Cirillo)", goal:"Mayer plucks with just two fingers, thumb and index, yet his groove is huge. Marco Cirillo walks through how he learned it.",
+    v:["btkZjEBvfHo","Understanding John Mayer's Insane FINGERSTYLE Technique! (Marco Cirillo, 15 min)"], ex:[],
+    watch:[["0:00","Watch the whole lesson (15 min)"]],
+    keep:["Thumb and index only","Groove first, notes second"],
+    done:"You can play a groove with thumb and index over the backing track without thinking about your right hand."}
+  ]},
+ {n:2, title:"Shell chords", why:"Three-note chords that fit any song and leave room for the bass and the singer. The base for comping and for chords outside the key.",
+  steps:[
+   {id:"k3", w:3, title:"The shell chords (Rotem Sivan)", goal:"Root, 3rd and 7th: the essential three-note voicings, in six levels from hearing the four chord colours to adding open strings.",
+    v:["mVd4aMb-KII","The Shell Chords | Guitar Essentials (Rotem Sivan, 12 min)"], ex:[["tSfBNNBM74M","Rotem Sivan: Shell Chords, the quiet jazz cheat (3 notes)"]],
+    watch:[["1:18","Level 1: hear the 4 colours (maj7, 7, m7, dim)"],["4:31","Level 2: shell chords for any song"],["5:26","Level 3: why root, 3rd and 7th"],["6:59","Level 4: the shapes on the 6th and 5th strings"],["8:26","Level 5: create with Fmaj7, Fm7, Ebmaj7, Dbmaj7"],["9:40","Extensions on the shell: 9, 13, b9, #9"],["10:58","Level 6: add open strings"]],
+    keep:["Learn the shapes on the 6th and the 5th string","Comp the 12-bar blues in the jam with shell chords only"],
+    done:"You can comp a 12-bar blues in A, E and G with only shell chords."},
+   {id:"k4", w:2, title:"Groovy chords inspired by John Mayer (Marco Cirillo)", goal:"A chord progression inspired by Mayer, with the goal of adding groove using staccato: short, cut-off chords.",
+    v:["SfTTTe278uo","Awesome Chords ... Inspired by John Mayer (groovy stuff) (Marco Cirillo, 9 min)"], ex:[],
+    watch:[["0:00","Watch the whole lesson (9 min)"]],
+    keep:["Staccato: let the chord ring short, then mute","Groove comes from where you stop the chord"],
+    done:"You can play the progression with a steady staccato groove."}
+  ]},
+ {n:3, title:"Chords outside the key", why:"Where most songs get their colour. 12tone explains the theory in a few minutes per idea; you apply it straight away with your shell chords.",
+  steps:[
+   {id:"k5", w:2, title:"Borrowing chords (12tone)", goal:"Modal interchange: taking chords from other scales and using them in your key. According to 12tone the easiest way to start exploring chords outside the key.",
+    v:["JtRvGL-fJmY","Building Blocks: Borrowing Chords (12tone, 4 min)"], ex:[["CyWpCVVUpO8","12tone: How chord loops really work"]],
+    watch:[["0:00","Watch the whole video (4 min)"]],
+    keep:["In a major key you can borrow from the parallel minor","Play every borrowed chord as a shell chord"],
+    done:"You can name a borrowed chord in a song you know and play it."},
+   {id:"k6", w:2, title:"Secondary dominants (12tone)", goal:"The other big source of chords outside the key: a dominant chord that leads to a chord other than the I.",
+    v:["f0Fng6X9Yl0","Secondary Dominants: A Thing You Should Probably Know About (12tone, 4 min)"], ex:[["j89IWcPOLSw","12tone: Building Blocks: Secondary Dominants"]],
+    watch:[["0:00","Watch the whole video (4 min)"]],
+    keep:["Do the practice exercises linked under the video"],
+    done:"You can find a secondary dominant in a song you know."}
+  ]},
+ {n:4, title:"Gravity (John Mayer)", why:"Your first song of the list, rhythm part first: the chords and the Hendrix-inspired rhythm fills.",
+  steps:[
+   {id:"k7", w:4, title:"Gravity: rhythm guitar (JustinGuitar)", goal:"The chords and rhythm parts of Gravity, with the Hendrix-inspired rhythm bits.",
+    v:["g0YBC1Ukwks","Gravity Rhythm Guitar Lesson | John Mayer (JustinGuitar, 14 min)"], ex:[["3_yOc3VDU5I","Marty Music: Gravity lead guitar + chords"]],
+    watch:[["0:00","Playthrough"],["1:34","Introduction"],["4:10","Chord progression"],["12:36","Extra bit"]],
+    keep:["Rhythm part first, then the lead","Play along with the record"],
+    done:"You can play the rhythm part of Gravity along with the record."}
+  ]},
+ {n:5, title:"Belief (John Mayer)", why:"A riff-based groove song: the main riff carries the whole tune.",
+  steps:[
+   {id:"k8", w:5, title:"Belief (Jon MacLennan)", goal:"The main riff, pre-chorus and chorus of Belief.",
+    v:["vzPlfk0BIvM","John Mayer Belief Guitar Lesson + Tutorial + TABS (Jon MacLennan, 10 min)"], ex:[["rBmlBzOLdiQ","Zartimus: Belief live from Where the Light Is (long lesson)"]],
+    watch:[["1:02","Main riff"],["5:45","Pre-chorus"],["7:45","Chorus"],["9:05","What to do next"]],
+    keep:["Main riff until it grooves on its own","Then pre-chorus and chorus"],
+    done:"You can play Belief from start to end along with the record."}
+  ]},
+ {n:6, title:"Soloing over the changes", why:"Improvising was always your thing. Now you make your solos follow the chords instead of staying in one box.",
+  steps:[
+   {id:"k9", w:6, title:"Where to solo behind the chord (Remi J)", goal:"How soloing behind the chord works: finding the 'new kid on the block' note when the chord changes, and switching between major and blues pentatonic, with Clapton's Old Love as the example.",
+    v:["u3sVVmWcsDU","Where to Solo Behind the Chord | Perfectly (Remi J, 9 min)"], ex:[["55_d7k-6s7I","Remi J: I studied 50 John Mayer solos to find this one secret"],["LFGtFBgajIQ","Remi J: Fix your guitar noodling now"]],
+    watch:[["0:00","Watch the whole lesson (9 min)"]],
+    keep:["Over the backing track: when the IV chord comes, find its new note","Try it before, on and after the chord change"],
+    done:"In the jam you hit the new note of the IV and V chord on purpose."}
+  ]},
+ {n:7, title:"Riviera Paradise (Stevie Ray Vaughan)", why:"SRV's jazzy instrumental: chords, double stops and a slow solo. Tune all strings down half a step to play along.",
+  steps:[
+   {id:"k10", w:6, title:"Riviera Paradise: intro and first solo part (Damon Wood)", goal:"The opening of Riviera Paradise and the start of the solo. Tune down half a step to play with the original.",
+    v:["KAnk7djAVtY","RIVIERA PARADISE Guitar Lesson Stevie Ray Vaughan w/ Tabs (Damon Wood, 10 min)"], ex:[["1v1bhcpD2t4","Daniele Tornaghi: Riviera Paradise (full tutorial)"]],
+    watch:[["0:00","Intro part 1"],["1:32","Review part 1 + part 2"],["2:40","Part 3"],["3:41","Instrumental verse, part 1"],["4:45","Part 2"],["5:43","End of the intro"],["6:31","Full intro played"],["7:41","Guitar solo part 1"],["8:25","Double-stops riff"],["9:13","Solo part 1 played"]],
+    keep:["Tune down half a step","Free tabs in the video description"],
+    done:"You can play the full intro and the first solo part."}
+  ]},
+ {n:8, title:"Make a Change (Ole Børud)", why:"Funky, groovy and a great solo. Listen to the original first, then learn the solo.",
+  steps:[
+   {id:"k11", w:5, title:"Make a Change: the solo (Sergio Gonzalez Luna)", goal:"The guitar solo of Make a Change, step by step.",
+    v:["gzvfjASf8uQ","Ole Børud - Make a Change - Tutorial - Guitar Solo (Sergio Gonzalez Luna, 11 min)"], ex:[["A6gGLetsQ8g","Ole Børud: Make a Change (original)"],["CNRanIFrIIo","Ole Børud: Make a Change live at Fasching Stockholm"]],
+    watch:[["0:00","Watch the whole tutorial (11 min)"]],
+    keep:["Listen to the original a few times first","Learn the solo in short phrases"],
+    done:"You can play the solo along with the record."}
+  ]},
+ {n:9, title:"A live song by ear", why:"Your last goal: pick a live song you love and work it out yourself, bass notes first.",
+  steps:[
+   {id:"k12", w:4, title:"Working out a song by ear via the bass notes (GuitarZero2Hero)", goal:"Find the bass notes of the chord progression first, then decide if each chord is major or minor. Do it with a live song of your choice.",
+    v:["B6T1nMvMy4k","How To Learn Songs By Ear (GuitarZero2Hero)"], ex:[],
+    watch:[["0:23","Start with the bass notes of the progression"],["2:00","Exercise: find one note"],["3:24","Working out a real song"],["5:03","Check the bass notes with power chords"],["6:04","Major or minor?"]],
+    keep:["One live song, the chords first","Then comp it with shell chords"],
+    done:"You worked out the chords of a live song by ear and can play along."}
+  ]}
+];
 const PHASES_JOZEF = [
  {n:1, title:"Akkoorden in je vingers", why:"Eerst zorgen dat je akkoorden snel wisselen en je hand blijft bewegen. Dan speel je meteen je eerste nummer met drie akkoorden.",
   steps:[
@@ -1428,7 +1532,7 @@ const PHASES_JOZEF = [
   ]}
 ];
 
-const PHASES = IS_J ? PHASES_JOZEF : PHASES_FINN;
+const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
 
 /* ---------------- dagelijkse oortraining ---------------- */
@@ -1533,12 +1637,12 @@ const PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z
 const short = s => s.split(" ¦ ")[0];
 const today = () => dkey(new Date());
 const dayId = (d,k) => "day:"+d+":"+k;
-const DAYK = IS_J ? ["wis","tech"] : ["ear","iv","fret","tech"];
+const DAYK = IS_J ? ["wis","tech"] : IS_B ? ["jam","tech"] : ["ear","iv","fret","tech"];
 /* Een dag is pas 'compleet' met XP-doel én minstens 3 van de 4 blokken (dus ook iets met je gitaar). */
-const DAY_FULL = IS_J ? 2 : 3;
+const DAY_FULL = (IS_J || IS_B) ? 2 : 3;
 function blocksToday(){ return DAYK.filter(k => isDone(dayId(today(), k))).length; }
 function dayFull(){ return (xpByDay()[today()]||0) >= goalToday() && blocksToday() >= DAY_FULL; }
-function blocksLeftTxt(){ const n = DAY_FULL - blocksToday(); if(IS_J) return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":""); return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":"")+(isDone(dayId(today(),"ear"))||isDone(dayId(today(),"tech")) ? "" : ", liefst met je gitaar (blok 1 of 4)"); }
+function blocksLeftTxt(){ const n = DAY_FULL - blocksToday(); if(IS_J || IS_B) return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":""); return n<=0 ? "" : "nog "+n+" blok"+(n>1?"ken":"")+(isDone(dayId(today(),"ear"))||isDone(dayId(today(),"tech")) ? "" : ", liefst met je gitaar (blok 1 of 4)"); }
 function scaled(e){ const f = state.months/12; const a = Math.round((e.w[0]-1)*f)+1; return [a, Math.max(a, Math.round(e.w[1]*f))]; }
 function overlap(items, a, b){ return items.filter(e => { const r = scaled(e); return r[0] <= b && r[1] >= a; }); }
 
@@ -1664,7 +1768,7 @@ function renderToday(S, ci, wn, total){
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
-    const vcs = IS_J ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
+    const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
     $("tTech").innerHTML = vwarm+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
@@ -1687,7 +1791,7 @@ function renderPlan(S, ci, planIdx){
           fr = overlap(FRET, first, last).map(e=>short(e.title)), th = overlap(THEORY, first, last).map(e=>short(e.title));
     h += '<div class="phase'+(isCur?' cur':'')+(past?' past':'')+'"><div class="ph"><span class="n">'+(past?'✓':p.n)+'</span><div><h2>'+T(p.title)+'</h2><span class="w">week '+first+'–'+last+'</span></div>'+(isCur?'<span class="tag c-tech">Nu</span>':'')+'</div>'+
       '<p class="phase-why">'+esc(p.why)+'</p>'+
-      (IS_J ? '<div class="daily"><div class="dl c-ear"><b>1 Akkoordwissels</b><span>'+esc([...new Set(p.steps.flatMap(x=>(x.pairs||[]).map(q=>q.join(" ↔ "))))].join(" · ")||"je akkoorden van de les")+'</span></div></div><p class="techl">2 Lessen</p><ol class="tl">' : '<div class="daily"><div class="dl c-ear"><b>1 Oortraining</b><span>'+esc(ear.join(" → ")||"—")+'</span></div>'+
+      (IS_B ? '<div class="daily"><div class="dl c-ear"><b>1 Jam</b><span>Backing track: improvise and comp with what you learn in this phase</span></div></div><p class="techl">2 Lessons</p><ol class="tl">' : IS_J ? '<div class="daily"><div class="dl c-ear"><b>1 Akkoordwissels</b><span>'+esc([...new Set(p.steps.flatMap(x=>(x.pairs||[]).map(q=>q.join(" ↔ "))))].join(" · ")||"je akkoorden van de les")+'</span></div></div><p class="techl">2 Lessen</p><ol class="tl">' : '<div class="daily"><div class="dl c-ear"><b>1 Oortraining</b><span>'+esc(ear.join(" → ")||"—")+'</span></div>'+
       '<div class="dl c-iv"><b>2 Intervallen</b><span>'+esc(iv.length ? iv.join(" → ") : "Af en toe de quiz op level 10")+'</span></div>'+
       '<div class="dl c-fret"><b>3 Fretboard</b><span>'+esc(fr.join(" → "))+'</span>'+(th.length?'<span class="th"><b>Theorie, 1× per week</b>'+esc(th.join(" → "))+'</span>':'')+'</div></div>'+
       '<p class="techl">4 Lessen</p><ol class="tl">');
@@ -1713,7 +1817,7 @@ const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 function fresh(){ return {done:{}, months: IS_J ? 6 : 12, start:dkey(new Date()), set_t:0, log:[], profile:PROFILE}; }
 let state = fresh();
 const SEED = {"done":{"ob1":{"on":true,"t":1795798938229},"ob2":{"on":false,"t":1795805442901}},"months":12,"set_t":0,"start":"2026-11-19"};
-try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = IS_J ? fresh() : Object.assign(fresh(), JSON.parse(JSON.stringify(SEED))); state.profile = PROFILE;
+try{ const raw = localStorage.getItem(KEY); if(raw) state = Object.assign(fresh(), JSON.parse(raw)); else state = PROFILE!=="finn" ? fresh() : Object.assign(fresh(), JSON.parse(JSON.stringify(SEED))); state.profile = PROFILE;
      if(false){ const old = JSON.parse(localStorage.getItem("bluesroad.v1")||"null"); if(old){ state.start = old.start||state.start; state.months = old.months||12; } } }catch(e){}
 
 let cloudRef = null, busy = false, dirty = false, tmr = null;
@@ -1774,7 +1878,7 @@ function vidT(id, t, title, sub){ return '<a class="vid" href="'+tlink(id,t)+'" 
 const GOAL_BASE = 50, GOAL_STEP = 2, GOAL_MAX = 100;
 // Dagdoel groeit met je reeks: 50 XP, plus 2 per dag reeks (tot gisteren), maximaal 100. Zo verschuift het doel niet tijdens de dag.
 function streakBefore(d, m){ m = m || xpByDay(); const x = parseDay(d); x.setDate(x.getDate()-1); let n = 0; while(m[dkey(x)] && n < 2000){ n++; x.setDate(x.getDate()-1); } return n; }
-function goalFor(d, m){ if(IS_J) return 30; return Math.min(GOAL_MAX, GOAL_BASE + GOAL_STEP*streakBefore(d, m)); }
+function goalFor(d, m){ if(IS_J || IS_B) return 30; return Math.min(GOAL_MAX, GOAL_BASE + GOAL_STEP*streakBefore(d, m)); }
 /* Jozef: weekreeks. Een week telt als je op minstens 5 van de 7 dagen speelde. */
 const WEEK_NEED = 5;
 function weekKey(d){ const x = new Date(d); x.setHours(12,0,0,0); x.setDate(x.getDate() - ((x.getDay()+6)%7)); return dkey(x); }
@@ -1797,7 +1901,7 @@ function xpByDay(){
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(dkey(new Date(r.t)), XPW.iv);
-    else if(/^([a-f]\d|j\d+)$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
+    else if(/^([a-f]\d|[jk]\d+)$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
   }
   return m;
 }
@@ -1829,6 +1933,15 @@ function bestStreak(){
   days.forEach(d => { const t = parseDay(d); if(prev && (t - prev) <= 86400000*1.5) run++; else run = 1; best = Math.max(best, run); prev = t; });
   return best;
 }
+const ACH_B = [
+ {id:"jam1", t:"First jam", d:"3 minutes over the backing track", type:"guitar", tier:"brons", ok:()=>results("jam:").length>0},
+ {id:"jam20", t:"Jam regular", d:"Jammed on 20 days", type:"guitar", tier:"zilver", ok:()=>new Set(results("jam:").map(r=>dkey(new Date(r.t)))).size>=20},
+ {id:"vid1", t:"On camera", d:"Your first progress video", type:"mic", tier:"brons", ok:()=>results("vid:").length>0},
+ {id:"shell", t:"Shell shocked", d:"Shell chords lesson done", type:"star", tier:"brons", ok:()=>isDone("k3")},
+ {id:"grav", t:"Gravity", d:"Gravity rhythm part", type:"note", tier:"zilver", ok:()=>isDone("k7")},
+ {id:"srv", t:"Riviera", d:"Riviera Paradise intro", type:"record", tier:"goud", ok:()=>isDone("k10")},
+ {id:"stadionb", t:"Whole route", d:"Every lesson in your plan", type:"cup", tier:"platina", ok:()=>ALL.every(s=>isDone(s.id))}
+];
 const ACH_J = [
  {id:"w1", t:"Eerste week", d:"Een week met 5 dagen gespeeld", type:"medal", tier:"brons", ok:()=>bestWeekStreak()>=1},
  {id:"w4", t:"Een maand vol", d:"4 weken op rij je weekdoel", type:"medal", tier:"zilver", ok:()=>bestWeekStreak()>=4},
@@ -1861,6 +1974,7 @@ const ACH = [
  {id:"stadion", t:"Platina plaat", d:"De hele reis gemaakt: uitverkocht stadion", type:"record", tier:"platina", ok:()=>ALL.every(s=>isDone(s.id))}
 ];
 if(IS_J) ACH.splice(0, ACH.length, ...ACH_J);
+if(IS_B){ const keep = ACH.filter(a => ["s3","s7","s30","s100","les1","xp1000"].includes(a.id)); ACH.splice(0, ACH.length, ...keep, ...ACH_B); }
 function renderStats(){
   const m = xpByDay(), td = m[today()]||0, st = streakDays(), tot = totalXp(), L = levelOf(tot);
   $("stStreak").querySelector("b").textContent = st; $("stStreak").classList.toggle("on", td>0);
@@ -2707,7 +2821,15 @@ function coachTipsJ(){
   if(!tips.length) tips.push({p:1, ic:"good", t:"Lekker bezig!", d:"Blijf elke dag je twee minuten akkoordwissels doen. Dat is de snelste weg naar soepel spelen.", act:null});
   return tips.sort((a,b)=>b.p-a.p);
 }
-function boHello(){ if(IS_J) return boHelloJ();
+function boHelloB(){
+  const m = xpByDay(), td = m[today()]||0, st = streakNow(), h = new Date().getHours(), groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond", jd = isDone(dayId(today(),"jam")), ld = isDone(dayId(today(),"tech"));
+  if(jd && ld) return {e:"knipoog", t: pickDay(["Jam en les gedaan. Neem er nog een filmpje bij, dan hoor je over een maand hoeveel je gegroeid bent.", "Dag compleet. Alles wat je nu nog speelt is pure lol."])};
+  if(jd) return {e:"blij", t:"Lekker gejamd. Nu je les nog: blok 2."};
+  if(td > 0) return {e:"blij", t:"Goed bezig. Zet de backing track nog even aan en improviseer met wat je net leerde."};
+  if(st > 0) return {e:"blij", t:groet+"! "+st+(st===1?" dag":" dagen")+" op rij. Zet de backing track aan en speel."};
+  return {e:"ontspannen", t: pickDay([groet+", Bram. Ik ben Bo. Begin met jammen: druk op start en speel.", groet+". Backing track aan, gitaar erbij. De rest komt vanzelf."])};
+}
+function boHello(){ if(IS_J) return boHelloJ(); if(IS_B) return boHelloB();
   const m = xpByDay(), td = m[today()]||0, st = streakNow(), g = goalFor(today()), h = new Date().getHours();
   const groet = h < 12 ? "Goeiemorgen" : h < 18 ? "Hé" : "Goeienavond";
   if(td >= g && blocksToday() < DAY_FULL){ const gt = isDone(dayId(today(),"ear")) || isDone(dayId(today(),"tech")) || isDone(dayId(today(),"fret"));
@@ -2722,7 +2844,7 @@ function streakNow(){ const m = xpByDay(); let n = 0, d = new Date(); if(!m[dkey
 function boFace(ic){ return ic==="good" ? "knipoog" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
-  const tips = (IS_J ? coachTipsJ() : coachTips()).slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
+  const tips = (IS_J ? coachTipsJ() : IS_B ? [] : coachTips()).slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
   el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
   renderInsights();
 }
@@ -3293,7 +3415,7 @@ const JAM_BOX = {
 const jam = {on:false, key:"A", bpm:80, vol:0.7, box:"p1", bar:0, beat:0, next:0, tmr:0, g:null, started:0, cache:{}, noise:null};
 try{ Object.assign(jam, JSON.parse(localStorage.getItem("bluesroad.jam")||"{}"), {on:false}); }catch(e){}
 function jamSave(){ try{ localStorage.setItem("bluesroad.jam", JSON.stringify({key:jam.key, bpm:jam.bpm, vol:jam.vol, box:jam.box})); }catch(e){} }
-const jamOpen = () => { if(IS_J) return false; const ib = ALL.findIndex(x => x.id==="b1"), cur = ALL.findIndex(x => !isDone(x.id)); return isDone("b1") || cur < 0 || cur >= ib; };   // open zodra je bij de les over patroon 1 bent
+const jamOpen = () => { if(IS_J) return false; if(IS_B) return true; const ib = ALL.findIndex(x => x.id==="b1"), cur = ALL.findIndex(x => !isDone(x.id)); return isDone("b1") || cur < 0 || cur >= ib; };   // open zodra je bij de les over patroon 1 bent
 function jamBuf(midi){ if(jam.cache[midi]) return jam.cache[midi];
   const sr = AC.sampleRate, len = Math.floor(sr*1.2), buf = AC.createBuffer(1,len,sr), d = buf.getChannelData(0), N = Math.max(2, Math.round(sr/midiHz(midi))), ring = new Float32Array(N);
   for(let i=0;i<N;i++) ring[i] = Math.random()*2-1; let idx = 0;
@@ -3338,7 +3460,7 @@ function jamStop(){
   if(!jam.on) return; clearInterval(jam.tmr); jam.on = false;
   try{ jam.g.gain.setTargetAtTime(0, AC.currentTime, 0.05); const g = jam.g; setTimeout(() => g.disconnect(), 400); }catch(e){}
   const min = (Date.now() - jam.started)/60000;
-  if(min >= 3){ const first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jam.key, Math.round(min)); if(first) addXp(5, "Jammen: "+Math.round(min)+" minuten"); toast(Math.round(min)+" minuten gejamd. Lekker!"); }
+  if(min >= 3){ const first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jam.key, Math.round(min)); if(first) addXp(5, "Jammen: "+Math.round(min)+" minuten"); toast(Math.round(min)+" minuten gejamd. Lekker!"); if(IS_B) setTimeout(render, 50); }
   renderJam();
 }
 function jamUI(bar){ document.querySelectorAll("[data-jbar]").forEach(el => el.classList.toggle("on", +el.dataset.jbar===bar));
@@ -3350,12 +3472,12 @@ function jamFret(){
   return fbSvg([0,1,2,3,4,5], marks, {ro:true, F});
 }
 function renderJam(){
-  ["jamBox","jamBoxMeer"].forEach(id => { const el = $(id); if(!el) return;
-    if(IS_J){ el.innerHTML = ""; return; }
+  ["jamBox","jamBoxMeer","jamBoxB"].forEach(id => { const el = $(id); if(!el) return;
+    if(IS_J || (IS_B ? id==="jamBox" : id==="jamBoxB")){ el.innerHTML = ""; return; }
     if(!jamOpen()){ el.innerHTML = id==="jamBoxMeer" ? '<div class="card"><h2>Jammen</h2><p class="muted" style="margin:4px 0 0">Een blues-backing track met je toonladder op de hals, om lekker te improviseren. Opent zodra je bij de les <b>A mineur pentatonisch, patroon 1</b> bent: dan kun je je nieuwe toonladder meteen gebruiken.</p></div>' : ''; return; }
-    const boxOpen = (k,b) => k==='p1' || isDone(b.les), unlocked = Object.entries(JAM_BOX).filter(([k,b]) => boxOpen(k,b));
+    const boxOpen = (k,b) => IS_B || k==='p1' || isDone(b.les), unlocked = Object.entries(JAM_BOX).filter(([k,b]) => boxOpen(k,b));
     if(!unlocked.some(([k]) => k===jam.box)) jam.box = (unlocked[0]||["p1"])[0];
-    let h = '<div class="card jamcard"><div class="sh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Jammen</h2><button class="btn small'+(jam.on?' ghost':'')+'" type="button" data-jam="toggle">'+(jam.on?'■ Stop':'▶ Start backing track')+'</button></div>';
+    let h = id==="jamBoxB" ? '<div class="jamcard jamin">' : '<div class="card jamcard"><div class="sh" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Jammen</h2><button class="btn small'+(jam.on?' ghost':'')+'" type="button" data-jam="toggle">'+(jam.on?'■ Stop':'▶ Start backing track')+'</button></div>';
     h += '<p class="muted small" style="margin:4px 0 10px">12-maats bluesshuffle met drums, bas en akkoorden. Improviseer met de toonladder hieronder en luister wat de akkoorden doen.</p>';
     h += '<div class="metro" style="flex-wrap:wrap"><span class="lbl" style="margin:0">Toonsoort</span>'+Object.keys(JAM_KEYS).map(k => '<button class="seg1'+(jam.key===k?' jsel':'')+'" type="button" data-jkey="'+k+'">'+k+'</button>').join("")+'</div>';
     h += '<div class="metro"><span class="lbl" style="margin:0">Tempo</span><input type="range" min="60" max="130" step="2" value="'+jam.bpm+'" data-jbpm style="flex:1"><b class="num jambpm">'+jam.bpm+'</b></div>';
@@ -3614,7 +3736,7 @@ function trHtml(key, compact){
   return h;
 }
 document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
-if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
+if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : IS_B ? ["b-jam","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-tqstart]"); if(ts){ if(drMic && !fretMicOff) drMicEnsure(); const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
   const fb = e.target.closest("[data-fb]");
@@ -3722,6 +3844,33 @@ document.addEventListener("click", e => {
     save(); const rec = prev!=null && val>prev; addXp(5, (rec ? "Nieuw record: "+val+" wissels! " : val+" wissels genoteerd. ")+"+5 XP"); render(); if(rec) celebrate(); return; }
 });
 
+/* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
+const VID = {db:null, list:[], urls:{}};
+function vidDb(){ if(VID.db) return Promise.resolve(VID.db); return new Promise((ok, no) => { const r = indexedDB.open("bluesroad-media", 1); r.onupgradeneeded = () => r.result.createObjectStore("clips", {keyPath:"id"}); r.onsuccess = () => ok(VID.db = r.result); r.onerror = () => no(r.error); }); }
+function vidTx(mode, fn){ return vidDb().then(db => new Promise((ok, no) => { const tx = db.transaction("clips", mode), st = tx.objectStore("clips"), out = fn(st); tx.oncomplete = () => ok(out && out.result !== undefined ? out.result : out); tx.onerror = () => no(tx.error); })); }
+function vidLoad(){ return vidTx("readonly", st => st.getAll()).then(a => { VID.list = (a||[]).sort((x,y) => y.t - x.t); renderVid(); }).catch(e => { console.error(e); renderVid("Filmpjes opslaan lukt niet in deze browser."); }); }
+function vidUrl(c){ return VID.urls[c.id] || (VID.urls[c.id] = URL.createObjectURL(c.blob)); }
+function renderVid(err){
+  const el = $("vidBox"); if(!el) return; if(!IS_B){ el.innerHTML = ""; return; }
+  const L = VID.list, first = L[L.length-1], last = L[0], dt = c => new Date(c.t).toLocaleDateString("nl-NL", {day:"numeric", month:"short", year:"numeric"});
+  let h = '<div class="card"><h2>Voortgangsfilmpjes</h2><p class="muted" style="margin:4px 0 10px">Neem een stukje op van wat je nu speelt: een jam, een riff of je nummer. Zo hoor je later hoeveel je gegroeid bent. De filmpjes blijven alleen op deze telefoon. Eerste filmpje van de dag: +10 XP.</p>';
+  h += '<label class="btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg> Filmpje opnemen<input type="file" accept="video/*" capture="user" id="vidIn" hidden></label>';
+  if(err) h += '<p class="hint">'+esc(err)+'</p>';
+  if(L.length >= 2) h += '<details style="margin-top:12px"><summary><b>Toen en nu</b> <span class="muted small">eerste vs. laatste</span></summary><div class="vidcmp" style="margin-top:8px"><div><video src="'+vidUrl(first)+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video><p class="small muted" style="margin:4px 0 0">'+dt(first)+'</p></div><div><video src="'+vidUrl(last)+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video><p class="small muted" style="margin:4px 0 0">'+dt(last)+'</p></div></div></details>';
+  if(L.length) h += '<div class="vidlist">'+L.map(c => '<div class="vidit"><video src="'+vidUrl(c)+'" controls playsinline preload="metadata"></video><div class="vm"><span class="small"><b>'+dt(c)+'</b>'+(c.les?' · <span class="muted">'+esc(c.les)+'</span>':'')+'</span><button class="btn ghost small" type="button" data-viddel="'+c.id+'">Verwijder</button></div></div>').join("")+'</div>';
+  else h += '<p class="muted small" style="margin:10px 0 0">Nog geen filmpjes.</p>';
+  el.innerHTML = h + '</div>';
+}
+if(IS_B){
+  document.addEventListener("change", e => { if(e.target.id !== "vidIn") return; const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
+    const cur = ALL[curIdx()], c = {id:"v"+Date.now(), t:Date.now(), blob:f, type:f.type, les: cur ? short(cur.title) : ""};
+    vidTx("readwrite", st => st.put(c)).then(() => { const first = !results("vid:").some(r => dkey(new Date(r.t))===today()); saveResult("vid", today(), 1); if(first) addXp(10, "Voortgangsfilmpje +10 XP"); else toast("Filmpje bewaard."); if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); return vidLoad(); })
+      .catch(err => { console.error(err); toast("Opslaan lukte niet. Is je telefoon vol?"); }); });
+  document.addEventListener("click", e => { const d = e.target.closest("[data-viddel]"); if(!d) return; const id = d.dataset.viddel;
+    if(d.dataset.sure !== "1"){ d.dataset.sure = "1"; d.textContent = "Zeker weten?"; setTimeout(() => { if(d.isConnected){ d.dataset.sure = ""; d.textContent = "Verwijder"; } }, 3000); return; }
+    vidTx("readwrite", st => st.delete(id)).then(() => { if(VID.urls[id]){ URL.revokeObjectURL(VID.urls[id]); delete VID.urls[id]; } return vidLoad(); }); });
+  setTimeout(vidLoad, 0);
+}
 /* ---------------- profielkeuze en aanpassingen per profiel ---------------- */
 function profilePicker(){
   const d = document.createElement("div"); d.id = "pickProfile"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Wie speelt er?");
@@ -3739,6 +3888,18 @@ function profilePicker(){
     const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true;
     const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken, samen ongeveer 20 minuten: eerst je akkoordwissels, dan het nummer of de techniek van deze week. Speel 5 dagen per week, dan is je week binnen.";
     const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Jouw plan in zeven fases, van je eerste drie akkoorden tot je eigen setlist. Elke dag: akkoordwissels (blok 1) en je les (blok 2).";
+    const lg = document.querySelector("#p-plan .legend"); if(lg) lg.hidden = true;
+    const rt = document.querySelector("#p-meer .routine"); if(rt) rt.closest(".card").hidden = true;
+  }
+  if(IS_B){
+    ["b-ear","b-iv","b-fret"].forEach(id => { const el = $(id); if(el) el.hidden = true; });
+    document.querySelectorAll('[data-jump="b-ear"],[data-jump="b-iv"],[data-jump="b-fret"]').forEach(b => b.hidden = true);
+    const w = $("b-jam"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-jam"]'); if(jw) jw.hidden = false;
+    const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
+    const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
+    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true;
+    const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken: eerst jammen over de backing track, dan je les van deze week. Neem af en toe een filmpje op om je groei te horen.";
+    const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Your plan in nine phases: groove, shell chords, chords outside the key, your songs and playing by ear. Every day: jam (block 1) and your lesson (block 2).";
     const lg = document.querySelector("#p-plan .legend"); if(lg) lg.hidden = true;
     const rt = document.querySelector("#p-meer .routine"); if(rt) rt.closest(".card").hidden = true;
   }
@@ -3785,7 +3946,7 @@ function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; 
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
 function autoDayFromToday(){
   const td = today(), has = pre => Object.keys(state.done).some(k => { const r = state.done[k]; return r && r.on && k.startsWith(pre) && dkey(new Date(r.t))===td; });
-  const want = IS_J ? {wis: omcToday()>=2, tech:false} : {ear: has("ns:") || has("akq:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
+  const want = IS_J ? {wis: omcToday()>=2, tech:false} : IS_B ? {jam: has("jam:"), tech:false} : {ear: has("ns:") || has("akq:"), iv: has("iq:") || TRAINERS.hals.steps.some(x => has("trq:"+x.id+":")), fret: TRAINERS.fret.steps.some(x => has("trq:"+x.id+":") || has("trd:"+x.id+":")), tech: has("tpo:") || has("trp:w")};
   let ch = false; DAYK.forEach(k => { const id = dayId(td, k); if(want[k] && !state.done[id]){ state.done[id] = {on:true, t:Date.now(), auto:true}; ch = true; } });
   if(ch) save(); return ch;
 }
@@ -3796,7 +3957,7 @@ document.addEventListener("click", e => {
   const os = e.target.closest("[data-openstep]"); if(os){ showTab("plan"); const d = document.querySelector('details.s[data-id="'+os.dataset.openstep+'"]'); if(d){ d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}), 30); } return; }
   const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
   const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on); sfx(on?"good":"tap");
-    if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); const NB = DAYK.length; if(n===NB){ toast((IS_J?"Beide blokken":"Alle vier")+" gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(NB-n)+" blok"+(NB-n===1?"":"ken")+" te gaan."); } } return; }
+    if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); const NB = DAYK.length; if(n===NB){ toast(((IS_J||IS_B)?"Beide blokken":"Alle vier")+" gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(NB-n)+" blok"+(NB-n===1?"":"ken")+" te gaan."); } } return; }
   const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); logEv({k:"mel", id:eo.dataset.earok, ok:true}); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
   const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald! +50 XP"); celebrate(); return; }
 });
@@ -4171,6 +4332,7 @@ function renderSamen(){
   const el = $("samen"); if(!el || NEEDPICK) return;
   if(!board){ el.innerHTML = boardErr==="offline" ? '<div class="samen"><div class="sh"><h2>Samen</h2></div><p class="muted small" style="margin:0">Het leaderboard laadt als je internet hebt.</p></div>' : '<div class="samen"><p class="muted small" style="margin:0">Leaderboard laden…</p></div>'; return; }
   const ps = board.players.slice().sort((a,b) => ((b.stats||{}).week||0) - ((a.stats||{}).week||0));
+  if(!ps.length){ el.innerHTML = ""; return; }
   const topW = (ps[0].stats||{}).week||0, tie = ps.length > 1 && ((ps[1].stats||{}).week||0) === topW;
   let h = '<div class="samen"><div class="sh"><h2>Deze week</h2><span class="muted small">telt van maandag t/m zondag</span></div>';
   const inb = (board.inbox||[])[0];

@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-74";
+const VERSION = "br-75";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -61,7 +61,7 @@ function xpByDay(state){
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(amsDate(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(amsDate(new Date(r.t)), XPW.iv);
-    else if(/^([a-f]\d|j\d+)$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
+    else if(/^([a-f]\d|[jk]\d+)$/.test(k)) add(amsDate(new Date(r.t)), XPW.step);
   }
   return m;
 }
@@ -86,8 +86,16 @@ function composeJ(slot, state){
   if(slot === "laat") return {title:"Bo: nog 5 minuten?", body:"Twee minuten akkoordwissels tellen al mee voor je week. Deze week: "+dw+" van de "+need+"."};
   return {title:"Bo: tijd voor je nummer", body:"Deze week: "+dw+" van de "+need+" dagen. Pak je gitaar, 20 minuten is genoeg."};
 }
+function composeB(slot, state){
+  const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
+  if(td >= 30) return {title:"Bo: lekker gespeeld 🎸", body:"Je dag zit erop. Nog een filmpje opnemen? Dan hoor je later hoeveel je gegroeid bent."};
+  if(td > 0) return {title:"Bo: nog even jammen?", body:"Zet de backing track aan en improviseer met wat je vandaag leerde."};
+  if(st > 0) return {title:"Bo: "+st+(st===1?" dag":" dagen")+" op rij", body:"Backing track aan, gitaar erbij. Houd die reeks vast."};
+  return {title:"Bo: tijd om te jammen 🎸", body:"Druk op start bij de backing track en speel. Daarna je les."};
+}
 function compose(slot, state){
   if(state && state.profile === "jozef") return composeJ(slot, state);
+  if(state && state.profile === "bram") return composeB(slot, state);
   const m = xpByDay(state), td = m[amsDate(new Date())] || 0, st = streak(m);
   // Dagdoel groeit met de reeks tot gisteren: 50 + 2 per dag, max 100 (zelfde als in de app).
   let before = 0, d = new Date(Date.now() - 86400000); while(m[amsDate(d)] && before < 2000){ before++; d = new Date(d.getTime() - 86400000); }
