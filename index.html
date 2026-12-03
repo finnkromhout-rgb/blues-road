@@ -682,6 +682,10 @@ label.ed.cur{background:var(--c-ear-s)}
 .vidit video{width:100%;max-height:60vh;border-radius:8px;background:#000;display:block}
 .vidit .vm{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .vidcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jbplay{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111;display:flex;align-items:center;justify-content:center}
+.jbplay iframe,.jbplay #jbFrame{position:absolute;inset:0;width:100%;height:100%}
+.jblist{display:flex;flex-wrap:wrap;gap:6px}
+.jblist .seg1{font-size:.85rem}
 </style>
 </head>
 <body>
@@ -1032,6 +1036,45 @@ const YT = id => id.startsWith("http") ? id : "https://www.youtube.com/watch?v="
 const REMI = "https://www.youtube.com/@remij1992";
 
 const TAB = {
+shells:
+`Shell chords (Rotem Sivan, fretsfordays.com). Low E on the left, x = don't play.
+            6th string     5th string
+Major 7     Gmaj7 3x44xx   Cmaj7 x3x45x
+Dominant 7  G7    3x34xx   C7    x3x35x
+Minor 7     Gm7   3x33xx   Cm7   x3x34x
+Diminished: see the video at 6:58 (same shape for half-dim and minor 6)
+
+2-5-1 in C:  Dm7 x5x56x   G7 3x34xx   Cmaj7 x3x45x
+His loop:    Fmaj7 1x22xx  Fm7 1x11xx  Ebmaj7 x6x78x  Dbmaj7 x4x56x
+             then add the 9 with your free finger
+Extra:       G13 = 3x345x (the G7 shell + the 13 on the B string)`,
+borrow:
+`Borrowing in F major (12tone). Shell shapes from Rotem's lesson, moved.
+Loop:      Fmaj7 1x22xx | Dm7 x5x56x | Bbmaj7 x1x23x | C7 x3x35x
+Borrowed:  Fmaj7 1x22xx | Dm7 x5x56x | Bbm7   x1x12x | C7 x3x35x
+Smoother:  Fmaj7 1x22xx | Am7 5x55xx | Bbm7   x1x12x | C7 x3x35x`,
+secdom:
+`Secondary dominants in D (12tone). Shell shapes from Rotem's lesson, moved.
+Plain:      Dmaj7 x5x67x | Gmaj7 3x44xx | A7 5x56xx | Dmaj7 x5x67x
+V of V:     Dmaj7 x5x67x | Gmaj7 3x44xx | E7 x7x79x | A7 5x56xx | Dmaj7
+Chain:      B7 7x78xx | E7 x7x79x | A7 5x56xx | Dmaj7 x5x67x`,
+gravity:
+`Gravity, 8 bars (JustinGuitar)
+| G | C/E | G | C/E | Am7 | D7 | Gm/Bb  Eb | D7 |
+
+Grips as Justin describes them (low E on the left):
+G      3x5433   thumb on the bass, pinky free for the 5th fret
+Am7    5x758x   thumb on the bass (or barre), pattern 6-4-3-2-3-4
+Gm/Bb  6x578x   D-minor shape at the 5th fret, Bb on the low E
+C/E and D7: see 5:50 and 8:14 in the video`,
+belief:
+`Belief, main riff (Jon MacLennan). Sixths on the A and G string, bass with the thumb.
+Bar 1 (D): thumb low E 10 | A12+G10, A12+G10 | A10+G9
+Bar 2 (G): thumb low E 3  | A8+G7            | A7+G5
+Bar 3 (C): bass C         | A5+G3            | A3+G2   (+ slap)
+Bar 4 (D): walk up        | 13 and 12
+Rhythm: 1 and 2 e and a 3 e and a 4
+Chorus: Dm7 | Gm7 Gm6 | C11  (syncopated, see 8:20)`,
 barre:
 `E-vorm barré, hier A majeur en A mineur op de 5e fret (grondtoon = lage E-snaar)
        A majeur        A mineur
@@ -1350,91 +1393,96 @@ const LANES = [
  {key:"theory", name:"Theorie", dose:"± 10 min per week", items:THEORY}
 ];
 const PHASES_BRAM = [
- {n:1, title:"Groove: your right hand", why:"You want to play more rhythm-focused. That starts with the right hand: feel, dynamics and playing ahead of or behind the beat. Every day: jam over a backing track (block 1) and your lesson (block 2).",
+ {n:1, title:"Groove: your right hand", why:"You want to play more rhythm-focused. That starts with the right hand: the slap, timing and dynamics. Every day: jam over a real backing track (block 1) and your lesson (block 2).",
   steps:[
-   {id:"k1", w:2, title:"Right-hand dynamics and the pocket (Remi J)", goal:"Remi J on the right hand: hitting the guitar and pulling the note out at the same moment, and playing ahead of or behind the beat to create a pocket.",
+   {id:"k1", w:2, title:"Slap, timing and dynamics (Remi J)", goal:"Remi J's three right-hand tools for groove: the slap that triggers the note at the same time, playing the one early or late, and how hard you hit.",
     v:["BHj5BRTs2O8","MASTER Your Right Hand Dynamics | Guitar Groove Tutorial (Remi J, 8 min)"], ex:[["oHY3WtMW7-c","Remi J: pros and cons of playing with and without a pick"]],
-    watch:[["0:00","Watch the whole video (8 min): the slap-and-trigger technique, time manipulation and right-hand dynamics"]],
-    keep:["Remi's advice: practise this for 30 minutes and let your brain stop thinking","Left hand keeps it simple, right hand does the heavy lifting","Over the backing track: play one chord early, then late, and hear the difference"],
-    done:"You can keep a groove going over the backing track for 3 minutes with the slap-and-pluck feel."},
-   {id:"k2", w:2, title:"John Mayer's fingerstyle technique (Marco Cirillo)", goal:"Mayer plucks with just two fingers, thumb and index, yet his groove is huge. Marco Cirillo walks through how he learned it.",
+    watch:[["0:00","The groove he is going for"],["1:01","The puzzle: you hear the slap and the note at the same time"],["1:47","Step 1: the hand position for the slap"],["2:01","The sound: your nail pulls the string outward while you slap"],["2:25","Be precise, or you miss the note"],["3:41","Keep it going for a long time until your brain stops thinking"],["4:10","Tool 2, timing: groove is manipulating time"],["4:40","Stay on the one longer, or go early on the one"],["5:28","Your slap as the metronome: it is the upbeat"],["6:30","Going late: harder than early"],["7:19","Tool 3, dynamics: how hard you hit the note"]],
+    keep:["Slap + trigger on one chord, slowly: every slap must also sound the note (2:01). Missed notes = slow down (2:25)","Count 1 2 3 4 and: the slap is the 'and', your own metronome (5:36)","Early / on time / late: over a slow track in block 1, play the one early for 4 bars, on time for 4 bars, late for 4 bars (4:57, 6:30)","Dynamics: same groove, one bar soft, one bar hard (7:19)","Long run: Remi says about 30 minutes until it clicks (3:41). The Neo Soul or Mayer jam in block 1 is good for this"],
+    done:"You keep slap + note going for 3 minutes over a backing track, and can play the one early, on time and late on purpose."},
+   {id:"k2", w:2, title:"Mayer's thumb + index pattern (Marco Cirillo)", goal:"Marco analyses how Mayer plays with only thumb and index, and why the thumb jumping over two strings gives a natural percussive groove.",
     v:["btkZjEBvfHo","Understanding John Mayer's Insane FINGERSTYLE Technique! (Marco Cirillo, 15 min)"], ex:[],
-    watch:[["0:00","Watch the whole lesson (15 min)"]],
-    keep:["Thumb and index only","Groove first, notes second"],
-    done:"You can play a groove with thumb and index over the backing track without thinking about your right hand."}
+    watch:[["0:06","Mayer plays with just thumb and index"],["2:45","The song he analyses: Neon (Live in LA), in drop C"],["3:16","The 4-note pattern: thumb 6th string, index 4th, thumb 3rd, index 2nd"],["3:43","The thumb slap"],["4:49","Why it grooves: the thumb jumps over two strings"],["6:01","The full 8-note pattern"],["9:20","His own progression to practise it on: Cm(add9), Abmaj7, Fm9, Abmaj9, Ebmaj7/G"],["11:18","The pattern over his progression"],["12:55","What he learned: take a small bit and make it your own"]],
+    keep:["Pattern A, 4 notes: thumb 6th string, index 4th, thumb 3rd, index 2nd (3:16)","Pattern B, 8 notes: pattern A + thumb slap on the 6th, index on the 2nd (a melody note), thumb bass, index 4th. Count 1 to 8 (6:01, 11:18)","Use easy chords so you can focus on the right hand, like Marco did (7:19)","Then use the pattern over the Neo Soul or Mayer jam in block 1"],
+    done:"You play the 8-note pattern over a chord progression without looking at your right hand."}
   ]},
- {n:2, title:"Shell chords", why:"Three-note chords that fit any song and leave room for the bass and the singer. The base for comping and for chords outside the key.",
+ {n:2, title:"Shell chords", why:"Three-note chords that fit almost any song and leave room for the bass and the singer. The base for comping and for chords outside the key.",
   steps:[
-   {id:"k3", w:3, title:"The shell chords (Rotem Sivan)", goal:"Root, 3rd and 7th: the essential three-note voicings, in six levels from hearing the four chord colours to adding open strings.",
-    v:["mVd4aMb-KII","The Shell Chords | Guitar Essentials (Rotem Sivan, 12 min)"], ex:[["tSfBNNBM74M","Rotem Sivan: Shell Chords, the quiet jazz cheat (3 notes)"]],
-    watch:[["1:18","Level 1: hear the 4 colours (maj7, 7, m7, dim)"],["4:31","Level 2: shell chords for any song"],["5:26","Level 3: why root, 3rd and 7th"],["6:59","Level 4: the shapes on the 6th and 5th strings"],["8:26","Level 5: create with Fmaj7, Fm7, Ebmaj7, Dbmaj7"],["9:40","Extensions on the shell: 9, 13, b9, #9"],["10:58","Level 6: add open strings"]],
-    keep:["Learn the shapes on the 6th and the 5th string","Comp the 12-bar blues in the jam with shell chords only"],
-    done:"You can comp a 12-bar blues in A, E and G with only shell chords."},
-   {id:"k4", w:2, title:"Groovy chords inspired by John Mayer (Marco Cirillo)", goal:"A chord progression inspired by Mayer, with the goal of adding groove using staccato: short, cut-off chords.",
-    v:["SfTTTe278uo","Awesome Chords ... Inspired by John Mayer (groovy stuff) (Marco Cirillo, 9 min)"], ex:[],
-    watch:[["0:00","Watch the whole lesson (9 min)"]],
-    keep:["Staccato: let the chord ring short, then mute","Groove comes from where you stop the chord"],
-    done:"You can play the progression with a steady staccato groove."}
+   {id:"k3", w:3, title:"The shell chords (Rotem Sivan)", goal:"Root, 3rd and 7th: four chord colours (maj7, 7, m7, dim) from the 6th and 5th string. Hear the colours first, then the shapes, then add one note on top.",
+    v:["mVd4aMb-KII","The Shell Chords | Guitar Essentials (Rotem Sivan, 12 min)"], ex:[["https://blog.fretsfordays.com/how-to-learn-jazz-chords-guitar/","Rotem Sivan: How to learn jazz chords, shells first (written lesson with the shapes)"],["tSfBNNBM74M","Rotem Sivan: Shell Chords, the quiet jazz cheat"]],
+    tab:"shells",
+    watch:[["1:18","Hear the 4 colours: maj7 home, 7 tension, m7 soft, dim dark"],["3:44","Practise, don't test yourself"],["4:31","Any song works with shells: D/F# is just D or D7"],["5:26","Why root, 3rd and 7th, and the 5th goes"],["6:58","The shapes on the 6th and 5th string"],["7:25","The dim shape also as half-diminished and as minor 6"],["8:26","Create: Fmaj7, Fm7, Ebmaj7, Dbmaj7, then a hammer-on and the 9"],["9:40","Same shell, other colours: 13, b9, #9"],["10:58","Add open strings: sometimes it clashes, sometimes it's beautiful"]],
+    keep:["Listen first: Gmaj7 then G7, say the difference in your own words (1:18)","The 4 colours from the 6th and 5th string (tab)","The loop Fmaj7, Fm7, Ebmaj7, Dbmaj7 as plain shells, then add the 9 with your free finger (8:26)","2-5-1 in C with shells: Dm7, G7, Cmaj7 (tab)","Play one song you know with nothing but shells (blog)"],
+    done:"You play the 4 colours from both strings without thinking, and comp a whole song with only shells."},
+   {id:"k4", w:2, title:"Staccato groove chords (Marco Cirillo)", goal:"A Mayer-inspired chord idea: play the chord and block it quickly after (staccato), and fill the gaps between chords with short phrases.",
+    v:["SfTTTe278uo","Awesome Chords ... Inspired by John Mayer (groovy stuff) (Marco Cirillo, 9 min)"], ex:[["https://www.blitzguitar.com/awesome-chords-inspired-john-mayer/","Marco Cirillo: the written explanation of this lesson"]],
+    watch:[["0:00","Watch the whole lesson; copy the rhythm by ear (the tab is on his Patreon)"]],
+    keep:["Staccato: hit the chord, then block it right away with both hands","Fill the gap between two chords with a short phrase","Do the same with your shell chords over the Neo Soul jam (block 1)"],
+    done:"Your shell chords sound short and punchy, with small fills in between."}
   ]},
- {n:3, title:"Chords outside the key", why:"Where most songs get their colour. 12tone explains the theory in a few minutes per idea; you apply it straight away with your shell chords.",
+ {n:3, title:"Chords outside the key", why:"Where most songs get their colour, and what you struggled with. 12tone explains each idea in a few minutes; you play it straight away with your shells.",
   steps:[
-   {id:"k5", w:2, title:"Borrowing chords (12tone)", goal:"Modal interchange: taking chords from other scales and using them in your key. According to 12tone the easiest way to start exploring chords outside the key.",
+   {id:"k5", w:2, title:"Borrowing chords (12tone)", goal:"Modal interchange: take a chord from the parallel scale, like a Bb minor in F major. It keeps the job it had in its own scale.",
     v:["JtRvGL-fJmY","Building Blocks: Borrowing Chords (12tone, 4 min)"], ex:[["CyWpCVVUpO8","12tone: How chord loops really work"]],
-    watch:[["0:00","Watch the whole video (4 min)"]],
-    keep:["In a major key you can borrow from the parallel minor","Play every borrowed chord as a shell chord"],
-    done:"You can name a borrowed chord in a song you know and play it."},
-   {id:"k6", w:2, title:"Secondary dominants (12tone)", goal:"The other big source of chords outside the key: a dominant chord that leads to a chord other than the I.",
-    v:["f0Fng6X9Yl0","Secondary Dominants: A Thing You Should Probably Know About (12tone, 4 min)"], ex:[["j89IWcPOLSw","12tone: Building Blocks: Secondary Dominants"]],
-    watch:[["0:00","Watch the whole video (4 min)"]],
-    keep:["Do the practice exercises linked under the video"],
-    done:"You can find a secondary dominant in a song you know."}
+    tab:"borrow",
+    watch:[["0:26","Modal interchange: borrowing a chord from another scale"],["0:34","In F major: one chord becomes Bb minor, borrowed from F minor"],["1:27","A borrowed chord keeps its function (Bb minor stays subdominant)"],["1:40","Most common of all: the major V chord in a minor key"],["2:07","Smooth out a harsh dim chord: bVII from minor instead of vii dim"],["2:47","Watch the neighbours: Dm before Bb minor clashes (D vs Db), Am is smoother"],["3:27","Use it sparingly"]],
+    keep:["Play the loop Fmaj7, Dm7, Bbmaj7, C7 (tab)","Same loop, Bbmaj7 becomes Bbm7: hear the colour change (0:42)","Now Am7 instead of Dm7 before it: smoother? (3:10)","In Gravity (phase 4) Justin plays a Gm/Bb and Eb in G major: two borrowed chords from G minor"],
+    done:"You can borrow the iv minor chord in any major key and hear when it happens in a song."},
+   {id:"k6", w:2, title:"Secondary dominants (12tone)", goal:"A dominant 7 chord that points to a chord other than the I, like E7 going to A in D major (the V of V).",
+    v:["f0Fng6X9Yl0","Secondary Dominants: A Thing You Should Probably Know About (12tone, 4 min)"], ex:[["http://12tonevideos.blogspot.com/2016/01/secondary-dominants-thing-you-should.html","12tone: practice exercises for this video"],["j89IWcPOLSw","12tone: Building Blocks: Secondary Dominants"]],
+    tab:"secdom",
+    watch:[["0:28","Secondary dominant: a dominant 7 a fifth above something other than the I"],["0:53","Tonicization: a short moment where another chord feels like home"],["1:03","In D: an E7 makes you expect A"],["1:45","Why the 7th matters: the tritone between 3rd and 7th"],["2:09","How to name it: V of V"],["2:24","Interpolation: slip one into a normal progression"],["2:46","Extended dominant: a chain of dominants round the circle of fifths"],["3:03","Nonfunctional: a dominant that does not resolve"]],
+    keep:["Play Dmaj7, Gmaj7, A7, Dmaj7 in D (tab)","Now put E7 (V of V) before the A7 (1:03, 2:24)","Chain: B7, E7, A7, Dmaj7 (2:46)","Do the practice exercises under the video"],
+    done:"You can put a V of V in front of any chord and find one in a song you know."}
   ]},
- {n:4, title:"Gravity (John Mayer)", why:"Your first song of the list, rhythm part first: the chords and the Hendrix-inspired rhythm fills.",
+ {n:4, title:"Gravity (John Mayer)", why:"Your first song, rhythm part first: an 8-bar progression with two borrowed chords and Hendrix-style fills.",
   steps:[
-   {id:"k7", w:4, title:"Gravity: rhythm guitar (JustinGuitar)", goal:"The chords and rhythm parts of Gravity, with the Hendrix-inspired rhythm bits.",
+   {id:"k7", w:4, title:"Gravity: rhythm guitar (JustinGuitar)", goal:"The 8-bar progression and the way Mayer plays it: thumb on the bass, little embellishments with the pinky and hammer-ons.",
     v:["g0YBC1Ukwks","Gravity Rhythm Guitar Lesson | John Mayer (JustinGuitar, 14 min)"], ex:[["3_yOc3VDU5I","Marty Music: Gravity lead guitar + chords"]],
-    watch:[["0:00","Playthrough"],["1:34","Introduction"],["4:10","Chord progression"],["12:36","Extra bit"]],
-    keep:["Rhythm part first, then the lead","Play along with the record"],
-    done:"You can play the rhythm part of Gravity along with the record."}
+    tab:"gravity",
+    watch:[["0:00","Playthrough"],["1:43","Justin's tip: try to work out the solos by ear first"],["2:15","The 8-bar progression"],["2:55","C with E bass, Am7, Gm/Bb"],["4:07","Close-up: the G with the thumb on the bass"],["5:18","Pinky embellishments on the 5th fret"],["5:50","The C/E grip, with hammer-ons"],["6:40","A small melody: slide two frets up and back"],["7:29","Am7 and the pattern 6-4-3-2-3-4"],["8:14","D7: the same pattern from the 5th string"],["8:25","Gm/Bb: a D-minor shape, with the Bb on the low E"],["9:22","Neck-pull vibrato: hold the body tight"],["10:49","Hendrix-style riff on the G"],["12:44","Keep the rhythm solid, keep tapping your foot"]],
+    keep:["First the plain progression with the backing track in block 1","Then the grips: G with thumb, C/E, Am7, Gm/Bb (tab)","Embellish one chord at a time (5:18, 5:50, 10:49)","Try the intro solo by ear before you look it up (1:43)"],
+    done:"You play the rhythm part along with the Gravity backing track, with your own embellishments."}
   ]},
- {n:5, title:"Belief (John Mayer)", why:"A riff-based groove song: the main riff carries the whole tune.",
+ {n:5, title:"Belief (John Mayer)", why:"A riff song built on sixths with the thumb on the bass. Fingerstyle, no pick.",
   steps:[
-   {id:"k8", w:5, title:"Belief (Jon MacLennan)", goal:"The main riff, pre-chorus and chorus of Belief.",
+   {id:"k8", w:5, title:"Belief (Jon MacLennan)", goal:"The main riff in sixths with the thumb bass, the pre-chorus riff and the syncopated chorus chords.",
     v:["vzPlfk0BIvM","John Mayer Belief Guitar Lesson + Tutorial + TABS (Jon MacLennan, 10 min)"], ex:[["rBmlBzOLdiQ","Zartimus: Belief live from Where the Light Is (long lesson)"]],
-    watch:[["1:02","Main riff"],["5:45","Pre-chorus"],["7:45","Chorus"],["9:05","What to do next"]],
-    keep:["Main riff until it grooves on its own","Then pre-chorus and chorus"],
-    done:"You can play Belief from start to end along with the record."}
+    tab:"belief",
+    watch:[["1:04","Overview: two riffs and the chorus"],["1:41","Main riff: sixths with the bass on the thumb"],["1:56","Fingerstyle: warmer than with a pick"],["2:35","Bar 1 (D) and the rhythm: 1 and 2 e and a 3 e and a 4"],["3:41","Bar 2 (G)"],["4:36","Bar 3 (C) and the slap"],["5:08","Bar 4 (D): walk up"],["5:35","Pre-chorus riff"],["6:16","Sliding sixths on the 4th and 2nd string"],["7:41","Chorus: Dm7, Gm7, Gm6, C11"],["8:20","The syncopated chorus rhythm"],["9:02","Easier: leave out the thumb, only the sixths"]],
+    keep:["Main riff bar by bar (tab), first only the sixths (9:02), then with the thumb","Pre-chorus riff","Chorus: count the rhythm out loud before you play it (8:20)","Play along with the Belief backing track in block 1. The solo starts at 2:25 in the original-audio version"],
+    done:"You play Belief from start to end along with the backing track."}
   ]},
- {n:6, title:"Soloing over the changes", why:"Improvising was always your thing. Now you make your solos follow the chords instead of staying in one box.",
+ {n:6, title:"Soloing over the changes", why:"Improvising was always your thing. Now your solos follow the chords instead of staying in one box.",
   steps:[
-   {id:"k9", w:6, title:"Where to solo behind the chord (Remi J)", goal:"How soloing behind the chord works: finding the 'new kid on the block' note when the chord changes, and switching between major and blues pentatonic, with Clapton's Old Love as the example.",
+   {id:"k9", w:6, title:"Where to solo behind the chord (Remi J)", goal:"When the chord changes, a 'new kid on the block' note shows up that's not in your pentatonic. Hit it on the chord, and switch between major and blues pentatonic over a major blues.",
     v:["u3sVVmWcsDU","Where to Solo Behind the Chord | Perfectly (Remi J, 9 min)"], ex:[["55_d7k-6s7I","Remi J: I studied 50 John Mayer solos to find this one secret"],["LFGtFBgajIQ","Remi J: Fix your guitar noodling now"]],
-    watch:[["0:00","Watch the whole lesson (9 min)"]],
-    keep:["Over the backing track: when the IV chord comes, find its new note","Try it before, on and after the chord change"],
-    done:"In the jam you hit the new note of the IV and V chord on purpose."}
+    watch:[["0:39","Old Love (Clapton): A minor to D minor"],["1:06","The new note from Dm that's not in A minor pentatonic"],["2:13","Three spots: before, on, or after the chord change"],["2:58","Best: right on the chord, but not the same pitch as the chord"],["3:45","Gsus4 is all inside the pentatonic; the G brings a new note"],["4:47","Demo: hitting the new notes on the chord"],["5:51","Major blues: major pentatonic on the I, blues on the IV"],["7:32","Know the notes of each chord, then use them anywhere"]],
+    keep:["Clapton 'Old Love' jam in block 1: find the new note on each chord change","Hit it before, on and after the change; on the change is strongest (2:58)","Play it in another octave than the chord (3:21)","SRV shuffle in A in block 1: major pentatonic on the A, blues on the D (5:51)"],
+    done:"In the jam you land on the new note of a chord on purpose, and switch major/blues pentatonic in a major blues."}
   ]},
- {n:7, title:"Riviera Paradise (Stevie Ray Vaughan)", why:"SRV's jazzy instrumental: chords, double stops and a slow solo. Tune all strings down half a step to play along.",
+ {n:7, title:"Riviera Paradise (Stevie Ray Vaughan)", why:"SRV's jazzy instrumental: chords, double stops and a slow solo. Tune all strings down half a step to play along with the record.",
   steps:[
-   {id:"k10", w:6, title:"Riviera Paradise: intro and first solo part (Damon Wood)", goal:"The opening of Riviera Paradise and the start of the solo. Tune down half a step to play with the original.",
+   {id:"k10", w:6, title:"Riviera Paradise: intro and first solo part (Damon Wood)", goal:"The intro in short chunks, the instrumental verse and the first part of the solo, with SRV's fingerpicked double-stop trick.",
     v:["KAnk7djAVtY","RIVIERA PARADISE Guitar Lesson Stevie Ray Vaughan w/ Tabs (Damon Wood, 10 min)"], ex:[["1v1bhcpD2t4","Daniele Tornaghi: Riviera Paradise (full tutorial)"]],
-    watch:[["0:00","Intro part 1"],["1:32","Review part 1 + part 2"],["2:40","Part 3"],["3:41","Instrumental verse, part 1"],["4:45","Part 2"],["5:43","End of the intro"],["6:31","Full intro played"],["7:41","Guitar solo part 1"],["8:25","Double-stops riff"],["9:13","Solo part 1 played"]],
-    keep:["Tune down half a step","Free tabs in the video description"],
-    done:"You can play the full intro and the first solo part."}
+    watch:[["0:04","Tune down half a step"],["0:22","Intro part 1: 10th fret on the bottom three strings, then the 8th and 6th"],["1:32","Review part 1 + part 2"],["2:40","Part 3"],["3:41","Instrumental verse, part 1"],["4:45","Part 2"],["5:43","End of the intro: the F#13 and the #9 to b9"],["6:31","Full intro played"],["7:41","Solo part 1"],["8:28","SRV's trick: a note on the high E, then G and high E together, fingerpicked"],["9:13","Solo part 1 played"]],
+    keep:["Tune down half a step; free tabs are in the video description","Learn the intro in his chunks, one per day","The double-stop trick (8:28): fits right in with your fingers","Over the Riviera jam in block 1 (E minor, 56 BPM): E minor pentatonic over everything, or move it to C minor and Eb minor on the maj7 chords, like the track's description says"],
+    done:"You play the full intro and the first solo part along with the backing track."}
   ]},
- {n:8, title:"Make a Change (Ole Børud)", why:"Funky, groovy and a great solo. Listen to the original first, then learn the solo.",
+ {n:8, title:"Make a Change (Ole Børud)", why:"Funky, groovy and a great solo. Listen to the original a few times, then learn the solo in short phrases.",
   steps:[
-   {id:"k11", w:5, title:"Make a Change: the solo (Sergio Gonzalez Luna)", goal:"The guitar solo of Make a Change, step by step.",
-    v:["gzvfjASf8uQ","Ole Børud - Make a Change - Tutorial - Guitar Solo (Sergio Gonzalez Luna, 11 min)"], ex:[["A6gGLetsQ8g","Ole Børud: Make a Change (original)"],["CNRanIFrIIo","Ole Børud: Make a Change live at Fasching Stockholm"]],
-    watch:[["0:00","Watch the whole tutorial (11 min)"]],
-    keep:["Listen to the original a few times first","Learn the solo in short phrases"],
-    done:"You can play the solo along with the record."}
+   {id:"k11", w:5, title:"Make a Change: the solo", goal:"The guitar solo, phrase by phrase. Erik Eklund shows it with tab; Sergio Gonzalez Luna goes through it slowly (in Spanish, but you see the frets).",
+    v:["Vn4AhfRbPNo","Ole Børud - Make a change // Guitar solo + tabs (Erik Eklund, 1 min)"], ex:[["gzvfjASf8uQ","Sergio Gonzalez Luna: the solo slowly, part by part (Spanish)"],["A6gGLetsQ8g","Ole Børud: Make a Change (original)"],["CNRanIFrIIo","Ole Børud: Make a Change live at Fasching Stockholm"]],
+    watch:[["0:00","Erik's video: the solo with tab"],["0:27","Sergio, part 1: starts on the G string, 10th fret","gzvfjASf8uQ"],["2:59","Sergio, part 2","gzvfjASf8uQ"],["4:15","Sergio, part 3: higher up the neck","gzvfjASf8uQ"],["7:12","Sergio: the hardest part","gzvfjASf8uQ"],["10:28","Sergio: the last part","gzvfjASf8uQ"]],
+    keep:["Listen to the original a few times first","One phrase per day, along with the solo backing loop in block 1","Sergio worked it out by ear (11:06): if a note sounds different to you, trust your ear"],
+    done:"You play the solo along with the backing track."}
   ]},
  {n:9, title:"A live song by ear", why:"Your last goal: pick a live song you love and work it out yourself, bass notes first.",
   steps:[
-   {id:"k12", w:4, title:"Working out a song by ear via the bass notes (GuitarZero2Hero)", goal:"Find the bass notes of the chord progression first, then decide if each chord is major or minor. Do it with a live song of your choice.",
+   {id:"k12", w:4, title:"Working out a song by ear via the bass notes (GuitarZero2Hero)", goal:"Find the bass notes of the chord progression first, then decide per chord if it's major or minor. Do it with a live song of your choice.",
     v:["B6T1nMvMy4k","How To Learn Songs By Ear (GuitarZero2Hero)"], ex:[],
     watch:[["0:23","Start with the bass notes of the progression"],["2:00","Exercise: find one note"],["3:24","Working out a real song"],["5:03","Check the bass notes with power chords"],["6:04","Major or minor?"]],
-    keep:["One live song, the chords first","Then comp it with shell chords"],
+    keep:["One live song, the bass notes first","Then major or minor per chord","Then comp it with shell chords and make it groove"],
     done:"You worked out the chords of a live song by ear and can play along."}
   ]}
 ];
@@ -1866,7 +1914,7 @@ const wl = r => r[0]===r[1] ? "week "+r[0] : "week "+r[0]+"–"+r[1];
 function curIdx(){ const i = ALL.findIndex(s => !isDone(s.id)); return i; }
 const sec = t => t.split(":").reduce((a,x)=>a*60+(+x),0);
 const tlink = (id,t) => YT(id) + (id.startsWith("http") ? "" : "&t=" + sec(t) + "s");
-function watchList(s){ return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
+function watchList(s){ return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
 function keepList(s){ return '<p class="lbl">Blijf herhalen</p><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>'; }
 function laneIdx(items, wn){ const f = state.months/12; if(wn < Math.round((items[0].w[0]-1)*f)+1) return -1; for(let i=0;i<items.length;i++){ if(wn <= Math.round(items[i].w[1]*f)) return i; } return items.length-1; }
 const playSvg = PLAY;
@@ -3473,7 +3521,8 @@ function jamFret(){
 }
 function renderJam(){
   ["jamBox","jamBoxMeer","jamBoxB"].forEach(id => { const el = $(id); if(!el) return;
-    if(IS_J || (IS_B ? id==="jamBox" : id==="jamBoxB")){ el.innerHTML = ""; return; }
+    if(IS_J || (IS_B ? id!=="jamBoxB" : id==="jamBoxB")){ el.innerHTML = ""; return; }
+    if(IS_B){ renderJamB(el); return; }
     if(!jamOpen()){ el.innerHTML = id==="jamBoxMeer" ? '<div class="card"><h2>Jammen</h2><p class="muted" style="margin:4px 0 0">Een blues-backing track met je toonladder op de hals, om lekker te improviseren. Opent zodra je bij de les <b>A mineur pentatonisch, patroon 1</b> bent: dan kun je je nieuwe toonladder meteen gebruiken.</p></div>' : ''; return; }
     const boxOpen = (k,b) => IS_B || k==='p1' || isDone(b.les), unlocked = Object.entries(JAM_BOX).filter(([k,b]) => boxOpen(k,b));
     if(!unlocked.some(([k]) => k===jam.box)) jam.box = (unlocked[0]||["p1"])[0];
@@ -3844,6 +3893,54 @@ document.addEventListener("click", e => {
     save(); const rec = prev!=null && val>prev; addXp(5, (rec ? "Nieuw record: "+val+" wissels! " : val+" wissels genoteerd. ")+"+5 XP"); render(); if(rec) celebrate(); return; }
 });
 
+/* ---------------- Bram: echte backing tracks (YouTube) ---------------- */
+// les = bij welke les deze track hoort; tip = uit de beschrijving van de track of uit de les
+const JAMB = [
+ {g:"Your songs", n:"Gravity (studio)", id:"4s0QUoyUkR8", by:"HJW Music", info:"No lead, no vocals", les:"k7"},
+ {g:"Your songs", n:"Gravity (Live in LA)", id:"av5jJjUYhjA", by:"Jeff Williams Guitar", info:"Full live version", les:"k7"},
+ {g:"Your songs", n:"Belief (studio)", id:"jsk-HexSI9Q", by:"Kaden Kelly", info:"Original audio, the solo starts at 2:25", les:"k8"},
+ {g:"Your songs", n:"Belief (Live in LA)", id:"fIGRr7ePToI", by:"Minsung", info:"No guitar, no vocals", les:"k8"},
+ {g:"Your songs", n:"Riviera Paradise", id:"8nhMLApyu_c", by:"TopBackingTracks", info:"Key: about E minor", les:"k10"},
+ {g:"Your songs", n:"Riviera Paradise jam", id:"44lTdLvglHY", by:"Now You Shred", info:"E minor, 56 BPM. E minor pentatonic over it all, or move to C minor and Eb minor pentatonic on the maj7 chords", les:"k10"},
+ {g:"Your songs", n:"Make a Change", id:"_cO0y2nOADw", by:"Guitar Alchemy Minus Tracks", info:"Whole song without guitar", les:"k11"},
+ {g:"Your songs", n:"Make a Change, solo loop", id:"slqj3tAga24", by:"adi", info:"Just the solo part (33 sec), put it on repeat", les:"k11"},
+ {g:"Jam in a style", n:"John Mayer style", id:"qO7DKtGVDkg", by:"The Jam Library", info:"E major / C# minor, 70 BPM. Slow, melodic, phrasing", les:"k1"},
+ {g:"Jam in a style", n:"Neo soul R&B", id:"fKBqdHHIV64", by:"Samurai Jam Tracks", info:"C minor. Solo with C minor pentatonic, or comp chords over it", les:"k2"},
+ {g:"Jam in a style", n:"Funk", id:"k1aER0GGcs0", by:"Jam'in Backing Tracks", info:"C minor", les:"k4"},
+ {g:"Jam in a style", n:"Clapton 'Old Love' jam", id:"eic1POkG27Y", by:"Now You Shred", info:"A minor, 71 BPM. Find the new note on each chord change", les:"k9"},
+ {g:"Jam in a style", n:"SRV Texas shuffle in A", id:"mguW8fPj23o", by:"Blues Tracks", info:"Switch between blues scale and major pentatonic", les:"k9"},
+ {g:"Jam in a style", n:"SRV Texas shuffle in E", id:"oGxoqefJMaA", by:"Jam Along Backing Tracks", info:"Texas shuffle in E"},
+ {g:"Jam in a style", n:"B.B. King slow blues", id:"IuXKiFLq_60", by:"JamTrackSociety", info:"A, 12-bar: A7 D7 A7 A7 | D7 D7 A7 A7 | E7 D7 A7 E7. A minor pentatonic, A blues, A mixolydian, chord arpeggios"},
+ {g:"Jam in a style", n:"Knopfler 'Six Blade Knife' jam", id:"-uoU5MJF71E", by:"Now You Shred", info:"A minor. Pentatonic, or try Dorian and Aeolian"},
+ {g:"Jam in a style", n:"Jazz blues in F", id:"YzuMzRhRTPE", by:"Guitare Improvisation", info:"Comp with your shell chords, then solo over the changes", les:"k3"}
+];
+const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
+try{ jb.sel = localStorage.getItem("bluesroad.jamb") || null; }catch(e){}
+function jambDefault(){ const cur = ALL[curIdx()]; const m = cur && JAMB.find(t => t.les===cur.id); return (m || JAMB.find(t => t.g==="Jam in a style")).id; }
+function jbApi(){ if(jb.api) return jb.api; return jb.api = new Promise(ok => { if(window.YT && YT.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(e){} ok(); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }); }
+function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JAMB.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker!"); setTimeout(render, 50); }
+function jbLoad(id){
+  jb.sel = id; try{ localStorage.setItem("bluesroad.jamb", id); }catch(e){} jb.played = 0; jb.counted = false;
+  const box = $("jbPlayer"); if(!box) return; box.innerHTML = '<div id="jbFrame"></div>';
+  jbApi().then(() => { if(jb.player && jb.player.destroy) try{ jb.player.destroy(); }catch(e){}
+    jb.player = new YT.Player("jbFrame", {videoId:id, host:"https://www.youtube-nocookie.com", playerVars:{playsinline:1, rel:0, modestbranding:1}, events:{onStateChange: e => {
+      clearInterval(jb.tick); if(e.data === YT.PlayerState.PLAYING){ if(jam.on) jamStop(); jb.tick = setInterval(() => { jb.played++; if(jb.played >= 180) { clearInterval(jb.tick); jbCount(); } }, 1000); } }}}); });
+}
+function renderJamB(el){
+  if(el.querySelector("#jbPlayer") && el.dataset.sel === (jb.sel||"")) { el.querySelectorAll("[data-jb]").forEach(b => b.classList.toggle("jsel", b.dataset.jb===jb.sel)); return; }
+  if(!jb.sel || !JAMB.some(t => t.id===jb.sel)) jb.sel = jambDefault();
+  const t = JAMB.find(x => x.id===jb.sel), cur = ALL[curIdx()], groups = [...new Set(JAMB.map(x => x.g))];
+  let h = '<p class="muted small" style="margin:0 0 10px">Echte backing tracks van YouTube. Kies er een, druk op play en speel mee. Na 3 minuten afspelen telt je jam mee (+5 XP, één keer per dag).</p>';
+  h += '<div class="jbnow"><b>'+esc(t.n)+'</b> <span class="muted small">· '+esc(t.by)+'</span><p class="small" style="margin:2px 0 8px">'+esc(t.info)+(t.les && cur && t.les===cur.id ? ' · <b>past bij je les van nu</b>' : '')+'</p></div>';
+  h += '<div class="jbplay" id="jbPlayer"><button class="btn" type="button" data-jbstart>▶ Laad '+esc(t.n)+'</button></div>';
+  h += '<p class="srcrow" style="margin:6px 0 12px"><a class="chip yt" href="'+YT(t.id)+'" target="_blank" rel="noopener">▶ Open op YouTube · '+esc(t.by)+'</a></p>';
+  groups.forEach(g => { h += '<p class="lbl" style="margin:10px 0 6px">'+esc(g)+'</p><div class="jblist">'+JAMB.filter(x => x.g===g).map(x => '<button type="button" class="seg1'+(x.id===jb.sel?' jsel':'')+'" data-jb="'+x.id+'">'+esc(x.n)+(x.les && cur && x.les===cur.id ? ' ★' : '')+'</button>').join("")+'</div>'; });
+  el.dataset.sel = jb.sel; el.innerHTML = h;
+}
+if(IS_B) document.addEventListener("click", e => {
+  const b = e.target.closest("[data-jb]"); if(b){ const was = !!(jb.player); jb.sel = b.dataset.jb; const el = $("jamBoxB"); el.dataset.sel = ""; renderJamB(el); if(was) jbLoad(jb.sel); return; }
+  if(e.target.closest("[data-jbstart]")) jbLoad(jb.sel);
+});
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
 const VID = {db:null, list:[], urls:{}};
 function vidDb(){ if(VID.db) return Promise.resolve(VID.db); return new Promise((ok, no) => { const r = indexedDB.open("bluesroad-media", 1); r.onupgradeneeded = () => r.result.createObjectStore("clips", {keyPath:"id"}); r.onsuccess = () => ok(VID.db = r.result); r.onerror = () => no(r.error); }); }
