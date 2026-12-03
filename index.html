@@ -135,6 +135,7 @@ svg.bo{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 2px 0 #00
 .fbm.jbox{fill:var(--c-tech)}.fbm.jroot{fill:#e5484d}.fbm.dim{fill:var(--muted);opacity:.28}.fbm.jroot.dim{fill:#e5484d;opacity:.35}
 .seg1.lk{opacity:.5;cursor:default}
 .akopts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.akopts .btn.ok{background:var(--good);border-color:var(--good);color:#fff}.akopts .btn.bad{background:#e5484d;border-color:#e5484d;color:#fff}
+.iqtips{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}.iqtips summary{font-weight:800;cursor:pointer}.iqtips ul{margin:8px 0 4px;padding-left:18px}.iqtips li{margin:4px 0}
 .seg1.jsel{background:var(--c-tech);border-color:var(--c-tech);color:#fff}
 .srcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}
 #tunerPop{position:fixed;inset:0;z-index:80;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -3917,10 +3918,23 @@ function halsWait(step){ const lv = step && HALS_GATE[step.id]; return lv && !is
 function iqDefault(){ const map = {lv1:1,lv2:2,lv3:4,lv4:5,lv5:7,lv6:10}; const p = IVPLAN.find(p=>!isDone(p.id)); let L = p ? map[p.id] : 10; if(p && p.id==="lv2" && statsFor("iq:2:",12).hits) L = 3; if(p && p.id==="lv4" && statsFor("iq:5:",12).hits) L = 6;
   while(L > 1 && iqLockStep(L)) L--; return L; }
 function iqRenderLv(){ $("iqLv").innerHTML = Object.keys(IQSETS).map(k=>{ const lk = iqLockStep(+k); return '<button type="button" data-iql="'+k+'" aria-pressed="'+(+k===iqLevel)+'"'+(lk?' class="lk" title="Eerst de vormen leren"':'')+'>'+(lk?LOCKQ:'')+'L'+k+'</button>'; }).join(""); iqInfo(); }
+const JOE = "W1lN1qdrCtY";
+const IQTIPS = {
+  2: {t:"Zo hoor je de grote intervallen (kwint, grote sext, grote septiem, octaaf)", l:[
+    ["Kwint", "Zing de toonladder vanaf de eerste noot: do-re-mi-fa-<b>sol</b>. Kom je precies op de tweede noot uit bij sol (5 tonen), dan is het een kwint. Op je gitaar: het is de vorm van een powerchord.", "2:18"],
+    ["Octaaf", "Klinken ze samen bijna als één noot, rustig en in balans? Dan is het een octaaf: de hoge noot trilt precies twee keer zo snel.", "2:01"],
+    ["Grote septiem", "Niet helemaal tot boven tellen: zing do tot de hoge <b>do</b> en zak dan één klein stapje (ti). Samen schuurt hij flink; hij wil omhoog naar het octaaf.", "2:18"],
+    ["Grote sext", "Ook vanaf de hoge do terugtellen: do-ti-<b>la</b>, twee stapjes onder het octaaf. Klinkt warm en open.", "2:18"],
+    ["Algemeen", "Zie de vorm voor je op de hals als je het interval hoort. Liedjes als geheugensteun mogen ook, maar Joe raadt ze minder aan: het zijn meer denkstappen.", "1:37"]
+  ]}
+};
+IQTIPS[3] = IQTIPS[2];
+function iqTipsHtml(){ const T = IQTIPS[iqLevel]; if(!T) return "";
+  return '<details class="iqtips"><summary>'+esc(T.t)+'</summary><ul>'+T.l.map(x => '<li><b>'+x[0]+':</b> '+x[1]+'</li>').join("")+'</ul><p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip yt" href="'+tlink(JOE,"1:28")+'" target="_blank" rel="noopener">'+PLAY+' 1:28 · Joe Luegers: vier tips</a></p></details>'; }
 function iqInfo(){
   const el = $("iqInfo"); if(!el) return;
   const st = statsFor("iq:"+iqLevel+":", 12), cur = IVPLAN.find(p=>!isDone(p.id)), test = cur && PASS[cur.id].l===iqLevel;
-  el.innerHTML = '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
+  el.innerHTML = iqTipsHtml() + '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
     (test ? passLine(cur.id) : (cur && !(IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id])) ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
     (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKQ+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
 }
