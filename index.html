@@ -850,6 +850,7 @@ label.ed.cur{background:var(--c-ear-s)}
             <p class="hint">Dezelfde levels als de video, maar steeds andere noten, zodat je de antwoorden niet uit je hoofd leert. 5 stijgend, 5 dalend, 5 samen.</p>
             <div class="seg" role="group" aria-label="Level" id="iqLv"></div>
             <div id="iqInfo"></div>
+            <div class="seg hcsel" id="iqMode" style="margin:0 0 8px"><button type="button" data-iqm="0">Neuriën mag</button><button type="button" data-iqm="1">In mijn hoofd</button></div>
             <div class="btnrow"><button class="btn" type="button" id="iqStart"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Start 15 vragen</button><button class="btn ghost" type="button" id="iqAgain" disabled>Nog eens horen</button></div>
             <div id="iqBody" aria-live="polite"></div>
           </div>
@@ -2120,7 +2121,9 @@ function statsFor(prefix, goal){
   const rs = results(prefix), hits = rs.filter(r=>r.v>=goal), days = new Set(hits.map(r=>dkey(new Date(r.t))));
   return {tries: rs.length, best: rs.reduce((a,r)=>Math.max(a,r.v),0), hits: hits.length, days: days.size, ok: hits.length>=NEED && days.size>=NEED_DAYS, last: rs.length ? rs[rs.length-1].v : null};
 }
-function passInfo(id){ const P = PASS[id]; return Object.assign({P}, P.k==="ns" ? statsFor("ns:"+P.n+":", P.goal) : statsFor("iq:"+P.l+":", P.goal)); }
+function iqStilHit(L, goal){ return results("iq:"+L+":").some(r => r.v>=(goal||12) && r.g===1); }
+function passInfo(id){ const P = PASS[id]; const I = Object.assign({P}, P.k==="ns" ? statsFor("ns:"+P.n+":", P.goal) : statsFor("iq:"+P.l+":", P.goal));
+  if(P.k==="iq"){ I.stil = iqStilHit(P.l, P.goal); I.ok = I.ok && I.stil; } return I; }
 function passDots(I){
   let h = '<span class="pdots" aria-label="'+Math.min(I.hits,NEED)+' van '+NEED+' keer gehaald">';
   for(let i=0;i<NEED;i++) h += '<i class="'+(i<I.hits?'on':'')+'"></i>';
@@ -2129,7 +2132,8 @@ function passDots(I){
 function passLine(id){
   const I = passInfo(id), P = I.P, what = P.k==="ns" ? P.goal+'/'+P.of+' in een set met '+P.n+(P.n>1?' noten':' noot') : P.goal+'/'+P.of+' of meer in de quiz op level '+P.l;
   const dayTxt = I.hits>=NEED && I.days<NEED_DAYS ? ' · nog op een andere dag' : (' · '+Math.min(I.days,NEED_DAYS)+'/'+NEED_DAYS+' dagen');
-  return '<div class="passline">'+passDots(I)+'<span><b>'+Math.min(I.hits,NEED)+'/'+NEED+' keer</b> '+esc(what)+dayTxt+'</span>'+(I.tries?'<span class="top">Topscore '+I.best+'/'+P.of+'</span>':'')+'</div>';
+  const stilTxt = P.k==="iq" ? (I.stil ? ' · in je hoofd ✓' : ' · minstens 1 keer in je hoofd (zonder neuriën)') : '';
+  return '<div class="passline">'+passDots(I)+'<span><b>'+Math.min(I.hits,NEED)+'/'+NEED+' keer</b> '+esc(what)+dayTxt+stilTxt+'</span>'+(I.tries?'<span class="top">Topscore '+I.best+'/'+P.of+'</span>':'')+'</div>';
 }
 function saveResult(kind, key, score){ const t = Date.now(); state.done[kind+":"+key+":"+t] = {on:true, t, v:score}; save(); }
 function autoPass(kind, key){
@@ -4310,7 +4314,10 @@ $("nRef").addEventListener("change", nOnceUI); nOnceUI();
 const IVN = ["Prime","Kleine secunde","Grote secunde","Kleine terts","Grote terts","Kwart","Tritonus","Kwint","Kleine sext","Grote sext","Kleine septiem","Grote septiem","Octaaf"];
 const IVE = ["unison","minor 2nd","major 2nd","minor 3rd","major 3rd","perfect 4th","tritone","perfect 5th","minor 6th","major 6th","minor 7th","major 7th","octave"];
 const IQSETS = {1:[2,4,5],2:[7,9,11,12],3:[0,2,4,5,7,9,11,12],4:[1,3,5],5:[7,8,10,12],6:[0,1,3,5,7,8,10,12],7:[0,5,7,12],8:[3,4,8,9],9:[1,2,6,10,11],10:[0,1,2,3,4,5,6,7,8,9,10,11,12]};
-let iqLevel = 1, iq = null;
+let iqLevel = 1, iq = null, iqStilRound = false, iqStil = false;
+try{ iqStil = localStorage.getItem("bluesroad.iqstil")==="1"; }catch(e){}
+function iqModeUI(){ document.querySelectorAll("[data-iqm]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.iqm==="1")===iqStil))); }
+document.addEventListener("click", e => { const m = e.target.closest("[data-iqm]"); if(!m) return; iqStil = m.dataset.iqm==="1"; try{ localStorage.setItem("bluesroad.iqstil", iqStil?"1":"0"); }catch(_){} iqModeUI(); iqInfo(); sfx("tap"); });
 const IVTIP = {
  2:"Grote secunde: buurnoten, één stapje (do-re). Samen schuren ze een beetje. Omhoog: Hap-py BIRTH-day. Omlaag: Ma-ry (Mary Had a Little Lamb).",
  4:"Grote terts: helder en blij, twee stapjes (do-re-mi). Samen klinkt het zoet. Omhoog: Oh When the Saints. Omlaag: Swing Low, Sweet Chariot.",
@@ -4343,7 +4350,10 @@ function iqTipsHtml(){ const T = IQTIPS[iqLevel]; if(!T) return "";
 function iqInfo(){
   const el = $("iqInfo"); if(!el) return;
   const st = statsFor("iq:"+iqLevel+":", 12), cur = IVPLAN.find(p=>!isDone(p.id)), test = cur && PASS[cur.id].l===iqLevel;
-  el.innerHTML = iqTipsHtml() + '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+st.tries+'</b><small>keer gespeeld</small></div></div>'+
+  iqModeUI(); const stilBest = results("iq:"+iqLevel+":").filter(r => r.g===1).reduce((a,r) => Math.max(a,r.v), 0), lvId = Object.keys(PASS).find(k => PASS[k].k==="iq" && PASS[k].l===iqLevel);
+  const stilNote = '<p class="hint" style="margin:0 0 8px">'+(iqStil ? '<b>In je hoofd:</b> niet hardop neuriën of zingen. Hoor de toonladder vanbinnen. Zo weet je zeker dat je oor het kan, ook in de trein of op een podium.' : '<b>Neuriën mag:</b> handig om een nieuw interval te leren. Maar om door te gaan moet je een level minstens één keer <b>in je hoofd</b> halen (12/15).')+'</p>'+
+    (lvId && isDone(lvId) && !iqStilHit(iqLevel) ? '<p class="hint" style="margin:0 0 8px;color:var(--c-iv)"><b>Nog niet in je hoofd gehaald.</b> Je hebt dit level gehaald met neuriën. Doe af en toe een ronde "In mijn hoofd" tot je 12/15 haalt; dan zit het echt vast.</p>' : '');
+  el.innerHTML = stilNote + iqTipsHtml() + '<div class="tstats"><div><b class="num">'+(st.tries? st.best+'/15':'–')+'</b><small>topscore L'+iqLevel+'</small></div><div><b class="num">'+st.hits+'×</b><small>12 of meer</small></div><div><b class="num">'+(stilBest? stilBest+'/15':'–')+'</b><small>in je hoofd</small></div></div>'+
     (test ? passLine(cur.id) : (cur && !(IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id])) ? '<p class="hint" style="margin:6px 0 0">Telt voor je huidige level: L'+PASS[cur.id].l+'.</p>' : ''))+
     (cur && IQ_GATE[cur.id] && !trDone(IQ_GATE[cur.id]) ? '<p class="hint" style="margin:6px 0 0">'+LOCKQ+'Je volgende level opent als je in <b>Intervallen op de hals</b> stap '+esc(findTr(IQ_GATE[cur.id]).t)+' hebt gehaald. Zo leer je de vormen en het geluid van nieuwe intervallen tegelijk.</p>' : '');
 }
@@ -4367,9 +4377,9 @@ document.addEventListener("click", e => {
   if(e.target.closest("#iqNext") && iq){
     if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
     else if(iq.practice){ const sc = iq.score, title = iq.title; iq = null; $("iqAgain").disabled = true; $("iqBody").innerHTML = '<div class="score"><span class="big num">'+sc+'/15</span><span>Oefenronde "'+esc(title)+'" klaar. '+(sc>=13?'Dat gaat al goed!':'Herhaal hem morgen nog eens.')+'</span></div>'; addXp(6, "Oefenronde klaar: +6 XP"); renderCoach(); }
-    else { const sc = iq.score, L = iq.level, prev = statsFor("iq:"+L+":", 12); iq = null; $("iqAgain").disabled = true;
-      saveResult("iq", L, sc); autoDay("iv", "intervalquiz gedaan."); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
-      $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore!</b> ':'')+(sc>=12?'Sterk! Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+'</span></div>';
+    else { const sc = iq.score, L = iq.level, prev = statsFor("iq:"+L+":", 12); iqStilRound = !!iq.stil; iq = null; $("iqAgain").disabled = true;
+      const stil = iqStilRound; { const t = Date.now(); state.done["iq:"+L+":"+t] = {on:true, t, v:sc, g: stil?1:0}; save(); } autoDay("iv", "intervalquiz gedaan."); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
+      $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore!</b> ':'')+(sc>=12?'Sterk! Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+(sc>=12 && !iqStilRound && !iqStilHit(L) ? ' Lukt het ook in je hoofd, zonder neuriën? Dat moet je één keer halen om door te gaan.' : '')+(sc>=12 && iqStilRound ? ' En dat in je hoofd!' : '')+'</span></div>';
       if(sc===15){ state.done['ach:perfect'] = {on:true,t:Date.now()}; save(); }
       if(!autoPass("iq", L)){ addXp(sc>=12?15:5, (newTop?'Nieuwe topscore! ':'')+(sc>=12?'Quiz klaar: +15 XP':'Quiz klaar: +5 XP')); if(sc===15){ toast('Perfecte score! Trofee ontgrendeld.'); celebrate(); } }
       iqInfo(); }
@@ -4387,7 +4397,7 @@ $("iqStart").addEventListener("click", () => {
     if(!bag.some((v,i) => i>1 && v===bag[i-1] && v===bag[i-2])) break;
   }
   ["stijgend","dalend","samen"].forEach((mode, m) => { for(let k=0;k<5;k++){ const s = bag[m*5+k]; qs.push({mode, m, s, root: 45 + Math.floor(Math.random()*(64-45-s+1))}); } });
-  iq = {level:iqLevel, qs, i:0, score:0, answered:false}; $("iqAgain").disabled = false; iqShow();
+  iq = {level:iqLevel, qs, i:0, score:0, answered:false, stil:iqStil}; $("iqAgain").disabled = false; iqShow();
 });
 $("iqAgain").addEventListener("click", iqPlay);
 
