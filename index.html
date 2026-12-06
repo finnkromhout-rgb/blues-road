@@ -3182,17 +3182,18 @@ function fbVert(marks, opt){
   return g + '</svg>';
 }
 /* spiekkaart */
-let spiek = {acc:"#", nat:false, test:false, seen:{}};
+let spiek = {acc:"#", nat:false, test:false, seen:{}, open:{}};
+document.addEventListener("toggle", e => { const d = e.target; if(d.classList && d.classList.contains("spiek")) spiek.open[d.dataset.sk||""] = d.open; }, true);
 function spiekHtml(step){
   const band = step && step.spiekStr!=null ? step.spiekStr : null, marks = {};
   for(let st=0; st<6; st++) for(let f=0; f<=12; f++){ const pc = pcOf(st,f), nat = isNatPc(pc); if(spiek.nat && !nat) continue;
     const nm = (spiek.acc==="#" ? NAMES : NAMESB)[pc], hid = spiek.test && !spiek.seen[st+","+f];
     marks[st+","+f] = {c: hid ? "hid" : nat ? "nat" : "acc", l: hid ? "?" : nm}; }
-  const o = step && step.spiekOpen;
-  return '<details class="tool spiek"'+(o?' open':'')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg></span><span>Spiekkaart <small>· alle noten op de hals</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+  const sk = step ? step.id : "", o = spiek.open[sk]!=null ? spiek.open[sk] : !!(step && step.spiekOpen);
+  return '<details class="tool spiek" data-sk="'+sk+'"'+(o?' open':'')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg></span><span>Spiekkaart <small>· alle noten op de hals</small></span><span class="chev">▶</span></summary><div class="toolb">'+
     '<div class="seg hcsel"><button type="button" aria-pressed="'+(spiek.acc==="#")+'" data-spk="acc:#">Kruizen ♯</button><button type="button" aria-pressed="'+(spiek.acc==="b")+'" data-spk="acc:b">Mollen ♭</button><button type="button" aria-pressed="'+spiek.nat+'" data-spk="nat">Alleen natuurlijke</button><button type="button" aria-pressed="'+spiek.test+'" data-spk="test">Test jezelf</button></div>'+
-    '<p class="hint" style="margin:8px 0">'+(spiek.test ? 'Raad de noot en tik op een rondje om hem te zien. <button type="button" class="linkbtn" data-spk="reset">Alles weer verbergen</button>' : '<span class="dotk nat"></span> natuurlijke noten · <span class="dotk acc"></span> kruizen en mollen. Na fret 12 begint alles opnieuw, een octaaf hoger.')+'</p>'+
-    '<div class="fbvwrap">'+fbVert(marks, {band, click: spiek.test ? "spk" : null})+'</div></div></details>';
+    '<p class="hint" style="margin:8px 0">'+(spiek.test ? 'Raad de noot en tik op een rondje om hem te zien. <button type="button" class="linkbtn" data-spk="reset">Alles weer verbergen</button>' : '<span class="dotk nat"></span> natuurlijke noten · <span class="dotk acc"></span> kruizen en mollen. Tik op een noot om hem te horen. Na fret 12 begint alles opnieuw, een octaaf hoger.')+'</p>'+
+    '<div class="fbvwrap">'+fbVert(marks, {band, click: "spk"})+'</div></div></details>';
 }
 /* octaaf-shortcuts */
 const OCTS = [
@@ -3300,7 +3301,7 @@ document.addEventListener("click", e => {
   const s0 = e.target.closest("[data-drs]"); if(s0){ const [id,v] = s0.dataset.drs.split(":"); drStart(id, v); return; }
   const up = e.target.closest("[data-drup]"); if(up){ const [id,v] = up.dataset.drup.split(":"); drBpm[id] = (dr ? dr.bpm : drDefBpm(findTr(id))) + 5; drStart(id, v); return; }
   if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } render(); return; }
-  const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ spiek.seen[v] = 1; const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
+  const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); if(!spiek.test) return; spiek.seen[v] = 1; } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
 });
 /* ---------------- stemapparaat: microfoon + toonhoogte (McLeod-methode) ---------------- */
 const MIC = {on:false, stream:null, src:null, an:null, buf:null, raf:0, last:0, hist:[], subs:new Set(), rms:0, rh:[], pend:false, gap:9, cur:null, ev:0, evAt:0, err:""};
