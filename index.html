@@ -686,7 +686,7 @@ label.ed.cur{background:var(--c-ear-s)}
 .jbplay iframe,.jbplay #jbFrame{position:absolute;inset:0;width:100%;height:100%}
 .jblist{display:flex;flex-wrap:wrap;gap:6px}
 .jblist .seg1{font-size:.85rem}
-.sn .fb{min-width:0}
+.sn .fb,.fitfb .fb{min-width:0}
 .sn .snq{font-weight:800;font-size:1.05rem;margin:4px 0 0}
 .sn .snt{font-size:2.6rem;font-weight:900;line-height:1.1;margin:2px 0 6px}
 .snleg{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin:4px 0 0}
@@ -1182,7 +1182,7 @@ const PHASES_FINN = [
   steps:[
    {id:"b1", w:2, title:"A mineur pentatonisch, patroon 1 ¦ A minor pentatonic, shape 1 / box 1", goal:"De bluesladder. Alles wat je de komende maanden speelt, begint in deze vorm.",
     v:["83GZUBdupaI","The Pentatonic Scale Explained: #1 Most Important Guitar Scale (16 min)"],
-    ex:[["1_YejKbs_WE","Korte demo van de ladder op akoestische gitaar"]],
+    ex:[["1_YejKbs_WE","Korte demo van de ladder op akoestische gitaar"],["TBEwqZSTu2s","Kevin Nickens: de pentatonische ladder helemaal uitgelegd (grondtoon schuiven = andere toonsoort, octaven, Layla en Miss You)"]],
     watch:[["1:00","Wat de pentatonische ladder is en waarom hij werkt"],["5:38","De A mineur pentatonische ladder, noot voor noot"],["7:00","Op en neer oefenen"],["8:48","Improviseren met alleen de ladder"],["11:56","Hammer-ons en pull-offs"],["12:54","Een klassieke lick uit de ladder"]],
     keep:["Op en neer met metronoom, start op 60 bpm","Zing de noten mee","Ook zonder naar de hals te kijken"],
     done:"Op en neer in achtsten op 80 bpm, zonder kijken.", tab:"pent1"},
@@ -3016,6 +3016,9 @@ const TRAINERS = {
   {id:"h4", t:"4. Horen en vinden: level 2", tool:{type:"quiz", nogtr:1, q:"ivhoor", set:[2,4,5,7,9,11,12], fresh:[7,9,11,12], need:8, days:2},
    do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
    pass:"8 van 10 goed, op 2 verschillende dagen, waarvan minstens één keer zonder gitaar."},
+  {id:"h4g", t:"Intervallen zijn de nummers van je toonladder", kind:"Graden", src:[["FcKPXVKPJsc","5:36","Andrew Clarke: waarom intervallen tot 7 gaan"],["FcKPXVKPJsc","6:39","Majeurtoonladder: elke trap is een interval vanaf de 1"],["FcKPXVKPJsc","8:25","9 = 2, 11 = 4, 13 = 6"]], tool:{type:"quiz", nogtr:1, q:"ivhoor", graad:1, set:[2,4,5,7,9,11,12], fresh:[], need:8, days:2},
+   do:["Andrew Clarke: de noten van de majeurtoonladder zíjn de intervallen vanaf de grondtoon. 2 = grote secunde, 3 = grote terts, 4 = kwart, 5 = kwint, 6 = grote sext, 7 = grote septiem (6:39).","Dezelfde geluiden als level 2, maar nu denk je in nummers. Die nummers gebruik je ook bij het tweesnarensysteem (Hals) en bij akkoorden op gehoor (Oor, level 4).","Bij mineur verandert alleen: kleine terts, kleine sext, kleine septiem (7:49). En 9 = 2, 11 = 4, 13 = 6 (8:25).","De app speelt R en dan een trap. Tik hem aan en zeg het nummer hardop."],
+   pass:"8 van 10 goed, op 2 verschillende dagen, waarvan minstens één keer zonder gitaar."},
   {id:"h5", t:"5. Vormen: kleine secunde en kleine terts", tool:{type:"quiz", nogtr:1, q:"ivzie", set:[1,2,3,4,5,7,9,11,12], fresh:[1,3], card:[1,3], need:9, days:2},
    do:["Kleine secunde: 1 fret verder. Het spannende Jaws-geluid.","Kleine terts: 3 fretten verder op dezelfde snaar, of 1 snaar hoger en 2 fretten terug. Dit is hét blues-interval.","Gaat de vorm over de grens tussen de G- en de B-snaar? Schuif de hoge noot dan 1 fret omhoog."],
    pass:"9 van 10 goed, op 2 verschillende dagen, waarvan minstens één keer zonder gitaar."},
@@ -3075,6 +3078,9 @@ const TRAINERS = {
   {id:"f7s", t:"Snelheid: waar ben je nog traag?", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"]], tool:{type:"snel", kind:"noot", n:20, ms:2000, days:2},
    do:["Je kent nu alle snaren. Nu gaat het om snelheid: de app wijst een plek op de hals aan, jij tikt zo snel mogelijk de noot. De klok loopt mee.","Na elke ronde zie je een kaart van de hals: groen is snel, oranje en rood is waar je nog moet nadenken.","Daarna 'Focus op je trage plekken': 12 vragen alleen over je rode noten. Doe die elke keer na een gewone ronde.","Doel van FretGenius: elke noot binnen 2 seconden."],
    pass:"Een ronde van 20 noten met gemiddeld 2 seconden of sneller en hooguit 1 fout, op 2 verschillende dagen."},
+  {id:"f7t", t:"Het tweesnarensysteem: C majeur overal", kind:"Toonladder", src:[["pPeXYm89PLA","5:54","Daniel Seriff: het tweesnarensysteem"],["pPeXYm89PLA","3:08","Noten hebben ook nummers (1 t/m 7)"],["pPeXYm89PLA","9:07","Over de B-snaar: 1 fret opschuiven"]], tool:{type:"quiz", q:"twee", need:8, days:2},
+   do:["Daniel Seriff: leer de hals niet chromatisch maar in een toonsoort. C majeur heeft 7 noten met nummers: C=1, D=2, E=3, F=4, G=5, A=6, B=7 (3:08).","De vorm: 1-2-3 op één snaar (fret 0-2-4 vanaf de C), 4-5-6 op de volgende, dunnere snaar (in de app staat die erboven), en de 7 één fret onder de 1 (5:54). Die vorm kun je overal kopiëren.","Raak je de B-snaar, schuif het tweede stuk dan 1 fret op (9:07). Dezelfde regel als bij je intervallen.","In de app staat de C (1) er al. Tik 2 t/m 7 in volgorde aan en zeg de namen hardop. Speel het daarna na op je gitaar, liefst over een backing track in C (2:54)."],
+   pass:"8 van 10 vormen goed (hooguit 1 foutje per vorm), op 2 verschillende dagen."},
   {id:"f8", t:"Eén noot op alle snaren", ts:["10:50","Oefening 2"], cards:["octaaf","spiek"], drill:{kinds:["noot"], goal:40, days:2},
    do:["Oefening 2: de app kiest een noot. Vind hem op elke snaar, van de lage E naar de hoge e en weer terug. Eén noot per tik.","Open snaren tellen niet mee: gebruik fret 1 tot 12.","Zeg de noot hardop bij elke tik. Te snel? Zet hem op 'Zonder tijd' om eerst te oefenen.","Tip: gebruik de octaaf-shortcuts om van snaar naar snaar te springen."],
    pass:"Een ronde op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
@@ -3570,16 +3576,23 @@ const AKQ_V = {E:[40,47,52,56,59,64], A:[45,52,57,61,64], D:[50,57,62,66], Em:[4
 const AKQ_LV = {
   1:{n:"Majeur of mineur", sub:"alleen A en Am", opts:["majeur","mineur"], q:10, need:9},
   2:{n:"Welk akkoord?", sub:"E, A, D, Em, Am, Dm", opts:["E","A","D","Em","Am","Dm"], q:10, need:8},
-  3:{n:"Akkoordenreeks", sub:"4 maten uit dezelfde 6 akkoorden", opts:["E","A","D","Em","Am","Dm"], q:5, need:4}
+  3:{n:"Akkoordenreeks", sub:"4 maten uit dezelfde 6 akkoorden", opts:["E","A","D","Em","Am","Dm"], q:5, need:4},
+  4:{n:"Welke trap?", sub:"eerst het thuisakkoord (1), dan één akkoord uit dezelfde majeur-toonsoort", opts:["1","2m","3m","4","5","6m"], q:10, need:8}
 };
+// level 4: SamJam "How To Figure Out The CHORDS Of A Song by EAR" (akDqYltL5DA): basnoot, majeur/mineur, Nashville-nummers
+const AKQ_KEYS = {C:48, D:50, E:40, G:43, A:45}, AKQ_DEG = [0,2,4,5,7,9], AKQ_MIN = [false,true,true,false,false,true], NAMES12 = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const akqBar = (r, mi) => [r, r+7, r+12, r+(mi?15:16), r+19, r+24];
 let akq = null, akqLv = 1;
 function akqStrum(name, t, n){ const v = AKQ_V[name]; for(let k=0;k<(n||1);k++) v.forEach((m,i) => pluck(m, t + k*0.9 + i*0.022, 0.32)); }
 function akqPlay(){ if(!akq || !ensureAudio()) return; const t = AC.currentTime + 0.08, q = akq.cur;
+  if(akq.lv===4){ const h = akqBar(q.tonic,false), c = akqBar(q.root,q.mi); for(let k=0;k<2;k++) h.forEach((m,i) => pluck(m, t + k*0.9 + i*0.022, 0.3)); for(let k=0;k<3;k++) c.forEach((m,i) => pluck(m, t + 2.6 + k*0.9 + i*0.022, 0.3)); return; }
   if(akq.lv===3){ q.seq.forEach((c,b) => { for(let k=0;k<4;k++) AKQ_V[c].forEach((m,i) => pluck(m, t + b*2.4 + k*0.6 + i*0.02, 0.28)); }); }
   else { akqStrum(q.ans, t, akq.lv===2 ? 3 : 1); } }
 function akqNew(){
   const L = AKQ_LV[akq.lv];
-  if(akq.lv===1){ const ans = Math.random()<0.5 ? "A" : "Am"; akq.cur = {ans, sol: ans==="A" ? "majeur" : "mineur"}; }
+  if(akq.lv===4){ const ks = Object.keys(AKQ_KEYS), key = ks[Math.floor(Math.random()*ks.length)], tonic = AKQ_KEYS[key]; let d; do { d = Math.floor(Math.random()*6); } while(akq.cur && akq.cur.d===d && Math.random()<0.7);
+    let root = tonic + AKQ_DEG[d]; if(root > 51) root -= 12; akq.cur = {key, tonic, d, root, mi: AKQ_MIN[d], sol: L.opts[d], name: NAMES12[root%12]+(AKQ_MIN[d]?"m":"")}; }
+  else if(akq.lv===1){ const ans = Math.random()<0.5 ? "A" : "Am"; akq.cur = {ans, sol: ans==="A" ? "majeur" : "mineur"}; }
   else if(akq.lv===2){ let ans; do { ans = L.opts[Math.floor(Math.random()*6)]; } while(akq.cur && akq.cur.ans===ans && Math.random()<0.7); akq.cur = {ans, sol: ans}; }
   else { const seq = [["E","A","D"][Math.floor(Math.random()*3)]]; while(seq.length<4){ const c = L.opts[Math.floor(Math.random()*6)]; if(c!==seq[seq.length-1]) seq.push(c); } akq.cur = {seq, pick:[]}; }
   akq.answered = false; renderAkq(); setTimeout(akqPlay, 150);
@@ -3592,14 +3605,14 @@ function akqAnswer(v){
   if(akq.ok){ akq.good++; sfx("good"); } else sfx("bad");
   renderAkq();
 }
-function akqNext(){ akq.i++; const L = AKQ_LV[akq.lv]; if(akq.i >= L.q){ const g = akq.good; saveResult("akq", akq.lv, g); addXp(5, "Akkoorden herkennen: "+g+"/"+L.q); if(g >= L.need && akq.lv < 3 && !akqOpen(akq.lv+1)) toast("Level "+(akq.lv+1)+" is open!"); akq.done = true; renderAkq(); return; } akqNew(); }
+function akqNext(){ akq.i++; const L = AKQ_LV[akq.lv]; if(akq.i >= L.q){ const g = akq.good; saveResult("akq", akq.lv, g); addXp(5, "Akkoorden herkennen: "+g+"/"+L.q); if(g >= L.need && akq.lv < 4 && !akqOpen(akq.lv+1)) toast("Level "+(akq.lv+1)+" is open!"); akq.done = true; renderAkq(); return; } akqNew(); }
 function akqBest(lv){ const r = results("akq:"+lv+":"); return r.length ? Math.max(...r.map(x=>x.v)) : null; }
 function akqOpen(lv){ return lv===1 || (akqBest(lv-1)||0) >= AKQ_LV[lv-1].need; }
 function renderAkq(){
   const el = $("akqBody"); if(!el) return;
   $("akqLv").innerHTML = Object.entries(AKQ_LV).map(([k,L]) => akqOpen(+k) ? '<button type="button" data-akl="'+k+'" aria-pressed="'+(+k===akqLv)+'">'+k+'. '+L.n+'</button>' : '<button type="button" disabled title="Haal eerst het level ervoor">'+LOCKQ+k+'. '+L.n+'</button>').join("");
   const L = AKQ_LV[akqLv], best = akqBest(akqLv);
-  $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>';
+  $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>'+(akqLv===4 ? '<p class="hint" style="margin:0 0 6px">Zo doet SamJam het: zoek de basnoot (lage E-snaar), en omdat je de toonsoort weet, weet je meteen majeur of mineur: 1, 4 en 5 zijn majeur, 2, 3 en 6 mineur. Het nummer is gewoon de trap van de toonladder, net als bij je intervallen.</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","0:45")+'">▶ SamJam: basnoten zoeken (0:45)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","4:04")+'">▶ Akkoorden van de toonsoort (4:04)</a></p>' : '');
   if(!akq){ el.innerHTML = ''; return; }
   if(akq.done){ el.innerHTML = '<p class="big" style="margin:8px 0"><b>'+akq.good+'/'+AKQ_LV[akq.lv].q+'</b> '+(akq.good>=AKQ_LV[akq.lv].need?'Doel gehaald!':'Nog eens? Het wordt elke keer makkelijker.')+'</p>'; return; }
   const Q = AKQ_LV[akq.lv];
@@ -3607,7 +3620,8 @@ function renderAkq(){
   if(akq.lv===3){ h += '<p style="margin:6px 0">Maat '+Math.min(4, akq.cur.pick.length+1)+' van 4: '+akq.cur.pick.map(c=>'<b>'+c+'</b>').join(" → ")+(akq.cur.pick.length && !akq.answered ? ' <button class="btn small ghost" type="button" data-akundo>↶ Wis laatste</button>' : '')+'</p>'; }
   h += '<div class="akopts">'+Q.opts.map(o => { let c = ""; if(akq.answered && akq.lv!==3){ if(o===akq.cur.sol) c = " ok"; else if(o===akq.pick) c = " bad"; } return '<button class="btn small'+c+'" type="button" data-aka="'+o+'"'+(akq.answered?' disabled':'')+'>'+o+'</button>'; }).join("")+'</div>';
   if(akq.answered){
-    const sol = akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
+    const sol = akq.lv===4 ? akq.cur.sol+' = '+akq.cur.name+' in '+akq.cur.key+' majeur' : akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
+    if(akq.lv===4){ const tf = akq.cur.tonic-40, bf = akq.cur.root-40, mk = {}; mk["0,"+tf] = {c:"base", l:"1"}; if(bf!==tf) mk["0,"+bf] = {c:"ok", l:akq.cur.sol.replace("m","")}; h += '<p class="hint" style="margin:8px 0 2px">Basnoten op de lage E-snaar: de 1 ('+akq.cur.key+', fret '+tf+') en dit akkoord ('+NAMES12[akq.cur.root%12]+', fret '+bf+'). Speel ze mee.</p><div class="fbwrap fitfb">'+fbSvg([0], mk, {ro:true})+'</div>'; }
     h += '<p style="margin:8px 0">'+(akq.ok?'<b style="color:var(--good)">Goed!</b>':'<b style="color:#e5484d">Niet goed.</b>')+' Het was: <b>'+sol+'</b>. Pak je gitaar en speel het mee om het te horen.</p><div class="btnrow"><button class="btn small" type="button" data-aknext>Volgende</button></div>';
   }
   el.innerHTML = h;
@@ -3623,7 +3637,7 @@ document.addEventListener("click", e => {
 /* quiz-motor */
 let tq = null, tqLast = null;
 function tqNew(step, gtr){
-  tqLast = null; const q = step.tool; tq = {step:step.id, g: gtr==null ? undefined : +gtr, type:q.q, set:q.set, fresh:q.fresh||[], dir:q.dir||"up", len:q.len||4, bag:[], hist:[], i:0, n: q.of || (q.q==="alle" ? 5 : 10), score:0, strings:q.strings||[0,1,2,3,4,5], sharps:!!q.sharps, last:null};
+  tqLast = null; const q = step.tool; tq = {step:step.id, g: gtr==null ? undefined : +gtr, type:q.q, set:q.set, fresh:q.fresh||[], dir:q.dir||"up", len:q.len||4, bag:[], hist:[], i:0, n: q.of || (q.q==="alle" ? 5 : 10), score:0, strings:q.strings||[0,1,2,3,4,5], sharps:!!q.sharps, graad:!!q.graad, last:null};
   tqNext();
 }
 function natPositions(note, strings, from){ const out = []; strings.forEach(s => { for(let f=(from||0); f<=12; f++) if(noteOf(s,f)===note) out.push(s+","+f); }); return out; }
@@ -3639,12 +3653,18 @@ function tqNext(){
   } else if(tq.type==="zoek"){ const s = tq.strings[0]; tq.note = pickNat(); tq.qtext = "Tik de "+tq.note+" aan op de "+STRN[s]+"-snaar."; tq.ok = natPositions(tq.note, [s]); }
   else if(tq.type==="naam"){ let s, f, n; do { s = tq.strings[Math.floor(Math.random()*tq.strings.length)]; f = Math.floor(Math.random()*13); n = noteOf(s,f); } while((!tq.sharps && !isNat(n)) || s+","+f===tq.lastpos); tq.lastpos = s+","+f; tq.pos = s+","+f; tq.ans = n; tq.qtext = "Welke noot is dit?"; tq.opts = tq.sharps ? NAMES.slice() : NATS.slice(); }
   else if(tq.type==="alle"){ tq.note = pickNat(); tq.ok = natPositions(tq.note, [0,1,2,3,4,5], 1); tq.qtext = "Tik alle "+tq.note+"'s aan, fret 1 tot 12 ("+tq.ok.length+" plekken)."; }
+  else if(tq.type==="twee"){
+    let rs, f0, tries = 0; do { rs = Math.floor(Math.random()*5); const b = ((0 - OPENM[rs])%12+12)%12; f0 = [b, b+12].filter(x => x>=1 && x+4<=12)[Math.floor(Math.random()*2)]; tries++; } while((f0==null || rs+","+f0===tq.lastpos || (OPENM[rs]+f0+9-OPENM[rs+1])>12) && tries<300);
+    const r = OPENM[rs]+f0, g = r+5-OPENM[rs+1]; tq.lastpos = rs+","+f0; tq.pos = rs+","+f0; tq.rs = rs; tq.rf = f0;
+    tq.exp = [[rs,f0+2],[rs,f0+4],[rs+1,g],[rs+1,g+2],[rs+1,g+4],[rs,f0-1]].map(x => x.join(",")); tq.tnames = ["D","E","F","G","A","B"]; tq.mi = 0; tq.tpos = []; tq.wrong = 0; tq.shift = rs===3;
+    tq.qtext = "Dit is C (1) op de "+STRN[rs]+"-snaar. Tik 2 tot en met 7 van C majeur aan: 2 en 3 op deze snaar, 4-5-6 op de volgende, dunnere snaar (in de app erboven), 7 één fret onder de 1."+(tq.shift ? " Let op: je raakt de B-snaar." : "");
+  }
   else if(tq.type==="octaaf"){ let s, f; do { s = [0,1,2,3][Math.floor(Math.random()*4)]; f = 1+Math.floor(Math.random()*7); } while(!isNat(noteOf(s,f))); tq.pos = s+","+f; tq.base = OPENM[s]+f; tq.qtext = "Dit is een "+noteOf(s,f)+". Tik dezelfde noot een octaaf hoger aan."; }
   else if(tq.type==="ivzie" || tq.type==="ivhoor"){
     const sI = halsBag(), down = tq.dir==="both" && Math.random()<0.5; let rs, rf, rm, tm, near, tries = 0;
     do { rs = Math.floor(Math.random()*6); rf = Math.floor(Math.random()*11); rm = OPENM[rs]+rf; tm = rm + (down ? -sI : sI); near = halsNear(rs, rf, tm, down); tries++; } while((!near.length || rs+","+rf===tq.lastpos) && tries<300);
     tq.lastpos = rs+","+rf; tq.pos = rs+","+rf; tq.rs = rs; tq.rf = rf; tq.rm = rm; tq.tm = tm; tq.s = sI; tq.down = down; tq.ok = posOfMidi(tm); tq.near = near; tq.note = IVA[sI];
-    tq.qtext = tq.type==="ivzie" ? "Tik de "+IVN[sI].toLowerCase()+" "+(down?"omlaag":"omhoog")+" aan ("+IVE[sI]+")." : "Luister: welk interval is het? Tik de tweede noot aan.";
+    tq.qtext = tq.type==="ivzie" ? "Tik de "+IVN[sI].toLowerCase()+" "+(down?"omlaag":"omhoog")+" aan ("+IVE[sI]+")." : tq.graad ? "Luister: R is de 1. Welke trap van de majeurtoonladder hoor je? Tik hem aan." : "Luister: welk interval is het? Tik de tweede noot aan.";
     if(tq.type==="ivhoor") setTimeout(halsPlay, 120);
   }
   else if(tq.type==="melhals"){
@@ -3691,6 +3711,7 @@ function tqRender(msg){
   let marks = {}, board = "";
   if(tq.type==="naam" || tq.type==="octaaf") marks[tq.pos] = {c:"base", l: tq.type==="octaaf" ? noteOf(...tq.pos.split(",").map(Number)) : "?"};
   if(tq.type==="ivzie" || tq.type==="ivhoor") marks[tq.pos] = {c:"base", l:"R"};
+  if(tq.type==="twee"){ marks[tq.pos] = {c:"base", l:"1"}; tq.tpos.forEach((p,i) => marks[p] = {c:"ok", l:String(i+2)}); if(tq.answered && tq.mi < 6) for(let k=tq.mi;k<6;k++) marks[tq.exp[k]] = {c:"alt", l:String(k+2)}; }
   (tq.found||[]).forEach(p => marks[p] = {c:"ok", l: tq.note});
   if(tq.answered && tq.ok && tq.type!=="melhals") tq.ok.forEach(p => { if(!marks[p]) marks[p] = {c:"ok", l:tq.note}; });
   if(tq.badpos) marks[tq.badpos] = {c:"bad", l: noteOf(...tq.badpos.split(",").map(Number))};
@@ -3700,7 +3721,7 @@ function tqRender(msg){
   if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, {ro: tq.type==="naam" || tq.answered})+'</div>';
   const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
   el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
-  if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
+  if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals'||tq.type==='twee')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
 }
 function fbCenter(box, f){ const w = box && box.querySelector(".fbwrap"), svg = w && w.querySelector("svg"); if(!svg || w.scrollWidth <= w.clientWidth) return; const sc = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; w.scrollLeft = Math.max(0, (30+(f+0.5)*34)*sc - w.clientWidth/2); }
 function tqAnswer(ok, text){ tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("bad"); tqRender({ok, t:text}); }
@@ -3815,7 +3836,13 @@ document.addEventListener("click", e => {
       tq.badpos = ok ? null : p; tq.found = ok ? [p] : [];
       logEv({k:"hf", s:tq.s, ok, gb:gb?1:0, h:tq.type==="ivhoor"?1:0, d:tq.down?1:0});
       const txt = ok ? "Goed! "+IVN[tq.s]+" "+(tq.down?"omlaag":"omhoog")+": "+shapeTxt(tq.rs, tq.rf, p)+"." : (m===tq.rm ? "Dat is de grondtoon zelf." : "Dat is een "+ivName(m-tq.rm)+".")+" Het was een "+IVN[tq.s].toLowerCase()+" "+(tq.down?"omlaag":"omhoog")+": de groene stippen."+(gb ? " Let op: over de B-snaar schuift de vorm 1 fret omhoog." : "");
-      tqAnswer(ok, txt); if(tq.type==="ivzie") setTimeout(halsPlay, 350); }
+      const GR = {2:"de 2",4:"de 3",5:"de 4",7:"de 5",9:"de 6",11:"de 7",12:"de 1, een octaaf hoger"};
+      tqAnswer(ok, tq.graad && GR[tq.s] ? txt+" Trap: "+GR[tq.s]+"." : txt); if(tq.type==="ivzie") setTimeout(halsPlay, 350); }
+    else if(tq.type==="twee"){ const p = s+","+f;
+      if(p===tq.exp[tq.mi]){ tq.tpos.push(p); tq.mi++; tq.badpos = null; if(tq.mi>=6){ const ok = tq.wrong<=1; tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tqRender({ok, t: ok ? "C D E F G A B: de hele vorm"+(tq.wrong?" (1 foutje)":"")+"! Speel hem na en zeg de namen hardop." : "Gevonden, maar met "+tq.wrong+" fouten. Telt niet mee."}); } else { sfx("tap"); tqRender(); } }
+      else { tq.wrong++; tq.badpos = p; const [es,ef] = tq.exp[tq.mi].split(",").map(Number), gb = tq.shift && s===es && es===4 && f===ef-1;
+        if(tq.wrong>=3){ tq.answered = true; sfx("bad"); tqRender({ok:false, t:"Drie keer mis. De grijze stippen laten de vorm zien."}); } else { sfx("bad"); tqRender({ok:false, t:"Dat is een "+n+", niet de "+(tq.mi+2)+" ("+tq.tnames[tq.mi]+")."+(gb ? " Op de B-snaar schuift de vorm 1 fret op." : "")}); } }
+    }
     else if(tq.type==="melhals"){ const m = OPENM[s]+f, p = s+","+f;
       if(m===tq.mel[tq.mi]){ tq.melpos.push(p); tq.mi++; tq.badpos = null; if(tq.mi>=tq.mel.length){ const ok = tq.wrong<=1; logEv({k:"hm", ok, n:tq.len}); tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tqRender({ok, t: ok ? "Hele melodie gevonden"+(tq.wrong?" (1 foutje)":"")+"!" : "Gevonden, maar met "+tq.wrong+" fouten. Telt niet mee."}); } else { sfx("tap"); tqRender(); } }
       else { tq.wrong++; tq.badpos = p; if(tq.wrong>=3){ tq.answered = true; logEv({k:"hm", ok:false, n:tq.len}); sfx("bad"); tqRender({ok:false, t:"Drie keer mis. De grijze stippen laten de rest van de melodie zien; speel hem na op je gitaar."}); } else { sfx("bad"); tqRender({ok:false, t:"Dat is niet noot "+(tq.mi+1)+" (dat was een "+ivName(m-tq.mel[tq.mi-1])+" vanaf de vorige). Probeer opnieuw of druk op Nog eens."}); } }
