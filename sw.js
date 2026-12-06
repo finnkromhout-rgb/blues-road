@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-82";
+const VERSION = "br-83";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -3301,7 +3301,7 @@ document.addEventListener("click", e => {
   const s0 = e.target.closest("[data-drs]"); if(s0){ const [id,v] = s0.dataset.drs.split(":"); drStart(id, v); return; }
   const up = e.target.closest("[data-drup]"); if(up){ const [id,v] = up.dataset.drup.split(":"); drBpm[id] = (dr ? dr.bpm : drDefBpm(findTr(id))) + 5; drStart(id, v); return; }
   if(e.target.closest("[data-drstop]")){ if(dr){ clearTimeout(dr.to); dr = null; } render(); return; }
-  const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")) spiek.acc = v.slice(4); else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); if(!spiek.test) return; spiek.seen[v] = 1; } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
+  const sk = e.target.closest("[data-spk]"); if(sk){ const v = sk.dataset.spk; if(v.startsWith("acc:")){ spiek.acc = v.slice(4); spiek.nat = false; } else if(v==="nat") spiek.nat = !spiek.nat; else if(v==="test"){ spiek.test = !spiek.test; spiek.seen = {}; } else if(v==="reset") spiek.seen = {}; else if(/^\d,\d+$/.test(v)){ const [st,f] = v.split(",").map(Number); if(ensureAudio()) pluck(OPENM[st]+f, AC.currentTime+0.01, 0.4); if(!spiek.test) return; spiek.seen[v] = 1; } render(); if(!/^\d/.test(v)) sfx("tap"); return; }
 });
 /* ---------------- stemapparaat: microfoon + toonhoogte (McLeod-methode) ---------------- */
 const MIC = {on:false, stream:null, src:null, an:null, buf:null, raf:0, last:0, hist:[], subs:new Set(), rms:0, rh:[], pend:false, gap:9, cur:null, ev:0, evAt:0, err:""};
