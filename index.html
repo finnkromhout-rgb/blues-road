@@ -912,6 +912,7 @@ body.ovopen{overflow:hidden}
       <div class="bb"><div id="tTech"></div></div>
     </article>
   </div>
+  <details class="jamdet" id="songDet" hidden></details>
   <details class="jamdet" id="jamDet" hidden><summary><b>Jammen</b> <span class="muted">· extra, als je tijd over hebt: improviseer over een backing track</span></summary>
   <div id="jamReal"></div>
   <div id="jamBox"></div>
@@ -4381,6 +4382,23 @@ const EL_STEPS = [
  ["Speel mee met de opname zonder gitaar (de solo begint op 2:25). Eerst alleen het eerste stukje, dan steeds verder.", "jsk-HexSI9Q", "Belief backing track (Kaden Kelly)"],
  ["De hele solo mee met de opname, twee keer achter elkaar zonder te stoppen.", "jsk-HexSI9Q", "Belief backing track (Kaden Kelly)"]
 ];
+const SONG_STEPS = [
+ ["Luister eerst naar Mayers live-versie (Nokia Theatre).", "20Ov0cDPZy8", "John Mayer: Free Fallin' (live)"],
+ ["Capo op fret 3, gewone stemming. Mayers versie staat in dezelfde toonsoort als die van Tom Petty, dus je leert ze allebei.", "dNlZSQCO92Q|0:47", "GuitarZero2Hero: wat je nodig hebt (0:47)"],
+ ["De akkoorden: D/F#, G, G, D/F#, A, steeds dezelfde reeks het hele nummer door. D/F# = een D met je duim op fret 2 van de lage E; lukt dat niet, speel gewoon D.", "dNlZSQCO92Q|1:11", "De akkoorden (1:11)"],
+ ["De timing: D/F# op 1, G op de 'en' na 2. Dan G op 1, D/F# op de 'en' na 1, A op de 'en' na 2. Eerst één aanslag per akkoord, daarna het strumpatroon.", "dNlZSQCO92Q|1:43", "Timing en strumpatroon (1:43)"],
+ ["Makkelijk fingerpicking voor couplet en refrein: duim op de basnoot plus snaar 3 en 2 tegelijk, slap op 2 en 4. Na de slap land je meteen klaar voor de volgende noten. Je duim doet de snaren 6, 5 en 4, net als bij Mayer.", "dNlZSQCO92Q|10:12", "Makkelijk patroon met slap (10:12)"],
+ ["Extra noten erbij: na de slap op de G snaar 2, 6, 3; op de A na de slap snaar 2 en dan 5. Loop elk stukje apart.", "dNlZSQCO92Q|11:50", "Moeilijker patroon (11:50)"],
+ ["De intro (3 regels), met het loopje op de A: hammer-on en pull-off op fret 3 van de B-snaar.", "dNlZSQCO92Q|3:50", "De intro (3:50)"],
+ ["Speel het hele nummer mee met de playthrough met zang.", "dNlZSQCO92Q|13:46", "Meespelen (13:46)"]
+];
+function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B; if(el.hidden) return;
+  const was = el.open, n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
+  el.innerHTML = '<summary><b>Nummer van nu: Free Fallin\'</b> <span class="muted">· John Mayer · ± 10 min per dag · '+n+'/'+SONG_STEPS.length+'</span></summary>'+
+    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p><ol class="todo elsteps">'+
+    SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
+  el.open = was; }
+document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
 function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B; if(el.hidden) return;
   const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
   el.innerHTML = '<summary><b>Elektrisch: de Belief-solo</b> <span class="muted">· alleen op dagen met je elektrische gitaar · '+n+'/'+EL_STEPS.length+'</span></summary>'+
@@ -4463,7 +4481,7 @@ document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
   setTimeout(() => { try{ blkAccordion(); }catch(e){} }, 0);
-  try{ renderEl(); }catch(e){ console.error(e); }
+  try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
