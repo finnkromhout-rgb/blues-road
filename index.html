@@ -914,6 +914,7 @@ body.ovopen{overflow:hidden}
   <div id="jamReal"></div>
   <div id="jamBox"></div>
   </details>
+  <details class="jamdet" id="elDet" hidden></details>
   <div id="vidBox"></div>
 </section>
 
@@ -4328,7 +4329,8 @@ const JAMF = [
  {g:"A", n:"Knopfler 'Six Blade Knife' jam", id:"-uoU5MJF71E", by:"Now You Shred", key:"A", info:"A mineur. Pentatonisch werkt de hele tijd"},
  {g:"E", n:"SRV 'Texas Flood'-stijl in E", id:"1CB63J7cIjU", by:"Guitar Jams Together", key:"E", info:"Trage shuffle, ongeveer 62 BPM. E blues en E majeur pentatonisch"},
  {g:"E", n:"SRV Texas shuffle in E", id:"oGxoqefJMaA", by:"Jam Along Backing Tracks", key:"E", info:"Shuffle in E"},
- {g:"G", n:"John Mayer-stijl blues in G", id:"xEQ4011sNwI", by:"Back in Track", key:"G", info:"Blues in G"}
+ {g:"G", n:"John Mayer-stijl blues in G", id:"xEQ4011sNwI", by:"Back in Track", key:"G", info:"Blues in G"},
+ {g:"D", n:"Belief (John Mayer)", id:"jsk-HexSI9Q", by:"Kaden Kelly", key:"D", info:"Originele opname zonder gitaar. De solo begint op 2:25, in D mineur"}
 ];
 const JLIST = IS_B ? JAMB : JAMF;
 const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
@@ -4362,6 +4364,22 @@ if(!IS_J) document.addEventListener("click", e => {
     const el = b.closest("#jamBoxB,#jamReal"); if(el){ el.dataset.sel = ""; renderJamB(el); } if(!IS_B) renderJam(); if(was) jbLoad(jb.sel); return; }
   if(e.target.closest("[data-jbstart]")) jbLoad(jb.sel);
 });
+/* ---------------- Finn: elektrische dagen, de Belief-solo ---------------- */
+const EL_STEPS = [
+ ["Luister de solo in het origineel. Hij begint op 2:26 en is maar 8 maten lang.", "https://james-stelling.squarespace.com/blog-1/2021/3/30/belief-john-mayer", "James Stelling: een sterke solo van 8 maten"],
+ ["Ken je toonladder: de solo staat in D mineur. Mayer gebruikt D mineur pentatonisch over de hele hals; de les begint vanuit vorm 3. Kies D in de jam om de vormen te zien.", "https://yourguitaracademy.com/courses/john-mayer-songs/lessons/belief-guitar-lesson", "Your Guitar Academy: Belief, de solo"],
+ ["Let op het begin: hij opent met de grondtoon, gespeeld met veel attitude. Kijk ook hoe hij de solo opbouwt.", "https://james-stelling.squarespace.com/blog-1/2021/3/30/belief-john-mayer", "James Stelling: opbouw van de solo"],
+ ["Leer de solo met de video, één stukje per elektrische dag. Speel elk stukje eerst langzaam.", "-TL651OlbD8", "Your Guitar Academy: Belief solo (video)"],
+ ["Speel mee met de opname zonder gitaar (de solo begint op 2:25). Eerst alleen het eerste stukje, dan steeds verder.", "jsk-HexSI9Q", "Belief backing track (Kaden Kelly)"],
+ ["De hele solo mee met de opname, twee keer achter elkaar zonder te stoppen.", "jsk-HexSI9Q", "Belief backing track (Kaden Kelly)"]
+];
+function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B; if(el.hidden) return;
+  const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
+  el.innerHTML = '<summary><b>Elektrisch: de Belief-solo</b> <span class="muted">· alleen op dagen met je elektrische gitaar · '+n+'/'+EL_STEPS.length+'</span></summary>'+
+    '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
+    EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
+  el.open = was; }
+document.addEventListener("change", e => { const c = e.target.closest("[data-el]"); if(!c) return; const id = "el:belief:"+c.dataset.el; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Belief-solo: stap gehaald +5 XP"); } else delete state.done[id]; save(); renderEl(); });
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
 const VID = {db:null, list:[], urls:{}};
 function vidDb(){ if(VID.db) return Promise.resolve(VID.db); return new Promise((ok, no) => { const r = indexedDB.open("bluesroad-media", 1); r.onupgradeneeded = () => r.result.createObjectStore("clips", {keyPath:"id"}); r.onsuccess = () => ok(VID.db = r.result); r.onerror = () => no(r.error); }); }
@@ -4437,6 +4455,7 @@ document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
   setTimeout(() => { try{ blkAccordion(); }catch(e){} }, 0);
+  try{ renderEl(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
