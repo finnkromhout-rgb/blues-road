@@ -693,6 +693,28 @@ label.ed.cur{background:var(--c-ear-s)}
 .snleg i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#2e9a5a,#8fb339,#e0a434,#e8743a,#d9433f)}
 .snchips{display:flex;flex-wrap:wrap;gap:6px}.snchips span{color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;font-size:.85rem}.snchips small{font-weight:600;opacity:.9}
 .snopts{grid-template-columns:repeat(7,1fr)!important}
+#drOv{position:fixed;inset:0;z-index:200;background:var(--bg,#f7f8fa);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 24px}
+body.ovopen{overflow:hidden}
+.ovtop{display:flex;align-items:center;gap:12px;max-width:1000px;margin:0 auto 14px}
+.ovx{border:0;background:transparent;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--ink,#1f2937);padding:4px 8px}
+.ovbar{flex:1;height:10px;border-radius:6px;background:rgba(127,127,127,.18);overflow:hidden}.ovbar i{display:block;height:100%;background:var(--good,#22a06b);border-radius:6px;transition:width .3s}
+.ovbody{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;max-width:1000px;margin:0 auto;align-items:center}
+@media (max-width:760px){.ovbody{grid-template-columns:1fr}}
+.ovfb{display:flex;flex-direction:column;align-items:center;gap:10px}.ovfb .fbwrap{width:100%}
+.ovk{font-size:.78rem;letter-spacing:.12em;font-weight:800;color:#5b54e8;margin:0 0 6px}
+.ovh{font-size:1.6rem;line-height:1.2;margin:0 0 6px}.ovh .hl{color:#5b54e8}
+.ovhint{background:rgba(91,84,232,.08);border-radius:12px;padding:10px 12px;font-size:.92rem;margin:10px 0 0}
+.ovtools{margin-top:12px;flex-wrap:wrap}
+.revban{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;background:#5b54e8;color:#fff;padding:14px 16px;font:inherit;cursor:pointer;margin:12px 0 4px;box-shadow:0 4px 0 #4038c4;text-align:left}
+.revban b{font-size:1.15rem}.revban span{opacity:.9;flex:1}.revban i{font-style:normal;font-size:1.5rem}.revic{background:rgba(255,255,255,.2);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;opacity:1!important}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.skcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line,#e5e7eb);border-radius:16px;background:var(--card,#fff);padding:12px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line,#e5e7eb)}
+.skcard b{font-size:1.05rem}.skcard small{color:var(--muted,#6b7280)}
+.skic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--skc) 16%,transparent);color:var(--skc);font-weight:900}
+.skbar{width:100%;height:6px;border-radius:4px;background:rgba(127,127,127,.15);overflow:hidden;margin-top:4px}.skbar i{display:block;height:100%;background:var(--skc)}
+.skcard.byo{cursor:default;grid-column:span 2}.byos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.byof{font-size:.9rem}.byof input{width:3.2em;font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line,#ddd)}
+.fbm.ring{fill:transparent;stroke:#5b54e8;stroke-width:2.5}.fbm.ok2{fill:#2e9a5a}
+.dotk.ringk{background:transparent;border:2px solid #5b54e8}
 </style>
 </head>
 <body>
@@ -747,7 +769,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Leaderboard</span><i class="tdot" id="samenDot" hidden></i></button>
     <button type="button" role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="3"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01"/></svg>Setup</button>
     <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
-    <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oor</button>
+    <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oefenen</button>
     <button type="button" role="tab" data-tab="meer" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Meer</button>
   </div>
 </nav>
@@ -769,6 +791,7 @@ label.ed.cur{background:var(--c-ear-s)}
     <div id="jmini"></div>
     <div id="coach"></div>
   </div>
+  <div id="revBanner"></div>
 
   <nav class="jump" id="jumpBar" aria-label="Snel naar onderdeel">
     <button type="button" class="c-ear" data-jump="b-ear"><b>1</b>Oor</button>
@@ -935,7 +958,8 @@ label.ed.cur{background:var(--c-ear-s)}
 
 <!-- ===================== OORTRAINING ===================== -->
 <section id="p-oor" role="tabpanel" hidden>
-  <div class="pane-head">
+  <div id="oefenHoek"></div>
+  <div class="pane-head" style="margin-top:22px">
     <h1>Oortraining: alle lijsten</h1>
     <p>Je oefent dit elke dag via Vandaag. Hier zie je de hele route en kun je zelf iets afvinken of terugzetten.</p>
   </div>
@@ -3674,7 +3698,7 @@ function tqNew(step, gtr){
   tqNext();
 }
 function natPositions(note, strings, from){ const out = []; strings.forEach(s => { for(let f=(from||0); f<=12; f++) if(noteOf(s,f)===note) out.push(s+","+f); }); return out; }
-function tqNext(){
+function tqNext(){ if(tq) tq.hintOn = false;
   tqMicEv = MIC.ev;
   if(!tq) return;
   if(tq.i >= tq.n){ tqFinish(); return; }
@@ -3758,10 +3782,31 @@ function tqRender(msg){
   const strs = tq.type==="zoek" ? tq.strings : [0,1,2,3,4,5];
   if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, Object.assign({ro: tq.type==="naam" || tq.answered}, tq.type==="plug" ? {F:17} : {}))+'</div>';
   const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
-  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.hintOn && !tq.answered ? '<p class="ovhint">💡 '+esc(tqHintTxt())+'</p>' : '')+(!tq.answered && TQ_TOOLS.includes(tq.type) ? '<div class="btnrow ovtools"><button class="btn small ghost" type="button" data-tqt="hint">💡 Hint</button><button class="btn small ghost" type="button" data-tqt="show">👁 Laat zien</button><button class="btn small ghost" type="button" data-tqt="hear">🔊 Hoor het</button></div>' : '')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
   if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals'||tq.type==='twee')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
 }
 function fbCenter(box, f){ const w = box && box.querySelector(".fbwrap"), svg = w && w.querySelector("svg"); if(!svg || w.scrollWidth <= w.clientWidth) return; const sc = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; w.scrollLeft = Math.max(0, (30+(f+0.5)*34)*sc - w.clientWidth/2); }
+const TQ_TOOLS = ["naam","zoek","octaaf","ivzie","ivhoor","plug"];
+function tqHintTxt(){ const t = tq.type;
+  if(t==="naam"){ const [s,f] = tq.pos.split(",").map(Number); return "Open "+STRN[s]+"-snaar = "+noteOf(s,0)+(f>=5 ? ", fret 5 = "+noteOf(s,5) : "")+". Tel vanaf daar: tussen E-F en B-C zit maar 1 fret."; }
+  if(t==="zoek"){ const s = tq.strings[0]; return "Open = "+noteOf(s,0)+". Alfabet: A B C D E F G; tussen E-F en B-C zit maar 1 fret, de rest 2."; }
+  if(t==="octaaf") return "Vanaf de E- of A-snaar: 2 fretten omhoog, 2 snaren verder. Vanaf D of G: 3 fretten omhoog (de B-snaar schuift 1 op).";
+  if(t==="ivzie" || t==="ivhoor") return (tq.type==="ivhoor" ? "Zing de grondtoon en zoek de tweede noot. " : "")+"Op dezelfde snaar is het "+(tq.s||"")+" fretten. Op de volgende snaar 5 fretten terug (4 over de B-snaar).";
+  if(t==="plug") return "Het "+(tq.ps?"A-root device begint op de A-snaar":"E-root device begint op de lage E")+". Zoek daar de "+tq.note+".";
+  return ""; }
+function tqShow(){ const t = tq.type;
+  if(t==="naam"){ tqAnswer(false, "Het is een "+tq.ans+"."); return; }
+  if(t==="zoek" || t==="plug"){ tqAnswer(false, "Hier zit de "+tq.note+"."); return; }
+  if(t==="octaaf"){ tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(false, "De groene stippen zijn het octaaf hoger."); return; }
+  if(t==="ivzie" || t==="ivhoor"){ const [rs, rf] = tq.pos.split(",").map(Number); tq.found = halsNear(rs, rf, tq.tm, !!tq.down); tq.note = IVA[tq.s]; tqAnswer(false, "Hier zit de "+IVN[tq.s].toLowerCase()+"."); }
+}
+function tqHear(){ if(!ensureAudio()) return; const t0 = AC.currentTime+0.03, t = tq.type;
+  if(t==="naam"){ const [s,f] = tq.pos.split(",").map(Number); pluck(OPENM[s]+f, t0, 0.45); }
+  else if(t==="zoek" || t==="plug"){ const p = (tq.ok||[])[0]; if(p){ const [s,f] = p.split(",").map(Number); pluck(OPENM[s]+f, t0, 0.45); } }
+  else if(t==="octaaf"){ pluck(tq.base, t0, 0.4); pluck(tq.base+12, t0+0.6, 0.4); }
+  else if(t==="ivzie" || t==="ivhoor"){ const [s,f] = tq.pos.split(",").map(Number); pluck(OPENM[s]+f, t0, 0.4); pluck(tq.tm, t0+0.7, 0.4); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-tqt]"); if(!b || !tq || tq.answered) return; const v = b.dataset.tqt; if(v==="hint"){ tq.hintOn = true; tqRender(); } else if(v==="show") tqShow(); else tqHear(); });
 function tqAnswer(ok, text){ tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("bad"); tqRender({ok, t:text}); }
 function tqFinish(){
   const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===tq.step), need = step.tool.need, sc = tq.score, of = tq.n;
@@ -4017,6 +4062,7 @@ function snAnswer(ok, extra){
   const ms = Math.round(performance.now()-sn.t0); sn.last = ms; sfx(ok ? "good" : "bad");
   if(ok) sn.times.push(ms); else sn.wrong++;
   if(sn.kind==="noot") snUpd(SPD.noot, sn.pos, ms, ok); else { snUpd(SPD.iv, "i:"+sn.iv, ms, ok); snUpd(SPD.iv, "r:"+sn.pos, ms, ok); }
+  if(typeof srsTouch==="function" && !IS_J && !IS_B) srsTouch(sn.kind==="noot" ? "n:"+sn.pos : "i:"+sn.iv, ok);
   snSave(); sn.fb = {ok, t: ok ? (ms/1000).toFixed(1)+"s" : extra}; snDraw();
   setTimeout(() => { if(!sn) return; sn.i++; snNext(); }, ok ? 450 : 1400);
 }
@@ -4068,6 +4114,193 @@ document.addEventListener("click", e => {
   const fb = e.target.closest(".sn [data-fb]"); if(fb && sn.kind==="iv"){ const p = fb.dataset.fb, [s,f] = p.split(",").map(Number), ok = OPENM[s]+f===sn.tm && sn.near.includes(p);
     if(ok) sn.hit = p; else sn.badpos = p; snAnswer(ok, OPENM[s]+f===sn.tm ? "Goede noot, maar te ver weg: zoek hem dicht bij de grondtoon (groen)." : "Dat is een "+ivName(OPENM[s]+f-(OPENM[+sn.pos.split(",")[0]]+(+sn.pos.split(",")[1])))+". De "+IVN[sn.iv].toLowerCase()+" is groen."); }
 });
+/* ================= Oefenhoek (geïnspireerd door FretGenius): herhalen op tijd, jouw hals, vaardigheden en drills ================= */
+const OEF = !IS_J && !IS_B;
+const SRSK = "bluesroad.srs."+PROFILE, SRS_INT = [1,3,7,30], DAYMS = 86400000;
+let SRS = {}; try{ SRS = JSON.parse(localStorage.getItem(SRSK)||"{}"); }catch(e){}
+const srsSave = () => { try{ localStorage.setItem(SRSK, JSON.stringify(SRS)); }catch(e){} };
+function srsTouch(k, ok){ const now = Date.now(), it = SRS[k];
+  if(!it){ SRS[k] = {l: ok?1:0, d: now + DAYMS, n:1, w: ok?0:1}; }
+  else if(ok){ if(it.d <= now + 3600000 || it.l===0){ it.l = Math.min(it.l+1, 4); it.d = now + SRS_INT[it.l-1]*DAYMS; } it.n++; }
+  else { it.l = 0; it.d = now + DAYMS; it.n++; it.w = (it.w||0)+1; }
+  srsSave(); }
+// eerste keer: wat je al in de snelheidsronde deed, komt in de herhaling
+if(OEF && !SRS.__seed){ try{ Object.entries(SPD.noot||{}).forEach(([p,d]) => { SRS["n:"+p] = {l: d.t<2000 && !d.w ? 1 : 0, d: Date.now()-1000, n:d.n||1, w:d.w||0}; }); Object.entries(SPD.iv||{}).filter(([k]) => k.startsWith("i:")).forEach(([k,d]) => { SRS[k] = {l: d.t<2500 && !d.w ? 1 : 0, d: Date.now()-1000, n:d.n||1, w:d.w||0}; }); }catch(e){} SRS.__seed = 1; srsSave(); }
+const srsKeys = () => Object.keys(SRS).filter(k => k[1]===":");
+const srsDue = () => srsKeys().filter(k => SRS[k].d <= Date.now());
+const srsKnown = k => SRS[k] && SRS[k].l >= 2;
+function hearNote(m, t){ if(!ensureAudio()) return; pluck(m, AC.currentTime+(t||0.02), 0.45); }
+
+/* ---- vaardigheden: uitleg (met bron) + oefenvragen ---- */
+const SKILLS = {
+ noot:{n:"Noten", sub:"Elke noot op de hals, bij naam.", col:"var(--c-fret)", q:15},
+ iv:{n:"Intervallen", sub:"De afstand tussen twee noten, als vorm die je ziet.", col:"var(--c-iv)", q:12},
+ tri:{n:"Triaden", sub:"Akkoorden van drie noten, overal op de hals.", col:"#14b8a6", q:10,
+  learn:[{t:"Grondtoon, terts, kwint", x:"Een triade is drie noten: de grondtoon (1) die het akkoord zijn naam geeft, plus de terts (3) en de kwint (5) erboven. In je triadenles noemt hij het: drie verschillende kleuren (13:36).", src:["8Ou9-S-mDTs","13:36","Learning Guitar Secrets: drie kleuren = een triade"], demo:{r:"3,5", m:0}},
+         {t:"Majeur of mineur", x:"Alleen de terts verschilt. Grote terts = 4 fretten boven de grondtoon: majeur, helder. Kleine terts = 3 fretten: mineur, donker. De kwint is 7 fretten (Andrew Clarke, 3:00 en 4:05).", src:["FcKPXVKPJsc","3:00","Andrew Clarke: kleine en grote terts"], demo:{r:"1,3", m:1}}]},
+ arp:{n:"Arpeggio's", sub:"Akkoorden noot voor noot gespeeld.", col:"#a855f7", q:8,
+  learn:[{t:"Een akkoord, noot voor noot", x:"Justin noemt arpeggio's 'vloeibare akkoorden': de noten van een akkoord één voor één. Een toonladder past bij een hele toonsoort, een arpeggio bij één akkoord. Daarom wissel je van arpeggio als het akkoord wisselt.", src:["https://justinguitar.com/guitar-lessons/arpeggios-why-how-which-when-ar-101","","JustinGuitar: Arpeggios, why, how, which, when"], demo:{r:"0,5", m:0, a:1}},
+         {t:"Begin met dominant 7 in de blues", x:"Justins advies: begin met dominant 7-arpeggio's (1, 3, 5, b7) in een blues in A. Speel het A7-arpeggio over A7 en je pentatonisch over de rest. Daarna D7 (vorm met de grondtoon op de A-snaar) en E7: dezelfde vorm 2 fretten hoger.", src:["https://justinguitar.com/guitar-lessons/arpeggios-why-how-which-when-ar-101","","JustinGuitar: welke arpeggio's eerst"], demo:{r:"1,5", m:0, a:1}}]}
+};
+let OV = null;   // actieve sessie in het overlay
+const DR_LOG = "bluesroad.drbest."+PROFILE; let DRB = {}; try{ DRB = JSON.parse(localStorage.getItem(DR_LOG)||"{}"); }catch(e){}
+const drbSave = () => { try{ localStorage.setItem(DR_LOG, JSON.stringify(DRB)); }catch(e){} };
+let BYO = {strings:[0,1], from:0, to:5, mode:"naam"}; try{ Object.assign(BYO, JSON.parse(localStorage.getItem("bluesroad.byo")||"{}")); }catch(e){}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function pickPos(filter){ const all = SN_POS.filter(filter||(()=>true)); return all[Math.floor(Math.random()*all.length)]; }
+
+/* ---- vraag maken ---- */
+function mkQ(type, opt){ opt = opt||{};
+  if(type==="naam"){ const p = opt.pos || pickPos(opt.filter); const [s,f] = p.split(",").map(Number); return {type, pos:p, ans:noteOf(s,f), key:"n:"+p}; }
+  if(type==="vind"){ const p = opt.pos || pickPos(opt.filter); const [s,f] = p.split(",").map(Number), n = noteOf(s,f); return {type, s, note:n, ok:natPositions(n,[s]).filter(x => !opt.filter || opt.filter(x)), key:"n:"+p}; }
+  if(type==="alle"){ const n = opt.note || NATS[Math.floor(Math.random()*7)]; return {type, note:n, ok:natPositions(n,[0,1,2,3,4,5]), found:[]}; }
+  if(type==="iv"){ const sI = opt.iv || 1+Math.floor(Math.random()*12); let rs, rf, near, t = 0; do { rs = Math.floor(Math.random()*6); rf = Math.floor(Math.random()*9); near = halsNear(rs, rf, OPENM[rs]+rf+sI, false); t++; } while(!near.length && t<200);
+    return {type, iv:sI, pos:rs+","+rf, tm:OPENM[rs]+rf+sI, near, key:"i:"+sI}; }
+  if(type==="tri"){ const mi = opt.mi!=null ? opt.mi : Math.random()<0.5; const rs = Math.floor(Math.random()*4), rf = 1+Math.floor(Math.random()*9), root = OPENM[rs]+rf;
+    return {type, mi, pos:rs+","+rf, root, need:[root+(mi?3:4), root+7], label:{[(mi?3:4)%12]:mi?"b3":"3", 7:"5"}, name:NAMES[root%12]+(mi?" mineur":" majeur"), found:[], win:[rs, rf]}; }
+  if(type==="arp"){ const C = [{k:"A7", s:0, f:5},{k:"D7", s:1, f:5},{k:"E7", s:1, f:7},{k:"G7", s:0, f:3},{k:"C7", s:1, f:3}]; const c = opt.chord || C[Math.floor(Math.random()*(opt.all?5:3))]; const root = OPENM[c.s]+c.f;
+    return {type, chord:c.k, pos:c.s+","+c.f, root, need:[root+4, root+7, root+10], label:{4:"3", 7:"5", 10:"b7"}, name:c.k, found:[], win:[c.s, c.f]}; }
+}
+function sessionQs(kind){
+  if(kind==="rev"){ const due = shuffle(srsDue()).slice(0,20); return due.map(k => k.startsWith("n:") ? mkQ("naam", {pos:k.slice(2)}) : mkQ("iv", {iv:+k.slice(2)})); }
+  if(kind==="noot"){ const fresh = shuffle(SN_POS.filter(p => !srsKnown("n:"+p))), pool = fresh.length >= 15 ? fresh : fresh.concat(shuffle(SN_POS.slice())); return pool.slice(0,15).map(p => mkQ(Math.random()<0.6 ? "naam" : "vind", {pos:p})); }
+  if(kind==="iv") return shuffle([1,2,3,4,5,6,7,8,9,10,11,12]).map(i => mkQ("iv", {iv:i}));
+  if(kind==="tri") return Array.from({length:10}, (_,i) => mkQ("tri", {mi: i%2===1}));
+  if(kind==="arp") return Array.from({length:8}, () => mkQ("arp", {all: (DRB.arp||0) >= 6}));
+  if(kind==="alle") return shuffle(NATS.slice()).slice(0,5).map(n => mkQ("alle", {note:n}));
+  if(kind==="byo"){ const filt = p => { const [s,f] = p.split(",").map(Number); return BYO.strings.includes(s) && f>=BYO.from && f<=BYO.to; }; if(!SN_POS.some(filt)) return []; return Array.from({length:15}, () => mkQ(BYO.mode==="vind" ? "vind" : "naam", {filter:filt})); }
+  if(kind==="speed") return [];
+}
+const KIND_T = {rev:"Herhalen", noot:"Noten", iv:"Intervallen", tri:"Triaden", arp:"Arpeggio's", alle:"Vind ze allemaal", byo:"Je eigen oefening", speed:"Snelle ronde"};
+function ovStart(kind){
+  const sk = SKILLS[kind], seenK = "bluesroad.learned."+kind; let learned = false; try{ learned = !!localStorage.getItem(seenK); }catch(e){}
+  const qs = sessionQs(kind); if(kind!=="speed" && !qs.length){ toast(kind==="rev" ? "Niets te herhalen. Mooi zo!" : "Kies minstens één snaar en een paar fretten."); return; }
+  OV = {kind, qs, i:0, ok:0, bad:0, learn: sk && sk.learn && !learned ? sk.learn.slice() : [], li:0, t0:Date.now()};
+  if(kind==="speed"){ OV.end = Date.now()+60000; OV.qs = [mkQ("naam", {filter: p => srsKeys().length<8 || SRS["n:"+p]})]; OV.tick = setInterval(() => { if(!OV) return; const el = $("ovClock"); const left = Math.max(0, Math.ceil((OV.end-Date.now())/1000)); if(el) el.textContent = left+"s"; if(left<=0) ovFinish(); }, 250); }
+  if(OV.learn.length) try{ localStorage.setItem(seenK, "1"); }catch(e){}
+  OV.q = OV.qs[0]; ovDraw(); document.body.classList.add("ovopen");
+}
+function ovClose(){ if(OV && OV.tick) clearInterval(OV.tick); OV = null; const el = $("drOv"); if(el) el.remove(); document.body.classList.remove("ovopen"); renderOefen(); }
+function ovNext(){ if(!OV) return; if(OV.kind==="speed"){ OV.qs = [mkQ("naam", {filter: p => srsKeys().length<8 || SRS["n:"+p]})]; OV.i++; OV.q = OV.qs[0]; ovDraw(); return; }
+  OV.i++; if(OV.i >= OV.qs.length){ ovFinish(); return; } OV.q = OV.qs[OV.i]; ovDraw(); }
+function ovFinish(){ if(!OV) return; if(OV.tick) clearInterval(OV.tick); const k = OV.kind, ok = OV.ok, tot = k==="speed" ? ok+OV.bad : OV.qs.length;
+  const prev = DRB[k]||0; if(ok > prev){ DRB[k] = ok; drbSave(); }
+  saveResult("oef", k, ok); addXp(Math.max(2, Math.min(10, Math.round(ok/2))), KIND_T[k]+": +"+Math.max(2, Math.min(10, Math.round(ok/2)))+" XP");
+  if(k==="noot" || k==="vind" || k==="alle" || k==="byo" || k==="speed") autoDay("fret", "oefenhoek gedaan."); if(k==="iv" || k==="tri" || k==="arp") autoDay("iv", "oefenhoek gedaan.");
+  const nextDue = srsKeys().filter(x => SRS[x].d <= Date.now()+DAYMS).length;
+  OV.done = {k, ok, tot, rec: ok > prev && prev>0, nextDue}; ovDraw(); }
+
+/* ---- tekenen ---- */
+function ovBoard(q, reveal){
+  const marks = {}; let strs = [0,1,2,3,4,5], F = 12;
+  if(q.type==="naam"){ marks[q.pos] = {c: q.res ? (q.res==="ok" ? "ok" : "bad") : "base", l: q.res ? q.ans : "?"}; }
+  if(q.type==="vind"){ strs = [q.s]; if(q.res) q.ok.forEach(p => marks[p] = {c:"ok", l:q.note}); if(q.badpos) marks[q.badpos] = {c:"bad", l:noteOf(...q.badpos.split(",").map(Number))}; }
+  if(q.type==="alle"){ q.found.forEach(p => marks[p] = {c:"ok", l:q.note}); if(q.res) q.ok.forEach(p => { if(!marks[p]) marks[p] = {c:"alt", l:q.note}; }); if(q.badpos) marks[q.badpos] = {c:"bad", l:noteOf(...q.badpos.split(",").map(Number))}; }
+  if(q.type==="iv"){ marks[q.pos] = {c:"base", l:"R"}; if(q.res) (q.res==="ok" ? [q.hit] : q.near).forEach(p => marks[p] = {c:"ok", l:IVA[q.iv]}); if(q.badpos) marks[q.badpos] = {c:"bad", l:"×"}; }
+  if(q.type==="tri" || q.type==="arp"){ marks[q.pos] = {c:"base", l:"R"}; q.found.forEach(p => { const [s,f] = p.split(",").map(Number); marks[p] = {c:"ok", l:q.label[((OPENM[s]+f-q.root)%12+12)%12]}; });
+    if(q.res) ovTargets(q).forEach(p => { if(!marks[p]){ const [s,f] = p.split(",").map(Number); marks[p] = {c:"alt", l:q.label[((OPENM[s]+f-q.root)%12+12)%12]}; } }); if(q.badpos) marks[q.badpos] = {c:"bad", l:"×"}; }
+  return '<div class="fbwrap fitfb">'+fbSvg(strs, marks, {ro: !!q.res, F})+'</div>';
+}
+function ovWin(q){ const [rs, rf] = q.win; return p => { const [s,f] = p.split(",").map(Number); return Math.abs(f-rf) <= 3 && s >= (q.type==="arp" ? 0 : rs) && s <= Math.min(5, rs + (q.type==="arp" ? 5 : 3)); }; }
+function ovTargets(q){ const w = ovWin(q), out = []; q.need.forEach(m => { const pc = m%12; const c = []; for(let s=0;s<6;s++) for(let f=0;f<=12;f++) if((OPENM[s]+f)%12===pc && w(s+","+f) && s+","+f!==q.pos) c.push(s+","+f); if(!q.found.some(p => { const [a,b] = p.split(",").map(Number); return (OPENM[a]+b)%12===pc; }) && c.length) out.push(c.sort((x,y) => Math.abs(+x.split(",")[1]-q.win[1]) - Math.abs(+y.split(",")[1]-q.win[1]))[0]); }); return out; }
+function ovPrompt(q){
+  if(q.type==="naam") return ["Welke noot is dit?", STRN[+q.pos.split(",")[0]]+"-snaar"];
+  if(q.type==="vind") return ['Vind <b class="hl">'+q.note+'</b> op de '+STRN[q.s]+'-snaar', "Tik op de hals"];
+  if(q.type==="alle") return ['Vind elke <b class="hl">'+q.note+'</b> op de hals', q.found.length+" van "+q.ok.length+" gevonden"];
+  if(q.type==="iv") return ['Tik de <b class="hl">'+IVN[q.iv].toLowerCase()+'</b> omhoog', IVE[q.iv]+" · binnen 4 fretten van R"];
+  if(q.type==="tri") return ['Bouw <b class="hl">'+q.name+'</b>: tik de '+(q.mi?"b3":"3")+' en de 5', q.found.length+" van 2 gevonden · op hogere snaren, dicht bij R"];
+  if(q.type==="arp") return ['Bouw het <b class="hl">'+q.name+'</b>-arpeggio: tik 3, 5 en b7', q.found.length+" van 3 gevonden · in deze positie"];
+}
+function ovHint(q){
+  if(q.type==="naam"){ const [s,f] = q.pos.split(",").map(Number); return "Open "+STRN[s]+"-snaar = "+noteOf(s,0)+(f>=5 ? ", fret 5 = "+noteOf(s,5) : "")+(f>=12?", fret 12 = weer "+noteOf(s,0):"")+". Tel vanaf daar: tussen E-F en B-C zit maar 1 fret."; }
+  if(q.type==="vind") return "Open = "+noteOf(q.s,0)+". Alfabet: A B C D E F G, en tussen E-F en B-C zit maar 1 fret, de rest 2.";
+  if(q.type==="alle") return "Octaafvormen: vanaf de E- of A-snaar 2 fretten omhoog en 2 snaren verder. Vanaf D of G 3 fretten (de B-snaar schuift 1 op). Lage en hoge E: zelfde fret.";
+  if(q.type==="iv") return IVN[q.iv]+" = "+q.iv+" fret"+(q.iv>1?"ten":"")+" omhoog. Op een hogere snaar: 5 fretten terug per snaar (4 over de B-snaar).";
+  if(q.type==="tri") return (q.mi?"Kleine terts = 3 fretten":"Grote terts = 4 fretten")+" boven R, kwint = 7 fretten. Op de volgende snaar: 5 fretten terug (4 bij de B-snaar).";
+  if(q.type==="arp") return "3 = 4 fretten boven R, 5 = 7 fretten, b7 = 10 fretten (2 fretten onder het octaaf).";
+}
+function ovHear(q){ if(!ensureAudio()) return; const t = AC.currentTime+0.05;
+  if(q.type==="naam"){ const [s,f] = q.pos.split(",").map(Number); pluck(OPENM[s]+f, t, 0.45); }
+  else if(q.type==="vind" || q.type==="alle"){ const p = q.ok[0], [s,f] = p.split(",").map(Number); pluck(OPENM[s]+f, t, 0.45); }
+  else if(q.type==="iv"){ const [s,f] = q.pos.split(",").map(Number); pluck(OPENM[s]+f, t, 0.4); pluck(q.tm, t+0.7, 0.4); }
+  else { const ns = [q.root, ...q.need, q.root+12]; ns.forEach((m,i) => pluck(m, t+i*0.32, 0.38)); ns.slice(0,-1).forEach(m => pluck(m, t+ns.length*0.32+0.3, 0.3)); }
+}
+function ovDraw(){
+  let el = $("drOv"); if(!el){ el = document.createElement("div"); el.id = "drOv"; document.body.appendChild(el); }
+  const tot = OV.kind==="speed" ? 0 : OV.qs.length, pct = OV.done ? 100 : OV.kind==="speed" ? Math.min(100, (60000-(OV.end-Date.now()))/600) : Math.round(OV.i/tot*100);
+  let h = '<div class="ovtop"><button type="button" class="ovx" data-ov="close" aria-label="Sluiten">✕</button><div class="ovbar"><i style="width:'+pct+'%"></i></div>'+(OV.kind==="speed" && !OV.done ? '<b class="num" id="ovClock">60s</b>' : '')+'</div>';
+  if(OV.done){ const d = OV.done;
+    h += '<div class="ovbody"><div class="ovside" style="grid-column:1/-1;text-align:center"><p class="ovk">'+esc(KIND_T[d.k])+'</p><h2 class="ovh">'+(d.k==="speed" ? d.ok+" goed in 60 seconden" : d.ok+" van "+d.tot+" goed")+'</h2><p class="muted">'+(d.rec ? "Nieuw record! " : "")+(d.nextDue ? "Morgen staan er "+d.nextDue+" noten en intervallen klaar om te herhalen. Zo komt alles terug net voordat je het vergeet." : "Alles wat je net goed had komt over een paar dagen terug.")+'</p><div class="btnrow" style="justify-content:center"><button type="button" class="btn" data-ov="close">Klaar</button><button type="button" class="btn ghost" data-ov="again">Nog een keer</button></div></div></div>';
+    el.innerHTML = h; return; }
+  if(OV.learn.length && OV.li < OV.learn.length){ const L = OV.learn[OV.li], q = mkQ(OV.kind==="arp" ? "arp" : "tri", OV.kind==="arp" ? {chord: OV.li ? {k:"D7", s:1, f:5} : {k:"A7", s:0, f:5}} : {mi: !!L.demo.m}), tg = ovTargets(q); q.found = tg; OV.demo = q;
+    const src = L.src[0].startsWith("http") ? L.src[0] : tlink(L.src[0], L.src[1]);
+    h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'<button type="button" class="btn ghost small" data-ov="hear">🔊 Hoor het</button></div><div class="ovside"><p class="ovk">UITLEG · '+(OV.li+1)+' VAN '+OV.learn.length+'</p><h2 class="ovh">'+esc(L.t)+'</h2><p>'+esc(L.x)+'</p><p class="srcrow"><a class="chip yt" target="_blank" rel="noopener" href="'+src+'">▶ '+esc(L.src[2])+'</a></p><button type="button" class="btn" data-ov="learnnext">Verder</button></div></div>';
+    el.innerHTML = h; return; }
+  const q = OV.q, [t1, t2] = ovPrompt(q); if(!q.t0) q.t0 = Date.now();
+  h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'</div><div class="ovside"><p class="ovk">'+(OV.kind==="rev" ? "HERHALEN" : "OEFENEN")+(OV.kind==="speed" ? " · "+OV.ok+" goed" : " · "+(OV.i+1)+" van "+tot)+'</p><h2 class="ovh">'+t1+'</h2><p class="muted">'+esc(t2)+'</p>';
+  if(q.type==="naam" && !q.res) h += '<div class="iqa snopts">'+NATS.map(o => '<button type="button" data-ova="'+o+'">'+o+'</button>').join("")+'</div>';
+  if(q.msg) h += '<p class="iqfb '+(q.msgok?'ok':'no')+'">'+esc(q.msg)+'</p>';
+  if(q.hint) h += '<p class="ovhint">💡 '+esc(ovHint(q))+'</p>';
+  h += '<div class="btnrow ovtools">'+(q.res ? '<button type="button" class="btn" data-ov="next">Volgende</button>' : '<button type="button" class="btn ghost small" data-ov="hint">💡 Hint</button><button type="button" class="btn ghost small" data-ov="show">👁 Laat zien</button>')+'<button type="button" class="btn ghost small" data-ov="hear">🔊 Hoor het</button></div></div></div>';
+  el.innerHTML = h;
+}
+function ovResolve(q, ok, msg){ q.res = ok ? "ok" : "bad"; q.msg = msg; q.msgok = ok; if(ok) OV.ok++; else OV.bad++; sfx(ok ? "good" : "bad");
+  if(q.key) srsTouch(q.key, ok); if(q.type==="naam" || q.type==="vind"){ const p = q.pos || q.ok[0]; if(p) snUpd(SPD.noot, p, Date.now()-(q.t0||Date.now()), ok), snSave(); }
+  ovDraw(); if(OV.kind==="speed") setTimeout(() => { if(OV && OV.q===q) ovNext(); }, ok ? 250 : 900); }
+document.addEventListener("click", e => {
+  const ov = e.target.closest("#drOv"); if(!ov || !OV) return;
+  const b = e.target.closest("[data-ov]"), a = e.target.closest("[data-ova]"), fb = e.target.closest("[data-fb]"), q = OV.q;
+  if(b){ const v = b.dataset.ov;
+    if(v==="close"){ ovClose(); return; } if(v==="again"){ const k = OV.kind; ovClose(); ovStart(k); return; }
+    if(v==="learnnext"){ OV.li++; ovDraw(); return; } if(v==="next"){ ovNext(); return; }
+    if(v==="hear"){ ovHear(OV.li < OV.learn.length ? OV.demo : q); return; }
+    if(v==="hint"){ q.hint = true; ovDraw(); return; }
+    if(v==="show"){ if(q.type==="tri" || q.type==="arp" || q.type==="alle"){ q.res = "bad"; OV.bad++; q.msg = "Zo ligt het. Speel het na op je gitaar."; q.msgok = false; if(q.key) srsTouch(q.key, false); ovDraw(); } else ovResolve(q, false, q.type==="naam" ? "Het is een "+q.ans+"." : q.type==="vind" ? "Hier zit de "+q.note+"." : "Hier zit de "+IVN[q.iv].toLowerCase()+"."); return; }
+    return; }
+  if(q.res) return;
+  if(a && q.type==="naam"){ const ok = a.dataset.ova===q.ans; ovResolve(q, ok, ok ? "Goed: "+q.ans+"." : "Het is een "+q.ans+", geen "+a.dataset.ova+"."); return; }
+  if(!fb) return; const p = fb.dataset.fb, [s,f] = p.split(",").map(Number), n = noteOf(s,f); hearNote(OPENM[s]+f);
+  if(q.type==="vind"){ const ok = s===q.s && n===q.note; if(!ok) q.badpos = p; ovResolve(q, ok, ok ? "Goed: fret "+f+"." : "Dat is een "+n+". De "+q.note+" zit op fret "+q.ok.map(x=>x.split(",")[1]).join(" en ")+"."); return; }
+  if(q.type==="alle"){ if(q.ok.includes(p)){ if(!q.found.includes(p)) q.found.push(p); q.badpos = null; if(q.found.length===q.ok.length){ const ok = !q.miss; ovResolve(q, ok, ok ? "Allemaal gevonden, zonder fout!" : "Allemaal gevonden ("+q.miss+" mis)."); } else { sfx("tap"); ovDraw(); } } else { q.miss = (q.miss||0)+1; q.badpos = p; q.msg = "Dat is een "+n+"."; q.msgok = false; sfx("bad"); ovDraw(); } return; }
+  if(q.type==="iv"){ const ok = OPENM[s]+f===q.tm && q.near.includes(p); if(ok) q.hit = p; else q.badpos = p; ovResolve(q, ok, ok ? "Goed!" : OPENM[s]+f===q.tm ? "Goede noot, maar zoek hem dicht bij R." : "Dat is een "+ivName(OPENM[s]+f-(OPENM[+q.pos.split(",")[0]]+(+q.pos.split(",")[1])))+"."); return; }
+  if(q.type==="tri" || q.type==="arp"){ const iv = ((OPENM[s]+f-q.root)%12+12)%12, want = q.need.map(m => (m-q.root)%12);
+    if(want.includes(iv) && ovWin(q)(p) && !q.found.some(x => { const [a2,b2] = x.split(",").map(Number); return (OPENM[a2]+b2-q.root+120)%12===iv; })){ q.found.push(p); q.badpos = null; q.msg = ""; if(q.found.length===q.need.length){ const ok = !q.miss; ovResolve(q, ok, ok ? q.name+" staat! Speel het na." : q.name+" staat ("+q.miss+" mis)."); } else { sfx("tap"); ovDraw(); } }
+    else { q.miss = (q.miss||0)+1; q.badpos = p; q.msg = want.includes(iv) ? "Goede noot, maar te ver van R. Blijf in deze positie." : "Dat is de "+(IVA[iv]||iv)+" van "+NAMES[q.root%12]+"."; q.msgok = false; sfx("bad"); ovDraw(); } }
+});
+
+/* ---- Oefenhoek en herhaal-banner ---- */
+function neckMap(){ const marks = {}; let known = 0, learn = 0; SN_POS.forEach(p => { const it = SRS["n:"+p], [s,f] = p.split(",").map(Number); if(!it) return; if(it.l>=2){ known++; marks[p] = {c:"ok2", l:noteOf(s,f)}; } else { learn++; marks[p] = {c:"ring", l:""}; } }); return {marks, known, learn}; }
+function renderOefen(){
+  const rb = $("revBanner"), due = OEF ? srsDue().length : 0;
+  if(rb) rb.innerHTML = OEF && due ? '<button type="button" class="revban" data-oef="rev"><span class="revic">↻</span><b>Herhalen</b><span>'+due+' '+(due===1?'ding':'dingen')+' klaar om te herhalen</span><i>›</i></button>' : '';
+  const el = $("oefenHoek"); if(!el) return; if(!OEF){ el.innerHTML = ""; return; }
+  const M = neckMap(), ivK = [1,2,3,4,5,6,7,8,9,10,11,12].filter(i => srsKnown("i:"+i)).length, cnt = srsKeys().length;
+  const card = (k, t, sub, prog, col, icon) => '<button type="button" class="skcard" data-oef="'+k+'" style="--skc:'+col+'"><span class="skic">'+icon+'</span><b>'+t+'</b><small>'+sub+'</small>'+(prog!=null ? '<span class="skbar"><i style="width:'+prog+'%"></i></span>' : '')+'</button>';
+  let h = '<div class="pane-head"><h1>Oefenen</h1><p>Extra herhaling op wat je al kent, los van je dagplan. Alles wat je goed hebt komt terug: morgen, over 3 dagen, over een week, over een maand. Net voordat je het zou vergeten.</p></div>';
+  h += due ? '<button type="button" class="revban" data-oef="rev"><span class="revic">↻</span><b>Herhalen</b><span>'+due+' klaar</span><i>›</i></button>' : '<p class="hint">'+(cnt ? 'Niets te herhalen op dit moment. Morgen staat er weer iets klaar.' : 'Doe een ronde Noten of Intervallen. Wat je oefent, komt daarna vanzelf terug om te herhalen.')+'</p>';
+  h += '<p class="lbl" style="margin:14px 0 8px">Een vaardigheid oefenen</p><div class="skgrid">'+
+    card("noot","Noten",M.known+" van "+SN_POS.length+" plekken gekend", Math.round(M.known/SN_POS.length*100), "var(--c-fret)", "♪")+
+    card("iv","Intervallen",ivK+" van 12 gekend", Math.round(ivK/12*100), "var(--c-iv)", "↗")+
+    card("tri","Triaden",(DRB.tri!=null?"record "+DRB.tri+"/10":"grondtoon, terts, kwint"), null, "#14b8a6", "▲")+
+    card("arp","Arpeggio's",(DRB.arp!=null?"record "+DRB.arp+"/8":"A7, D7, E7 in de blues"), null, "#a855f7", "〰")+'</div>';
+  h += '<p class="lbl" style="margin:14px 0 8px">Drills</p><div class="skgrid">'+
+    card("speed","Snelle ronde","60 seconden"+(DRB.speed?" · record "+DRB.speed:""), null, "#f59e0b", "⚡")+
+    card("alle","Vind ze allemaal","Elke C, D, E... op de hele hals", null, "#0ea5e9", "▦")+
+    '<div class="skcard byo" style="--skc:#6366f1"><span class="skic">⚙</span><b>Bouw je eigen</b><small>Kies snaren en fretten</small><div class="byos">'+[0,1,2,3,4,5].map(s => '<button type="button" class="seg1'+(BYO.strings.includes(s)?' jsel':'')+'" data-byos="'+s+'">'+["E","A","D","G","B","e"][s]+'</button>').join("")+'</div><div class="byof">Fret <input type="number" min="0" max="12" value="'+BYO.from+'" data-byof="from"> t/m <input type="number" min="0" max="12" value="'+BYO.to+'" data-byof="to"></div><div class="byos"><button type="button" class="seg1'+(BYO.mode==="naam"?' jsel':'')+'" data-byom="naam">Noem de noot</button><button type="button" class="seg1'+(BYO.mode==="vind"?' jsel':'')+'" data-byom="vind">Vind de noot</button></div><button type="button" class="btn small" data-oef="byo">Start</button></div></div>';
+  h += '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Jouw hals</h2><span class="small"><span class="dotk" style="background:var(--good)"></span> ken je · <span class="dotk ringk"></span> ben je aan het leren</span></div><p class="muted small" style="margin:4px 0 8px"><b>'+M.known+' van '+SN_POS.length+'</b> natuurlijke noten ken je (goed na minstens één herhaling). '+M.learn+' ben je aan het leren.</p><div class="fbwrap fitfb">'+fbSvg([0,1,2,3,4,5], M.marks, {ro:true})+'</div></div>';
+  h += '<p class="hint" style="margin:10px 0 0">Idee van de app FretGenius. Uitleg bij triaden en arpeggio\'s komt uit je triadenles (Learning Guitar Secrets), Andrew Clarke en JustinGuitar.</p>';
+  el.innerHTML = h;
+}
+if(OEF){
+  document.addEventListener("click", e => {
+    const o = e.target.closest("[data-oef]"); if(o){ ovStart(o.dataset.oef); return; }
+    const bs = e.target.closest("[data-byos]"); if(bs){ const s = +bs.dataset.byos; BYO.strings = BYO.strings.includes(s) ? BYO.strings.filter(x => x!==s) : BYO.strings.concat(s); try{ localStorage.setItem("bluesroad.byo", JSON.stringify(BYO)); }catch(_){} renderOefen(); return; }
+    const bm = e.target.closest("[data-byom]"); if(bm){ BYO.mode = bm.dataset.byom; try{ localStorage.setItem("bluesroad.byo", JSON.stringify(BYO)); }catch(_){} renderOefen(); }
+  });
+  document.addEventListener("change", e => { const i = e.target.closest("[data-byof]"); if(!i) return; BYO[i.dataset.byof] = Math.max(0, Math.min(12, +i.value||0)); if(BYO.from > BYO.to) [BYO.from, BYO.to] = [BYO.to, BYO.from]; try{ localStorage.setItem("bluesroad.byo", JSON.stringify(BYO)); }catch(_){} renderOefen(); });
+}
+
 /* ---------------- Bram: echte backing tracks (YouTube) ---------------- */
 // les = bij welke les deze track hoort; tip = uit de beschrijving van de track of uit de les
 const JAMB = [
@@ -4198,6 +4431,7 @@ function profilePicker(){
 })();
 /* ---------------- render ---------------- */
 function render(){
+  try{ renderOefen(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
