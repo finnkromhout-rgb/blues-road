@@ -3649,20 +3649,26 @@ const AKQ_LV = {
   1:{n:"Majeur of mineur", sub:"alleen A en Am", opts:["majeur","mineur"], q:10, need:9},
   2:{n:"Welk akkoord?", sub:"E, A, D, Em, Am, Dm", opts:["E","A","D","Em","Am","Dm"], q:10, need:8},
   3:{n:"Akkoordenreeks", sub:"4 maten uit dezelfde 6 akkoorden", opts:["E","A","D","Em","Am","Dm"], q:5, need:4},
-  4:{n:"Welke trap?", sub:"eerst het thuisakkoord (1), dan één akkoord uit dezelfde majeur-toonsoort", opts:["1","2m","3m","4","5","6m"], q:10, need:8}
+  4:{n:"Welke trap?", sub:"eerst het thuisakkoord (1), dan één akkoord uit dezelfde majeur-toonsoort", opts:["1","2m","3m","4","5","6m"], q:10, need:8},
+  5:{n:"Welke reeks?", sub:"vier akkoorden in een willekeurige toonsoort: welke bekende reeks is het?", opts:["1-5-6-4","1-6-4-5","6-4-1-5"], q:8, need:7}
 };
+// level 5: Wejam Improvisation "Once you hear music as numbers" (TLo5K1EdFmA): dezelfde reeksen in elk nummer
+const AKQ_PROG = {"1-5-6-4":[0,4,5,3], "1-6-4-5":[0,5,3,4], "6-4-1-5":[5,3,0,4]}, AKQ_SONGS = {"1-5-6-4":"Let It Be, Paparazzi", "1-6-4-5":"Earth Angel (de jaren-50-reeks)", "6-4-1-5":"Zombie"};
 // level 4: SamJam "How To Figure Out The CHORDS Of A Song by EAR" (akDqYltL5DA): basnoot, majeur/mineur, Nashville-nummers
 const AKQ_KEYS = {C:48, D:50, E:40, G:43, A:45}, AKQ_DEG = [0,2,4,5,7,9], AKQ_MIN = [false,true,true,false,false,true], NAMES12 = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
 const akqBar = (r, mi) => [r, r+7, r+12, r+(mi?15:16), r+19, r+24];
 let akq = null, akqLv = 1;
 function akqStrum(name, t, n){ const v = AKQ_V[name]; for(let k=0;k<(n||1);k++) v.forEach((m,i) => pluck(m, t + k*0.9 + i*0.022, 0.32)); }
 function akqPlay(){ if(!akq || !ensureAudio()) return; const t = AC.currentTime + 0.08, q = akq.cur;
+  if(akq.lv===5){ q.ds.forEach((d,b) => { let r = q.tonic + AKQ_DEG[d]; if(r > 51) r -= 12; const c = akqBar(r, AKQ_MIN[d]); for(let k=0;k<2;k++) c.forEach((m,i) => pluck(m, t + b*1.8 + k*0.9 + i*0.022, 0.3)); }); return; }
   if(akq.lv===4){ const h = akqBar(q.tonic,false), c = akqBar(q.root,q.mi); for(let k=0;k<2;k++) h.forEach((m,i) => pluck(m, t + k*0.9 + i*0.022, 0.3)); for(let k=0;k<3;k++) c.forEach((m,i) => pluck(m, t + 2.6 + k*0.9 + i*0.022, 0.3)); return; }
   if(akq.lv===3){ q.seq.forEach((c,b) => { for(let k=0;k<4;k++) AKQ_V[c].forEach((m,i) => pluck(m, t + b*2.4 + k*0.6 + i*0.02, 0.28)); }); }
   else { akqStrum(q.ans, t, akq.lv===2 ? 3 : 1); } }
 function akqNew(){
   const L = AKQ_LV[akq.lv];
-  if(akq.lv===4){ const ks = Object.keys(AKQ_KEYS), key = ks[Math.floor(Math.random()*ks.length)], tonic = AKQ_KEYS[key]; let d; do { d = Math.floor(Math.random()*6); } while(akq.cur && akq.cur.d===d && Math.random()<0.7);
+  if(akq.lv===5){ const ks = Object.keys(AKQ_KEYS), key = ks[Math.floor(Math.random()*ks.length)], ps = Object.keys(AKQ_PROG); let pr; do { pr = ps[Math.floor(Math.random()*3)]; } while(akq.cur && akq.cur.sol===pr && Math.random()<0.6);
+    akq.cur = {key, tonic: AKQ_KEYS[key], ds: AKQ_PROG[pr], sol: pr, ans: pr}; }
+  else if(akq.lv===4){ const ks = Object.keys(AKQ_KEYS), key = ks[Math.floor(Math.random()*ks.length)], tonic = AKQ_KEYS[key]; let d; do { d = Math.floor(Math.random()*6); } while(akq.cur && akq.cur.d===d && Math.random()<0.7);
     let root = tonic + AKQ_DEG[d]; if(root > 51) root -= 12; akq.cur = {key, tonic, d, root, mi: AKQ_MIN[d], sol: L.opts[d], name: NAMES12[root%12]+(AKQ_MIN[d]?"m":"")}; }
   else if(akq.lv===1){ const ans = Math.random()<0.5 ? "A" : "Am"; akq.cur = {ans, sol: ans==="A" ? "majeur" : "mineur"}; }
   else if(akq.lv===2){ let ans; do { ans = L.opts[Math.floor(Math.random()*6)]; } while(akq.cur && akq.cur.ans===ans && Math.random()<0.7); akq.cur = {ans, sol: ans}; }
@@ -3677,14 +3683,14 @@ function akqAnswer(v){
   if(akq.ok){ akq.good++; sfx("good"); } else sfx("bad");
   renderAkq();
 }
-function akqNext(){ akq.i++; const L = AKQ_LV[akq.lv]; if(akq.i >= L.q){ const g = akq.good; saveResult("akq", akq.lv, g); addXp(5, "Akkoorden herkennen: "+g+"/"+L.q); if(g >= L.need && akq.lv < 4 && !akqOpen(akq.lv+1)) toast("Level "+(akq.lv+1)+" is open!"); akq.done = true; renderAkq(); return; } akqNew(); }
+function akqNext(){ akq.i++; const L = AKQ_LV[akq.lv]; if(akq.i >= L.q){ const g = akq.good; saveResult("akq", akq.lv, g); addXp(5, "Akkoorden herkennen: "+g+"/"+L.q); if(g >= L.need && akq.lv < 5 && !akqOpen(akq.lv+1)) toast("Level "+(akq.lv+1)+" is open!"); akq.done = true; renderAkq(); return; } akqNew(); }
 function akqBest(lv){ const r = results("akq:"+lv+":"); return r.length ? Math.max(...r.map(x=>x.v)) : null; }
 function akqOpen(lv){ return lv===1 || (akqBest(lv-1)||0) >= AKQ_LV[lv-1].need; }
 function renderAkq(){
   const el = $("akqBody"); if(!el) return;
   $("akqLv").innerHTML = Object.entries(AKQ_LV).map(([k,L]) => akqOpen(+k) ? '<button type="button" data-akl="'+k+'" aria-pressed="'+(+k===akqLv)+'">'+k+'. '+L.n+'</button>' : '<button type="button" disabled title="Haal eerst het level ervoor">'+LOCKQ+k+'. '+L.n+'</button>').join("");
   const L = AKQ_LV[akqLv], best = akqBest(akqLv);
-  $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>'+(akqLv===4 ? '<p class="hint" style="margin:0 0 6px">Zo doet SamJam het: zoek de basnoot (lage E-snaar), en omdat je de toonsoort weet, weet je meteen majeur of mineur: 1, 4 en 5 zijn majeur, 2, 3 en 6 mineur. Het nummer is gewoon de trap van de toonladder, net als bij je intervallen.</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","0:45")+'">▶ SamJam: basnoten zoeken (0:45)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","4:04")+'">▶ Akkoorden van de toonsoort (4:04)</a></p>' : '');
+  $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>'+(akqLv===5 ? '<p class="hint" style="margin:0 0 6px">Wejam: luister naar de karakters, niet naar de letters. <b>1</b> = thuis, rust, helder. <b>5</b> = een uitbarsting van energie, wil terug naar huis. <b>6</b> = mineur, serieus, wat somber. <b>4</b> = weg van huis, zwevend, een zachte terugweg. Dezelfde reeks klinkt in elke toonsoort hetzelfde; wie dit goed kan rekent niet, maar denkt: "dit ken ik, dit is Zombie: 6-4-1-5".</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("TLo5K1EdFmA","8:09")+'">▶ Wejam: de karakters (8:09)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("TLo5K1EdFmA","16:34")+'">▶ 10 minuten per dag (16:34)</a></p>' : '')+(akqLv===4 ? '<p class="hint" style="margin:0 0 6px">Zo doet SamJam het: zoek de basnoot (lage E-snaar), en omdat je de toonsoort weet, weet je meteen majeur of mineur: 1, 4 en 5 zijn majeur, 2, 3 en 6 mineur. Het nummer is gewoon de trap van de toonladder, net als bij je intervallen. Wejam: noem een melodienoot ook naar de toonsoort, niet naar het akkoord eronder.</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","0:45")+'">▶ SamJam: basnoten zoeken (0:45)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","4:04")+'">▶ Akkoorden van de toonsoort (4:04)</a></p>' : '');
   if(!akq){ el.innerHTML = ''; return; }
   if(akq.done){ el.innerHTML = '<p class="big" style="margin:8px 0"><b>'+akq.good+'/'+AKQ_LV[akq.lv].q+'</b> '+(akq.good>=AKQ_LV[akq.lv].need?'Doel gehaald!':'Nog eens? Het wordt elke keer makkelijker.')+'</p>'; return; }
   const Q = AKQ_LV[akq.lv];
@@ -3692,7 +3698,7 @@ function renderAkq(){
   if(akq.lv===3){ h += '<p style="margin:6px 0">Maat '+Math.min(4, akq.cur.pick.length+1)+' van 4: '+akq.cur.pick.map(c=>'<b>'+c+'</b>').join(" → ")+(akq.cur.pick.length && !akq.answered ? ' <button class="btn small ghost" type="button" data-akundo>↶ Wis laatste</button>' : '')+'</p>'; }
   h += '<div class="akopts">'+Q.opts.map(o => { let c = ""; if(akq.answered && akq.lv!==3){ if(o===akq.cur.sol) c = " ok"; else if(o===akq.pick) c = " bad"; } return '<button class="btn small'+c+'" type="button" data-aka="'+o+'"'+(akq.answered?' disabled':'')+'>'+o+'</button>'; }).join("")+'</div>';
   if(akq.answered){
-    const sol = akq.lv===4 ? akq.cur.sol+' = '+akq.cur.name+' in '+akq.cur.key+' majeur' : akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
+    const sol = akq.lv===5 ? akq.cur.sol+' in '+akq.cur.key+': '+akq.cur.ds.map(d => { let r = akq.cur.tonic+AKQ_DEG[d]; return NAMES12[r%12]+(AKQ_MIN[d]?'m':''); }).join(' ')+' · klinkt als '+AKQ_SONGS[akq.cur.sol] : akq.lv===4 ? akq.cur.sol+' = '+akq.cur.name+' in '+akq.cur.key+' majeur' : akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
     if(akq.lv===4){ const tf = akq.cur.tonic-40, bf = akq.cur.root-40, mk = {}; mk["0,"+tf] = {c:"base", l:"1"}; if(bf!==tf) mk["0,"+bf] = {c:"ok", l:akq.cur.sol.replace("m","")}; h += '<p class="hint" style="margin:8px 0 2px">Basnoten op de lage E-snaar: de 1 ('+akq.cur.key+', fret '+tf+') en dit akkoord ('+NAMES12[akq.cur.root%12]+', fret '+bf+'). Speel ze mee.</p><div class="fbwrap fitfb">'+fbSvg([0], mk, {ro:true})+'</div>'; }
     h += '<p style="margin:8px 0">'+(akq.ok?'<b style="color:var(--good)">Goed!</b>':'<b style="color:#e5484d">Niet goed.</b>')+' Het was: <b>'+sol+'</b>. Pak je gitaar en speel het mee om het te horen.</p><div class="btnrow"><button class="btn small" type="button" data-aknext>Volgende</button></div>';
   }
