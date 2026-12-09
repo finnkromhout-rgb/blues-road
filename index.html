@@ -678,7 +678,7 @@ label.ed.cur{background:var(--c-ear-s)}
 .jamin > .sh h2{display:none}
 .jamin > .sh{justify-content:flex-end!important}
 .vidlist{display:grid;gap:12px;margin-top:12px}
-.vidit{border:1px solid var(--line, #e5ddd0);border-radius:12px;padding:8px;background:var(--card, #fff)}
+.vidit{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface)}
 .vidit video{width:100%;max-height:60vh;border-radius:8px;background:#000;display:block}
 .vidit .vm{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .vidcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -708,11 +708,11 @@ body.ovopen{overflow:hidden}
 .revban{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;background:#5b54e8;color:#fff;padding:14px 16px;font:inherit;cursor:pointer;margin:12px 0 4px;box-shadow:0 4px 0 #4038c4;text-align:left}
 .revban b{font-size:1.15rem}.revban span{opacity:.9;flex:1}.revban i{font-style:normal;font-size:1.5rem}.revic{background:rgba(255,255,255,.2);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:1.2rem;flex:0 0 auto;opacity:1!important}
 .skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.skcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line,#e5e7eb);border-radius:16px;background:var(--card,#fff);padding:12px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line,#e5e7eb)}
+.skcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:12px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .skcard b{font-size:1.05rem}.skcard small{color:var(--muted,#6b7280)}
 .skic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--skc) 16%,transparent);color:var(--skc);font-weight:900}
 .skbar{width:100%;height:6px;border-radius:4px;background:rgba(127,127,127,.15);overflow:hidden;margin-top:4px}.skbar i{display:block;height:100%;background:var(--skc)}
-.skcard.byo{cursor:default;grid-column:span 2}.byos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.byof{font-size:.9rem}.byof input{width:3.2em;font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line,#ddd)}
+.skcard.byo{cursor:default;grid-column:span 2}.byos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.byof{font-size:.9rem}.byof input{width:3.2em;font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line)}
 .fbm.ring{fill:transparent;stroke:#5b54e8;stroke-width:2.5}.fbm.ok2{fill:#2e9a5a}
 .dotk.ringk{background:transparent;border:2px solid #5b54e8}
 .blk.shut > .bb{display:none}
@@ -722,10 +722,12 @@ body.ovopen{overflow:hidden}
 .blk.shut > .bh h2::after{content:"▸"}
 .revcard{margin:0 0 12px}.revcard .revban{margin:0 0 8px}
 .neckdet summary{cursor:pointer;font-size:.95rem;padding:4px 0}
-.jamdet{margin:16px 0 0;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--card,#fff);padding:12px 14px}
+.jamdet{margin:16px 0 0;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);padding:14px 18px;color:var(--ink)}
 .jamdet > summary{cursor:pointer;font-size:1.05rem;padding:4px 0}
 .jamdet[open] > summary{margin-bottom:10px}
 .jamdet .card{box-shadow:none;border:0;padding:0;margin:0 0 14px}
+.elsteps .chip{white-space:normal;max-width:100%}
+.elsteps{padding-left:18px}
 </style>
 </head>
 <body>
