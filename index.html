@@ -715,6 +715,17 @@ body.ovopen{overflow:hidden}
 .skcard.byo{cursor:default;grid-column:span 2}.byos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.byof{font-size:.9rem}.byof input{width:3.2em;font:inherit;padding:2px 4px;border-radius:6px;border:1px solid var(--line,#ddd)}
 .fbm.ring{fill:transparent;stroke:#5b54e8;stroke-width:2.5}.fbm.ok2{fill:#2e9a5a}
 .dotk.ringk{background:transparent;border:2px solid #5b54e8}
+.blk.shut > .bb{display:none}
+.blk > .bh{cursor:pointer;position:relative}
+.blk.shut > .bh{opacity:.92}
+.blk > .bh h2::after{content:"▾";margin-left:6px;font-size:.8em;color:var(--muted)}
+.blk.shut > .bh h2::after{content:"▸"}
+.revcard{margin:0 0 12px}.revcard .revban{margin:0 0 8px}
+.neckdet summary{cursor:pointer;font-size:.95rem;padding:4px 0}
+.jamdet{margin:16px 0 0;border:1px solid var(--line,#e5e7eb);border-radius:18px;background:var(--card,#fff);padding:12px 14px}
+.jamdet > summary{cursor:pointer;font-size:1.05rem;padding:4px 0}
+.jamdet[open] > summary{margin-bottom:10px}
+.jamdet .card{box-shadow:none;border:0;padding:0;margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -769,7 +780,7 @@ body.ovopen{overflow:hidden}
     <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Leaderboard</span><i class="tdot" id="samenDot" hidden></i></button>
     <button type="button" role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="3"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01"/></svg>Setup</button>
     <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
-    <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oefenen</button>
+    <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oor</button>
     <button type="button" role="tab" data-tab="meer" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Meer</button>
   </div>
 </nav>
@@ -781,7 +792,7 @@ body.ovopen{overflow:hidden}
   <div class="pane-head">
     <p class="kicker" id="todayDate"></p>
     <h1>Je oefening van vandaag</h1>
-    <p>Vier blokken, van boven naar beneden. Samen ongeveer 30 minuten; heb je maar 10 minuten, doe dan blok 1 en 2. Vink een blok af als je het gedaan hebt. Je gaat pas door naar iets nieuws als je op "Gelukt" of "Ik kan dit" drukt; wat vandaag niet lukt, staat morgen gewoon weer klaar.</p>
+    <p>Doe de blokken van boven naar beneden. Het blok dat aan de beurt is staat open; tik op een titel om een ander blok te openen.</p>
     <div class="goalcard">
       <div class="ring" id="goalRing"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="rb"/><circle cx="32" cy="32" r="27" class="rf" id="goalArc"/></svg><div class="rt"><b class="num" id="goalXp">0</b><small id="goalOf">/ 40 XP</small></div></div>
       <div class="gtxt"><p class="kicker" style="margin:0">Dagdoel</p><p class="gmsg" id="goalMsg">Verdien 40 XP vandaag.</p><div class="daysum"><span class="pill"><span class="dots" id="dayDots"></span><span id="dayCount">0 van 4 blokken</span></span></div></div>
@@ -791,7 +802,6 @@ body.ovopen{overflow:hidden}
     <div id="jmini"></div>
     <div id="coach"></div>
   </div>
-  <div id="revBanner"></div>
 
   <nav class="jump" id="jumpBar" aria-label="Snel naar onderdeel">
     <button type="button" class="c-ear" data-jump="b-ear"><b>1</b>Oor</button>
@@ -883,9 +893,9 @@ body.ovopen{overflow:hidden}
 
     <!-- 3 fretboard -->
     <article class="blk c-fret" id="b-fret">
-      <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 3 min</p><h2 id="fretTitle">Fretboard</h2></div>
+      <div class="bh"><span class="bn">3</span><div class="bt"><p class="bk">Fretboard · ± 5 min</p><h2 id="fretTitle">Fretboard</h2></div>
         <button type="button" class="daychk" data-day="fret" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
-      <div class="bb"><div class="btnrow" style="margin:0 0 6px"><button class="btn small" type="button" data-listen="1" aria-pressed="false"><i class="mdot" style="background:var(--muted);animation:none"></i> Meeluisteren: uit</button><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><p class="drhear" id="micLive" hidden></p><p class="hint" style="margin:0 0 8px">Met gitaar? Zet <b>Meeluisteren</b> aan: bij de oefeningen en de quizzen van dit blok (Hals) speel je de noot gewoon, de app hoort of hij goed is. Bij de intervallen luistert hij niet mee.</p><div id="tFret"></div></div>
+      <div class="bb"><div id="revBox"></div><div class="btnrow" style="margin:0 0 6px"><button class="btn small" type="button" data-listen="1" aria-pressed="false"><i class="mdot" style="background:var(--muted);animation:none"></i> Meeluisteren: uit</button><button class="btn small ghost" type="button" data-tuner="1"><svg class="sic st" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Stemapparaat</button></div><p class="drhear" id="micLive" hidden></p><p class="hint" style="margin:0 0 8px">Met gitaar? Zet <b>Meeluisteren</b> aan: bij de oefeningen en de quizzen van dit blok (Hals) speel je de noot gewoon, de app hoort of hij goed is. Bij de intervallen luistert hij niet mee.</p><div id="tFret"></div></div>
     </article>
 
     <!-- 4 les -->
@@ -900,8 +910,10 @@ body.ovopen{overflow:hidden}
       <div class="bb"><div id="tTech"></div></div>
     </article>
   </div>
+  <details class="jamdet" id="jamDet" hidden><summary><b>Jammen</b> <span class="muted">· extra, als je tijd over hebt: improviseer over een backing track</span></summary>
   <div id="jamReal"></div>
   <div id="jamBox"></div>
+  </details>
   <div id="vidBox"></div>
 </section>
 
@@ -958,8 +970,7 @@ body.ovopen{overflow:hidden}
 
 <!-- ===================== OORTRAINING ===================== -->
 <section id="p-oor" role="tabpanel" hidden>
-  <div id="oefenHoek"></div>
-  <div class="pane-head" style="margin-top:22px">
+  <div class="pane-head">
     <h1>Oortraining: alle lijsten</h1>
     <p>Je oefent dit elke dag via Vandaag. Hier zie je de hele route en kun je zelf iets afvinken of terugzetten.</p>
   </div>
@@ -3600,9 +3611,10 @@ function jamFret(){
   return fbSvg([0,1,2,3,4,5], marks, {ro:true, F});
 }
 function renderJam(){
+  const jd = $("jamDet"); if(jd) jd.hidden = IS_J || IS_B || !jamOpen();
   const jr = $("jamReal"); if(jr){ if(!IS_J && !IS_B && jamOpen()) renderJamB(jr); else { jr.innerHTML = ""; jr.dataset.sel = ""; } }
   ["jamBox","jamBoxMeer","jamBoxB"].forEach(id => { const el = $(id); if(!el) return;
-    if(IS_J || (IS_B ? id!=="jamBoxB" : id==="jamBoxB")){ el.innerHTML = ""; return; }
+    if(IS_J || (IS_B ? id!=="jamBoxB" : (id==="jamBoxB" || id==="jamBoxMeer"))){ el.innerHTML = ""; return; }
     if(IS_B){ renderJamB(el); return; }
     if(!jamOpen()){ el.innerHTML = id==="jamBoxMeer" ? '<div class="card"><h2>Jammen</h2><p class="muted" style="margin:4px 0 0">Een blues-backing track met je toonladder op de hals, om lekker te improviseren. Opent zodra je bij de les <b>A mineur pentatonisch, patroon 1</b> bent: dan kun je je nieuwe toonladder meteen gebruiken.</p></div>' : ''; return; }
     const boxOpen = (k,b) => IS_B || k==='p1' || isDone(b.les), unlocked = Object.entries(JAM_BOX).filter(([k,b]) => boxOpen(k,b));
@@ -3906,7 +3918,7 @@ function trHtml(key, compact){
   if(compact) h += '<details class="trall"><summary>Hele stappenplan bekijken</summary>'+T.steps.map((s,i)=>'<div class="trmini '+(i<ci?'done':i===ci?'cur':'')+'">'+(i<ci?'✓ ':'')+esc(s.t)+(i<ci?' <button type="button" class="linkbtn small" data-trundo="'+s.id+'">terugzetten</button>':'')+'</div>').join("")+'</details>';
   return h;
 }
-document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
+document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el && el.classList.contains("blk")){ blkOpen[el.id] = true; el.classList.remove("shut"); } if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
 if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : IS_B ? ["b-jam","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-tqstart]"); if(ts){ if(drMic && !fretMicOff) drMicEnsure(); const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
@@ -4187,7 +4199,7 @@ function ovNext(){ if(!OV) return; if(OV.kind==="speed"){ OV.qs = [mkQ("naam", {
 function ovFinish(){ if(!OV) return; if(OV.tick) clearInterval(OV.tick); const k = OV.kind, ok = OV.ok, tot = k==="speed" ? ok+OV.bad : OV.qs.length;
   const prev = DRB[k]||0; if(ok > prev){ DRB[k] = ok; drbSave(); }
   saveResult("oef", k, ok); addXp(Math.max(2, Math.min(10, Math.round(ok/2))), KIND_T[k]+": +"+Math.max(2, Math.min(10, Math.round(ok/2)))+" XP");
-  if(k==="noot" || k==="vind" || k==="alle" || k==="byo" || k==="speed") autoDay("fret", "oefenhoek gedaan."); if(k==="iv" || k==="tri" || k==="arp") autoDay("iv", "oefenhoek gedaan.");
+
   const nextDue = srsKeys().filter(x => SRS[x].d <= Date.now()+DAYMS).length;
   OV.done = {k, ok, tot, rec: ok > prev && prev>0, nextDue}; ovDraw(); }
 
@@ -4272,25 +4284,10 @@ document.addEventListener("click", e => {
 /* ---- Oefenhoek en herhaal-banner ---- */
 function neckMap(){ const marks = {}; let known = 0, learn = 0; SN_POS.forEach(p => { const it = SRS["n:"+p], [s,f] = p.split(",").map(Number); if(!it) return; if(it.l>=2){ known++; marks[p] = {c:"ok2", l:noteOf(s,f)}; } else { learn++; marks[p] = {c:"ring", l:""}; } }); return {marks, known, learn}; }
 function renderOefen(){
-  const rb = $("revBanner"), due = OEF ? srsDue().length : 0;
-  if(rb) rb.innerHTML = OEF && due ? '<button type="button" class="revban" data-oef="rev"><span class="revic">↻</span><b>Herhalen</b><span>'+due+' '+(due===1?'ding':'dingen')+' klaar om te herhalen</span><i>›</i></button>' : '';
-  const el = $("oefenHoek"); if(!el) return; if(!OEF){ el.innerHTML = ""; return; }
-  const M = neckMap(), ivK = [1,2,3,4,5,6,7,8,9,10,11,12].filter(i => srsKnown("i:"+i)).length, cnt = srsKeys().length;
-  const card = (k, t, sub, prog, col, icon) => '<button type="button" class="skcard" data-oef="'+k+'" style="--skc:'+col+'"><span class="skic">'+icon+'</span><b>'+t+'</b><small>'+sub+'</small>'+(prog!=null ? '<span class="skbar"><i style="width:'+prog+'%"></i></span>' : '')+'</button>';
-  let h = '<div class="pane-head"><h1>Oefenen</h1><p>Extra herhaling op wat je al kent, los van je dagplan. Alles wat je goed hebt komt terug: morgen, over 3 dagen, over een week, over een maand. Net voordat je het zou vergeten.</p></div>';
-  h += due ? '<button type="button" class="revban" data-oef="rev"><span class="revic">↻</span><b>Herhalen</b><span>'+due+' klaar</span><i>›</i></button>' : '<p class="hint">'+(cnt ? 'Niets te herhalen op dit moment. Morgen staat er weer iets klaar.' : 'Doe een ronde Noten of Intervallen. Wat je oefent, komt daarna vanzelf terug om te herhalen.')+'</p>';
-  h += '<p class="lbl" style="margin:14px 0 8px">Een vaardigheid oefenen</p><div class="skgrid">'+
-    card("noot","Noten",M.known+" van "+SN_POS.length+" plekken gekend", Math.round(M.known/SN_POS.length*100), "var(--c-fret)", "♪")+
-    card("iv","Intervallen",ivK+" van 12 gekend", Math.round(ivK/12*100), "var(--c-iv)", "↗")+
-    card("tri","Triaden",(DRB.tri!=null?"record "+DRB.tri+"/10":"grondtoon, terts, kwint"), null, "#14b8a6", "▲")+
-    card("arp","Arpeggio's",(DRB.arp!=null?"record "+DRB.arp+"/8":"A7, D7, E7 in de blues"), null, "#a855f7", "〰")+'</div>';
-  h += '<p class="lbl" style="margin:14px 0 8px">Drills</p><div class="skgrid">'+
-    card("speed","Snelle ronde","60 seconden"+(DRB.speed?" · record "+DRB.speed:""), null, "#f59e0b", "⚡")+
-    card("alle","Vind ze allemaal","Elke C, D, E... op de hele hals", null, "#0ea5e9", "▦")+
-    '<div class="skcard byo" style="--skc:#6366f1"><span class="skic">⚙</span><b>Bouw je eigen</b><small>Kies snaren en fretten</small><div class="byos">'+[0,1,2,3,4,5].map(s => '<button type="button" class="seg1'+(BYO.strings.includes(s)?' jsel':'')+'" data-byos="'+s+'">'+["E","A","D","G","B","e"][s]+'</button>').join("")+'</div><div class="byof">Fret <input type="number" min="0" max="12" value="'+BYO.from+'" data-byof="from"> t/m <input type="number" min="0" max="12" value="'+BYO.to+'" data-byof="to"></div><div class="byos"><button type="button" class="seg1'+(BYO.mode==="naam"?' jsel':'')+'" data-byom="naam">Noem de noot</button><button type="button" class="seg1'+(BYO.mode==="vind"?' jsel':'')+'" data-byom="vind">Vind de noot</button></div><button type="button" class="btn small" data-oef="byo">Start</button></div></div>';
-  h += '<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">Jouw hals</h2><span class="small"><span class="dotk" style="background:var(--good)"></span> ken je · <span class="dotk ringk"></span> ben je aan het leren</span></div><p class="muted small" style="margin:4px 0 8px"><b>'+M.known+' van '+SN_POS.length+'</b> natuurlijke noten ken je (goed na minstens één herhaling). '+M.learn+' ben je aan het leren.</p><div class="fbwrap fitfb">'+fbSvg([0,1,2,3,4,5], M.marks, {ro:true})+'</div></div>';
-  h += '<p class="hint" style="margin:10px 0 0">Idee van de app FretGenius. Uitleg bij triaden en arpeggio\'s komt uit je triadenles (Learning Guitar Secrets), Andrew Clarke en JustinGuitar.</p>';
-  el.innerHTML = h;
+  const el = $("revBox"); if(!el) return; if(!OEF){ el.innerHTML = ""; return; }
+  const due = srsDue().length, M = neckMap(), cnt = srsKeys().length;
+  el.innerHTML = '<div class="revcard">'+(due ? '<button type="button" class="revban" data-oef="rev"><span class="revic">↻</span><b>Eerst herhalen</b><span>'+due+' noten en intervallen · 2 min</span><i>›</i></button>' : '<p class="hint" style="margin:0">'+(cnt ? '✓ Herhalen gedaan. Morgen komt er weer iets terug.' : 'Wat je hieronder en bij Intervallen oefent, komt vanzelf terug om te herhalen: morgen, over 3 dagen, een week, een maand.')+'</p>')+
+    (cnt ? '<details class="neckdet"><summary>Jouw hals: <b>'+M.known+' van '+SN_POS.length+'</b> noten ken je</summary><div class="fbwrap fitfb">'+fbSvg([0,1,2,3,4,5], M.marks, {ro:true})+'</div><p class="small muted" style="margin:4px 0 0"><span class="dotk" style="background:var(--good)"></span> ken je (ook na een herhaling goed) · <span class="dotk ringk"></span> ben je aan het leren</p></details>' : '')+'</div>';
 }
 if(OEF){
   document.addEventListener("click", e => {
@@ -4430,8 +4427,16 @@ function profilePicker(){
   if(NEEDPICK) setTimeout(profilePicker, 400);
 })();
 /* ---------------- render ---------------- */
+const blkOpen = {};
+function blkAccordion(){
+  const vis = [...document.querySelectorAll(".blocks > .blk")].filter(b => !b.hidden), key = b => b.id.slice(2), td = today();
+  const firstOpen = vis.find(b => !isDone(dayId(td, key(b))));
+  vis.forEach(b => { const o = blkOpen[b.id]!=null ? blkOpen[b.id] : b===firstOpen; b.classList.toggle("shut", !o); });
+}
+document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh"); if(!h || e.target.closest("button,a,input,label")) return; const b = h.parentElement; blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
+  setTimeout(() => { try{ blkAccordion(); }catch(e){} }, 0);
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
