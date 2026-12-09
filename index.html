@@ -728,6 +728,9 @@ body.ovopen{overflow:hidden}
 .jamdet .card{box-shadow:none;border:0;padding:0;margin:0 0 14px}
 .elsteps .chip{white-space:normal;max-width:100%}
 .elsteps{padding-left:18px}
+.catchup{border:1.5px solid #e0a434;background:color-mix(in srgb,#e0a434 12%,var(--surface));border-radius:16px;padding:12px 14px;margin:0 0 12px;color:var(--ink)}
+.catchup p{margin:4px 0 8px;font-size:.93rem}
+.blk.locked > .bh{opacity:.55}
 </style>
 </head>
 <body>
@@ -813,6 +816,7 @@ body.ovopen{overflow:hidden}
     <button type="button" class="c-ear" data-jump="b-jam" hidden><b>1</b>Jam</button>
     <button type="button" class="c-tech" data-jump="b-tech"><b>4</b>Les</button>
   </nav>
+  <div id="catchUp"></div>
   <div class="blocks">
     <!-- Bram: jam als blok 1 -->
     <article class="blk c-ear" id="b-jam" hidden>
@@ -3928,7 +3932,7 @@ function trHtml(key, compact){
   if(compact) h += '<details class="trall"><summary>Hele stappenplan bekijken</summary>'+T.steps.map((s,i)=>'<div class="trmini '+(i<ci?'done':i===ci?'cur':'')+'">'+(i<ci?'✓ ':'')+esc(s.t)+(i<ci?' <button type="button" class="linkbtn small" data-trundo="'+s.id+'">terugzetten</button>':'')+'</div>').join("")+'</details>';
   return h;
 }
-document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el && el.classList.contains("blk")){ blkOpen[el.id] = true; el.classList.remove("shut"); } if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
+document.addEventListener("click", e => { const j = e.target.closest("[data-jump]"); if(!j) return; const el = $(j.dataset.jump); if(el && el.classList.contains("blk") && !el.classList.contains("locked")){ blkOpen[el.id] = true; el.classList.remove("shut"); } if(el) el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); sfx("tap"); });
 if("IntersectionObserver" in window){ const seen = {}; const io = new IntersectionObserver(es => { es.forEach(x => seen[x.target.id] = x.isIntersecting ? x.intersectionRect.height : 0); let best = null, h = 0; for(const k in seen) if(seen[k] > h){ h = seen[k]; best = k; } document.querySelectorAll("[data-jump]").forEach(b => b.classList.toggle("jon", b.dataset.jump===best)); }, {threshold:[0,0.1,0.25,0.5,0.75,1]}); setTimeout(() => (IS_J ? ["b-wis","b-tech"] : IS_B ? ["b-jam","b-tech"] : ["b-ear","b-iv","b-fret","b-tech"]).forEach(id => { const el = $(id); if(el) io.observe(el); }), 0); }
 document.addEventListener("click", e => {
   const ts = e.target.closest("[data-tqstart]"); if(ts){ if(drMic && !fretMicOff) drMicEnsure(); const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===ts.dataset.tqstart); tqNew(step, ts.dataset.gtr); sfx("tap"); return; }
@@ -4472,15 +4476,35 @@ function profilePicker(){
 })();
 /* ---------------- render ---------------- */
 const blkOpen = {};
-function blkAccordion(){
-  const vis = [...document.querySelectorAll(".blocks > .blk")].filter(b => !b.hidden), key = b => b.id.slice(2), td = today();
-  const firstOpen = vis.find(b => !isDone(dayId(td, key(b))));
-  vis.forEach(b => { const o = blkOpen[b.id]!=null ? blkOpen[b.id] : b===firstOpen; b.classList.toggle("shut", !o); });
+/* ---- inhalen: blokken die je een paar dagen hebt overgeslagen gaan voor ---- */
+const BLK_NAME = IS_J ? {wis:"Wissels", tech:"Les"} : IS_B ? {jam:"Jam", tech:"Les"} : {ear:"Oor", iv:"Intervallen", fret:"Hals", tech:"Les"};
+function blkGap(k){ const d = parseDay(today()); for(let n=1;n<=14;n++){ d.setDate(d.getDate()-1); if(isDone(dayId(dkey(d), k))) return n-1; } return 14; }
+function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k] = blkGap(k));
+  const activeDays = Math.min(...DAYK.map(k => gaps[k]));            // hoeveel dagen geleden deed je überhaupt iets
+  if(activeDays > 0) return {need:[], lock:[], gaps};                 // was je weg: geen straf, gewoon opnieuw beginnen
+  const need = DAYK.filter(k => gaps[k] >= 2 && !isDone(dayId(td, k)));  // 2+ dagen overgeslagen terwijl je wel oefende
+  const lock = need.length ? DAYK.filter(k => gaps[k] === 0 && !need.includes(k) && !isDone(dayId(td, k))) : [];
+  let ovr = false; try{ ovr = localStorage.getItem("bluesroad.ovr."+PROFILE)===td; }catch(e){}
+  return {need, lock: ovr ? [] : lock, gaps, ovr}; }
+const andJoin = a => a.length>1 ? a.slice(0,-1).join(", ")+" en "+a[a.length-1] : (a[0]||"");
+function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = catchUpInfo(), nm = k => (DAYK.indexOf(k)+1)+" ("+BLK_NAME[k]+")";
+  if(!C.need.length){ el.innerHTML = ""; return; }
+  const list = C.need.map(nm), lst = list.length>1 ? list.slice(0,-1).join(", ")+" en "+list.slice(-1) : list[0], maxGap = Math.max(...C.need.map(k => C.gaps[k]));
+  el.innerHTML = '<div class="catchup"><b>Eerst inhalen: blok '+esc(lst)+'</b><p>Die heb je '+maxGap+' dagen overgeslagen, terwijl je wel oefende. Doe '+(C.need.length>1?'ze':'hem')+' vandaag eerst'+(C.lock.length ? '; blok '+andJoin(C.lock.map(k => DAYK.indexOf(k)+1))+' gaat daarna weer open' : '')+'. Zo blijft alles in balans.</p>'+(C.lock.length ? '<button type="button" class="btn ghost small" data-ovr="1">Weinig tijd? Toch alles openzetten</button>' : '')+'</div>';
+  document.querySelectorAll(".blocks > .blk").forEach(b => { const k = b.id.slice(2), lk = C.lock.includes(k); b.classList.toggle("locked", lk); const bk = b.querySelector(".bk"); if(bk){ const t = bk.dataset.orig || bk.textContent; bk.dataset.orig = t; bk.textContent = lk ? "🔒 eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1)) : C.need.includes(k) ? "⏳ inhalen · "+t : t; } });
 }
-document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh"); if(!h || e.target.closest("button,a,input,label")) return; const b = h.parentElement; blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
+document.addEventListener("click", e => { if(!e.target.closest("[data-ovr]")) return; try{ localStorage.setItem("bluesroad.ovr."+PROFILE, today()); }catch(_){} toast("Alles staat open. Morgen gaan de overgeslagen blokken weer voor."); render(); });
+function blkAccordion(){
+  const vis = [...document.querySelectorAll(".blocks > .blk")].filter(b => !b.hidden), key = b => b.id.slice(2), td = today(), C = catchUpInfo();
+  const firstOpen = vis.find(b => C.need.includes(key(b))) || vis.find(b => !isDone(dayId(td, key(b))) && !C.lock.includes(key(b)));
+  vis.forEach(b => { const lk = C.lock.includes(key(b)), o = !lk && (blkOpen[b.id]!=null ? blkOpen[b.id] : b===firstOpen); b.classList.toggle("shut", !o); });
+}
+document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh"); if(!h || e.target.closest("button,a,input,label")) return; const b = h.parentElement;
+  if(b.classList.contains("locked")){ const C = catchUpInfo(); toast("Eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1))+". Of tik bovenaan op 'Toch alles openzetten'."); return; }
+  blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
-  setTimeout(() => { try{ blkAccordion(); }catch(e){} }, 0);
+  setTimeout(() => { try{ renderCatchUp(); blkAccordion(); }catch(e){ console.error(e); } }, 0);
   try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);

@@ -1,5 +1,5 @@
 /* Blues Road service worker: offline, updates en meldingen. */
-const VERSION = "br-91";
+const VERSION = "br-92";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png", "./icons/bo-192.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -103,6 +103,11 @@ function compose(slot, state){
   const dagen = n => n + (n === 1 ? " dag" : " dagen");
   // Bo, je coach: een oude bluesman, warm en een tikje droog.
   const today = amsDate(new Date()), blocks = ["ear","iv","fret","tech"].filter(k => { const r = (state.done||{})["day:"+today+":"+k]; return r && r.on; }), guitar = blocks.some(k => k!=="iv");
+  // Inhalen: blokken die je 2+ dagen oversloeg terwijl je wel oefende (zelfde regel als in de app)
+  { const D = state.done||{}, has = (d,k) => { const r = D["day:"+d+":"+k]; return r && r.on; }, gap = k => { for(let n=1;n<=14;n++){ if(has(amsDate(new Date(Date.now()-n*86400000)), k)) return n-1; } return 14; };
+    const K = ["ear","iv","fret","tech"], NM = {ear:"1 (Oor)", iv:"2 (Intervallen)", fret:"3 (Hals)", tech:"4 (Les)"}, g = {}; K.forEach(k => g[k] = gap(k));
+    const need = Math.min(...K.map(k => g[k])) === 0 ? K.filter(k => g[k] >= 2 && !blocks.includes(k)) : [];
+    if(need.length && slot !== "laat"){ const l = need.map(k => NM[k]); return {title: "Bo: eerst even inhalen", body: "Blok " + (l.length > 1 ? l.slice(0,-1).join(", ") + " en " + l.slice(-1) : l[0]) + " heb je " + Math.max(...need.map(k => g[k])) + " dagen laten liggen. Begin vandaag daarmee, daarna de rest."}; } }
   if(td >= GOAL && blocks.length < 3){
     return {title: "Bo: XP binnen, gitaar nog niet", body: guitar
       ? "Je XP-doel is binnen. Nog " + (3 - blocks.length) + " blok" + (3 - blocks.length > 1 ? "ken" : "") + " en je dag is echt compleet."
