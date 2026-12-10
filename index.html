@@ -731,6 +731,9 @@ body.ovopen{overflow:hidden}
 .catchup{border:1.5px solid #e0a434;background:color-mix(in srgb,#e0a434 12%,var(--surface));border-radius:16px;padding:12px 14px;margin:0 0 12px;color:var(--ink)}
 .catchup p{margin:4px 0 8px;font-size:.93rem}
 .blk.locked > .bh{opacity:.55}
+.ivrefs{margin:10px 0 6px}.ivrefs > b{display:block;margin-bottom:6px}
+.ivref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.ivrn{font-weight:700;min-width:7.5em;font-size:.92rem}
+.ivref .chip{cursor:pointer;white-space:normal;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem}
 </style>
 </head>
 <body>
@@ -1797,11 +1800,28 @@ function renderEarDaily(){
 }
 
 /* ---------- intervallen ---------- */
+/* herkenningsliedjes: een kort stukje van het begin, afgespeeld met het app-geluid (vanaf A) */
+const IVREF = {
+ 1:[{n:"Für Elise (Beethoven)", d:"omhoog en terug", q:[[0,.4],[1,.4],[0,.4],[1,.4],[0,.4],[-5,.4],[-2,.4],[-4,.4],[-7,1.2]]}],
+ 2:[{n:"Happy Birthday", d:"omhoog: Hap-py BIRTH-day", q:[[0,.6],[0,.2],[2,.8],[0,.8],[5,.8],[4,1.6]]},{n:"Mary Had a Little Lamb", d:"omlaag: Ma-ry", q:[[4,.6],[2,.6],[0,.6],[2,.6],[4,.6],[4,.6],[4,1.2]]}],
+ 3:[{n:"Greensleeves", d:"omhoog: A-las", q:[[0,.6],[3,1.2],[5,.6],[7,.9],[8,.3],[7,.6],[5,1.2]]}],
+ 4:[{n:"Oh When the Saints", d:"omhoog: Oh when", q:[[0,.5],[4,.5],[5,.5],[7,2]]}],
+ 5:[{n:"Here Comes the Bride", d:"omhoog: Here comes", q:[[0,.8],[5,.6],[5,.2],[5,1.6]]},{n:"Amazing Grace", d:"omhoog: A-ma-", q:[[0,.6],[5,1.2],[9,.3],[5,.3],[9,1.2]]},{n:"Eine kleine Nachtmusik (Mozart)", d:"omlaag", q:[[0,.6],[-5,.3],[0,.6],[-5,.3],[0,.3],[-5,.3],[0,.3],[4,.3],[7,1]]}],
+ 6:[{n:"The Simpsons-begin", d:"omhoog: The Simp-", q:[[0,.6],[6,.6],[7,1]]}],
+ 7:[{n:"Twinkle Twinkle Little Star", d:"omhoog: twin-KLE", q:[[0,.5],[0,.5],[7,.5],[7,.5],[9,.5],[9,.5],[7,1]]}],
+ 8:[{n:"The Entertainer (Joplin)", d:"omhoog: de sprong naar de hoge noot", q:[[0,.25],[1,.25],[2,.25],[10,.5],[2,.25],[10,.5],[2,.25],[10,1.2]]}],
+ 9:[{n:"My Bonnie Lies over the Ocean", d:"omhoog: My BON-nie", q:[[0,.6],[9,.9],[7,.3],[5,.6],[7,.6],[5,.6],[2,.6],[0,1.2]]}],
+ 12:[{n:"Somewhere Over the Rainbow", d:"omhoog: Some-WHERE", q:[[0,1],[12,1.4]]}]
+};
+function ivRefPlay(i, k){ const r = (IVREF[i]||[])[k]; if(!r || !ensureAudio()) return; let t = AC.currentTime+0.06; const base = 57; r.q.forEach(([o,d]) => { pluck(base+o, t, 0.42); t += d*0.75; }); }
+function ivRefHtml(ivs){ const L = ivs.filter(i => IVREF[i]); if(!L.length) return "";
+  return '<div class="ivrefs"><b>Herkenning: hoor het in een liedje</b>'+L.map(i => '<div class="ivref"><span class="ivrn">'+IVN[i]+'</span>'+IVREF[i].map((r,k) => '<button type="button" class="chip" data-ivref="'+i+':'+k+'">▶ '+esc(r.n)+' <small class="muted">'+esc(r.d)+'</small></button>').join("")+'</div>').join("")+'<p class="hint" style="margin:6px 0 0">Een klein stukje van het begin. Speel de eerste twee noten daarna zelf op je gitaar.</p></div>'; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ivref]"); if(!b) return; const [i,k] = b.dataset.ivref.split(":").map(Number); ivRefPlay(i, k); });
 function ivBody(p){
   return '<p class="ivs">'+esc(p.ivs)+'</p>'+dgHtml(p.id)+
     '<div class="lvl-links">'+p.lv.map(l=>'<a class="chip yt" href="'+tlink("W1lN1qdrCtY",l[1])+'" target="_blank" rel="noopener">'+PLAY+' Video level '+l[0]+' <span class="muted num">'+l[1]+'</span></a>').join("")+'</div>'+
     (p.tip ? '<div class="ivtip"><b>Verschil horen</b><ul>'+p.tip.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div>' : '')+
-    '<p class="ivsong"><b>Herkenning:</b> '+esc(p.songs)+'</p><p class="ivwhy">'+esc(p.why)+'</p>';
+    ivRefHtml(ivNew(p.id))+'<p class="ivwhy">'+esc(p.why)+'</p>';
 }
 const IVNOTE = '<p class="ivnote">In de diagrammen staat de hoge E-snaar bovenaan, net als in tab. R is de grondtoon (A-snaar, 5e fret), de gevulde stip het interval, de open stip een tweede plek voor hetzelfde interval. ▶ speelt de twee noten na elkaar en dan samen. Gaat een vorm op of over de B-snaar, schuif de hoge noot dan één fret omhoog.</p>';
 function renderIvPlan(){
@@ -2851,8 +2871,12 @@ function nsStats(){
   return {dist, why, total: L.length, ok: L.filter(e=>e.ok).length};
 }
 const pct = (o) => o.n ? Math.round(o.ok/o.n*100) : null;
+function ivNew(id){ const seen = new Set(); for(const p of IVPLAN){ const mine = [...new Set(Object.keys(LV_OF_L).filter(L => LV_OF_L[L]===p.id).flatMap(L => IQSETS[L]))]; if(p.id===id) return mine.filter(i => !seen.has(i)).sort((a,b)=>a-b); mine.forEach(i => seen.add(i)); } return []; }
+function ivActive(){ const act = new Set(); IVPLAN.forEach(p => { if(!isDone(p.id)) ivNew(p.id).forEach(i => act.add(i)); }); return act; }
 function coachTips(){
-  const tips = [], I = ivStats(), N = nsStats();
+  const tips = [], I = ivStats(), N = nsStats(), ACT = ivActive();
+  Object.keys(I.conf).forEach(k => { const [a,b] = k.split("-").map(Number); if(!ACT.has(a) && !ACT.has(b)) delete I.conf[k]; });
+  Object.keys(I.by).forEach(k => { if(!ACT.has(+k)) delete I.by[k]; });
   // 1. verwarringen
   const confs = Object.entries(I.conf).sort((a,b)=>b[1]-a[1]);
   if(confs.length && confs[0][1] >= 3){
@@ -4689,6 +4713,7 @@ const IQTIPS = {
   ]}
 };
 IQTIPS[3] = IQTIPS[2];
+{ const lv2 = IVPLAN.find(p => p.id==="lv2"); if(lv2 && !lv2.tip) lv2.tip = IQTIPS[2].l.map(x => x[0]+": "+x[1].replace(/<[^>]+>/g,"")+" (Joe Luegers, "+x[2]+")"); }
 function iqTipsHtml(){ const T = IQTIPS[iqLevel]; if(!T) return "";
   return '<details class="iqtips"><summary>'+esc(T.t)+'</summary><ul>'+T.l.map(x => '<li><b>'+x[0]+':</b> '+x[1]+'</li>').join("")+'</ul><p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip yt" href="'+tlink(JOE,"1:28")+'" target="_blank" rel="noopener">'+PLAY+' 1:28 · Joe Luegers: vier tips</a></p></details>'; }
 function iqInfo(){
@@ -4716,7 +4741,7 @@ document.addEventListener("click", e => {
     const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); logEv({k:'iq', l:iq.level, s:q.s, a:s, m:(q.m!==undefined?q.m:MODEN.indexOf(q.mode))}); if(ok){ iq.score++; addXp(2, null); }
     document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
     const last = iq.i===14;
-    $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed!':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
+    $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed!':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+(!ok && IVREF[q.s] ? '<p class="srcrow" style="margin:4px 0 8px"><button type="button" class="chip" data-ivref="'+q.s+':0">▶ Hoor de '+IVN[q.s].toLowerCase()+': '+esc(IVREF[q.s][0].n)+'</button></p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
   }
   if(e.target.closest("#iqNext") && iq){
     if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
