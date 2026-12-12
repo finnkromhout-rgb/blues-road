@@ -3584,7 +3584,7 @@ JAM_BOX.two = {n:"Beide devices", les:"b8", whole:1, pts:[...JAM_BOX.p1.pts, ...
 const jam = {on:false, key:"A", bpm:80, vol:0.7, box:"p1", bar:0, beat:0, next:0, tmr:0, g:null, started:0, cache:{}, noise:null};
 try{ Object.assign(jam, JSON.parse(localStorage.getItem("bluesroad.jam")||"{}"), {on:false}); }catch(e){}
 function jamSave(){ try{ localStorage.setItem("bluesroad.jam", JSON.stringify({key:jam.key, bpm:jam.bpm, vol:jam.vol, box:jam.box})); }catch(e){} }
-const jamOpen = () => { if(IS_J) return false; if(IS_B) return true; const ib = ALL.findIndex(x => x.id==="b1"), cur = ALL.findIndex(x => !isDone(x.id)); return isDone("b1") || cur < 0 || cur >= ib; };   // open zodra je bij de les over patroon 1 bent
+const jamOpen = () => { if(IS_J) return false; return true; const ib = ALL.findIndex(x => x.id==="b1"), cur = ALL.findIndex(x => !isDone(x.id)); return isDone("b1") || cur < 0 || cur >= ib; };   // open zodra je bij de les over patroon 1 bent
 function jamBuf(midi){ if(jam.cache[midi]) return jam.cache[midi];
   const sr = AC.sampleRate, len = Math.floor(sr*1.2), buf = AC.createBuffer(1,len,sr), d = buf.getChannelData(0), N = Math.max(2, Math.round(sr/midiHz(midi))), ring = new Float32Array(N);
   for(let i=0;i<N;i++) ring[i] = Math.random()*2-1; let idx = 0;
@@ -4432,7 +4432,9 @@ function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || 
   el.innerHTML = '<summary><b>Elektrisch: de Belief-solo</b> <span class="muted">· alleen op dagen met je elektrische gitaar · '+n+'/'+EL_STEPS.length+'</span></summary>'+
     '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
     EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
+  const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">🎸 Open de jam in D</button></p>');
   el.open = was; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-jamd]"); if(!b) return; if(jam.on) jamStop(); jam.key = b.dataset.jamd; jamSave(); renderJam(); const jd = $("jamDet"); if(jd){ jd.hidden = false; jd.open = true; jd.scrollIntoView({behavior:"smooth", block:"start"}); } });
 document.addEventListener("change", e => { const c = e.target.closest("[data-el]"); if(!c) return; const id = "el:belief:"+c.dataset.el; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Belief-solo: stap gehaald +5 XP"); } else delete state.done[id]; save(); renderEl(); });
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
 const VID = {db:null, list:[], urls:{}};
