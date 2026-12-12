@@ -14,7 +14,7 @@
 <title>Blues Road</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Blues Road: app-indeling met een dagroutine van 4 blokken; elk blok een eigen kleur. */
 :root{
@@ -768,6 +768,58 @@ body.ovopen{overflow:hidden}
 .branch .pn .pc{width:50px;height:50px}
 .branch .vprog .bar i{background:var(--c-el)}
 .branch.dim{opacity:.75}
+/* ===== clean look (dec 2026). Terug naar het oude uiterlijk: git tag voor-clean-look ===== */
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --sunk:#f3f2ee; --ink:#16161d; --muted:#71707b; --line:#ebe9e4;
+  --accent:#3a4bd1; --accent-soft:#eef0fc;
+  --c-ear:#3a4bd1; --c-ear-s:#eef0fc; --c-iv:#7a4fd0; --c-iv-s:#f3effc; --c-fret:#13836f; --c-fret-s:#e8f5f2;
+  --c-tech:#c26a24; --c-tech-s:#fbf0e6; --c-el:#2f7de1; --c-el-s:#eaf3fd; --good:#1f8a5b; --good-soft:#e7f5ee;
+  --shadow:0 1px 2px rgba(22,22,29,.04);
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#111116; --surface:#1a1a21; --sunk:#16161c; --ink:#ededf2; --muted:#9d9ca8; --line:#2a2a33;
+  --accent:#8d9cff; --accent-soft:#22274a; --c-ear:#8d9cff; --c-ear-s:#22274a; --c-iv:#b99bff; --c-iv-s:#2e2446;
+  --c-fret:#55cdb8; --c-fret-s:#14332e; --c-tech:#efa15e; --c-tech-s:#3a2918; --c-el:#7fb4ff; --c-el-s:#192b45; --good:#5cc998; --good-soft:#163024;
+  --shadow:0 1px 2px rgba(0,0,0,.3); } }
+body{font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
+.pane-head h1,.logo{font-family:var(--display)}
+.ph .w,.wk,label.ed .dn,.ivc .w,.routine .m,.pl2 small,a.ts,.nans b{font-family:var(--body);font-variant-numeric:tabular-nums}
+.kicker,.lbl,.bh .bk{text-transform:none;letter-spacing:0;font-weight:600;font-size:.8rem}
+.bh{background:none;border-bottom:1px solid var(--line);padding:14px 16px}
+.blk.done .bh{background:none}
+.bn{background:var(--cs);color:var(--c);font-family:var(--body);font-weight:700;font-size:1rem;width:36px;height:36px;border-radius:11px}
+.blk.done .bn{background:var(--good-soft);color:var(--good)}
+.bh h2{font-size:1.12rem;font-weight:700}
+.blk > .bh h2::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);transform:rotate(45deg) translateY(-3px);margin-left:9px}
+.blk.shut > .bh h2::after{content:"";transform:rotate(-45deg) translateY(-2px)}
+.blk,.card,.phase{border-radius:18px;box-shadow:var(--shadow)}
+.btn{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600;border-radius:12px}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{background:var(--sunk)}
+.btn.done{background:var(--good);border-color:var(--good);color:#fff}
+.stat{font-weight:600;font-size:.84rem;border-radius:10px;background:var(--surface)}
+.tabs button{font-weight:500}
+.tabs button[aria-selected="true"]{font-weight:600}
+.jump button{font-weight:600;border-width:1px}
+.seg button{font-weight:600;border-width:1px}
+.lead{font-size:1rem;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.check{border-radius:12px}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.13em;flex:none}
+/* schakelaar als segmentknop */
+.gmode .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:12px;padding:3px;gap:0;width:100%;margin-top:6px}
+.gmode .seg button{border:0;background:transparent;color:var(--muted);display:flex;gap:7px;align-items:center;justify-content:center;border-radius:10px;min-height:36px}
+.gmode .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gmode .seg button[data-gm="el"][aria-pressed="true"]{color:var(--c-el);background:var(--surface);border:0}
+.gmap{font-weight:500}
+.gmap i{height:6px}
+.elrib{text-transform:none;letter-spacing:0;font-weight:600;font-size:.72rem;background:var(--c-el-s);color:var(--c-el)}
+.blk.elec{box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--c-el) 45%,var(--line))}
+.blk.elec .bn{background:var(--c-el-s)!important;color:var(--c-el)}
+.phase.side .ph .n,.branch .bhead .bic{background:var(--c-el-s);color:var(--c-el)}
+.sidetag{text-transform:none;letter-spacing:0;font-weight:600}
+.blk.elec .bh .bk{color:var(--c-el)}
 </style>
 </head>
 <body>
@@ -1725,6 +1777,11 @@ const ELEC = [
 ];
 ELEC.forEach(x => x.phase = "E");
 const GMK = "bluesroad.gmode."+PROFILE;
+const ICO = {
+  bolt:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  guitar:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="15" r="5"/><circle cx="9" cy="15" r="1.4"/><path d="M12.5 11.5 20 4"/><path d="m18 3 3 3"/></svg>',
+  bulb:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>'
+};
 const gmEl = () => { if(IS_J || IS_B) return false; try{ return localStorage.getItem(GMK)==="el"; }catch(e){ return false; } };
 
 /* ---------------- dagelijkse oortraining ---------------- */
@@ -1972,14 +2029,14 @@ function renderToday(S, ci, wn, total){
     $("techKicker").textContent = "Alle lessen klaar"; $("techTitle").textContent = "Je hebt de hele route afgerond";
     $("tTech").innerHTML = '<p class="lead">Kies nu zelf nummers, zoek ze uit op gehoor en improviseer erover. Daar was het allemaal voor.</p>';
   } else if(gmEl() && ELEC.findIndex(x => !isDone(x.id)) < 0){
-    $("techKicker").textContent = "⚡ Elektrisch"; $("techTitle").textContent = "Elektrische reis klaar";
+    $("techKicker").textContent = "Zijpad elektrisch"; $("techTitle").textContent = "Elektrische reis klaar";
     $("tTech").innerHTML = '<p class="lead">Alle elektrische lessen gedaan. Speel op je elektrische dagen nu je gewone lessen, of jam over de backing tracks.</p>';
   } else {
     const EL = gmEl(), LST = EL ? ELEC : ALL; if(EL) ci = ELEC.findIndex(x => !isDone(x.id));
     $("b-tech").classList.toggle("elec", EL);
     const s = LST[ci];
     $("techKicker").textContent = EL ? "Les "+(ci+1)+" van "+ELEC.length+" op je zijpad" : "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
-    $("techTitle").innerHTML = (EL ? '<span class="elrib">⚡ Zijpad · elektrisch</span><br>' : '')+T(s.title);
+    $("techTitle").innerHTML = (EL ? '<span class="elrib">'+ICO.bolt+' Zijpad elektrisch</span><br>' : '')+T(s.title);
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
@@ -2023,7 +2080,7 @@ function renderPlan(S, ci, planIdx){
     h += '</ol></div>';
   });
   if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length, EL = gmEl(), all = done===ELEC.length;
-    const eh = '<div class="phase side'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':'⚡')+'</span><div><h2>⤷ Elektrische reis <span class="sidetag">Zijpad</span></h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
+    const eh = '<div class="phase side'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':ICO.bolt)+'</span><div><h2>⤷ Elektrische reis <span class="sidetag">Zijpad</span></h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
       ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+vid(x.v[0], x.v[1], "Hoofdles")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>';
     h = EL ? eh + '<p class="phase-why" style="margin:4px 0 14px">Hieronder je gewone reis. Blok 1 t/m 3 volg je daaruit, ook op elektrische dagen.</p>' + h : h + eh; }
   $("planList").innerHTML = h;
@@ -2339,7 +2396,7 @@ function renderJourney(S, ci){
     }
     h += '</section>';
     if(vi===curV && !IS_J && !IS_B){ const E = gmEl(), en = ELEC.filter(x => isDone(x.id)).length, eci = ELEC.findIndex(x => !isDone(x.id));
-      h += '<section class="branch'+(E?'':' dim')+'"><div class="bhead"><span class="bic">⚡</span><div><h2>Zijpad: elektrisch</h2><p class="bsub">'+(E?'Staat aan: blok 4 is nu deze route':'Zet Elektrisch aan op Vandaag om deze route te lopen')+'. Blok 1 t/m 3 blijven op de hoofdroute.</p></div></div>'+
+      h += '<section class="branch'+(E?'':' dim')+'"><div class="bhead"><span class="bic">'+ICO.bolt+'</span><div><h2>Zijpad: elektrisch</h2><p class="bsub">'+(E?'Staat aan: blok 4 is nu deze route':'Zet Elektrisch aan op Vandaag om deze route te lopen')+'. Blok 1 t/m 3 blijven op de hoofdroute.</p></div></div>'+
         '<div class="vprog"><div class="bar"><i style="width:'+(en/ELEC.length*100)+'%"></i></div><span class="num">'+en+'/'+ELEC.length+' lessen</span></div><ol class="path">'+
         ELEC.map((x,i) => { const ok = isDone(x.id), now = i===eci; return '<li class="pn '+['c','r','c','l'][i%4]+(ok?' ok':'')+(now?' now':'')+(!ok&&!now?' todo':'')+'"><button type="button" class="pbtn" data-openstep="'+x.id+'" aria-label="'+esc(short(x.title))+'"><span class="pc">'+(ok?CHECK:(now?PLAY:'<b>'+(i+1)+'</b>'))+'</span></button><span class="pl2"><b>'+esc(short(x.title))+'</b><small>'+(now?(E?'Nu bezig':'Volgende elektrische les'):'')+'</small></span></li>'; }).join("")+'</ol></section>'; }
   });
@@ -3284,7 +3341,7 @@ const allTrSteps = () => Object.values(TRAINERS).flatMap(T=>T.steps);
 const findTr = id => allTrSteps().find(s=>s.id===id);
 let trSel = {};
 function tpoDays(step){ const m = {}; tpoRuns(step).forEach(r => { const d = dkey(new Date(r.t)); m[d] = r.v; }); return Object.keys(m).sort().map(d => ({d, v:m[d]})); }
-function tpoLbl(step, bpm){ const q = step.tool, hit = q.lower ? bpm<=q.goal : bpm>=q.goal; return hit ? "🎯 Doeltempo schoon gehaald: "+bpm+" bpm" : "Noteer: vandaag schoon tot "+bpm+" bpm"; }
+function tpoLbl(step, bpm){ const q = step.tool, hit = q.lower ? bpm<=q.goal : bpm>=q.goal; return hit ? "Doeltempo schoon gehaald: "+bpm+" bpm" : "Noteer: vandaag schoon tot "+bpm+" bpm"; }
 function startBpm(step){ const q = step.tool; if(metroBpm[step.id]) return metroBpm[step.id]; if(q && q.goal){ const ds = tpoDays(step); if(ds.length) return ds[ds.length-1].v; } return q.bpm || q.metro; }
 /* tempo-analyse: snel omhoog, vastgelopen of bijna */
 function tpoTrend(step){
@@ -3911,7 +3968,7 @@ function tqRender(msg){
   const strs = tq.type==="zoek" ? tq.strings : [0,1,2,3,4,5];
   if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, Object.assign({ro: tq.type==="naam" || tq.answered}, tq.type==="plug" ? {F:17} : {}))+'</div>';
   const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
-  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.hintOn && !tq.answered ? '<p class="ovhint">💡 '+esc(tqHintTxt())+'</p>' : '')+(!tq.answered && TQ_TOOLS.includes(tq.type) ? '<div class="btnrow ovtools"><button class="btn small ghost" type="button" data-tqt="hint">💡 Hint</button><button class="btn small ghost" type="button" data-tqt="show">👁 Laat zien</button><button class="btn small ghost" type="button" data-tqt="hear">🔊 Hoor het</button></div>' : '')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.hintOn && !tq.answered ? '<p class="ovhint">'+ICO.bulb+' '+esc(tqHintTxt())+'</p>' : '')+(!tq.answered && TQ_TOOLS.includes(tq.type) ? '<div class="btnrow ovtools"><button class="btn small ghost" type="button" data-tqt="hint">💡 Hint</button><button class="btn small ghost" type="button" data-tqt="show">👁 Laat zien</button><button class="btn small ghost" type="button" data-tqt="hear">🔊 Hoor het</button></div>' : '')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
   if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals'||tq.type==='twee')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
 }
 function fbCenter(box, f){ const w = box && box.querySelector(".fbwrap"), svg = w && w.querySelector("svg"); if(!svg || w.scrollWidth <= w.clientWidth) return; const sc = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; w.scrollLeft = Math.max(0, (30+(f+0.5)*34)*sc - w.clientWidth/2); }
@@ -4370,7 +4427,7 @@ function ovDraw(){
   h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'</div><div class="ovside"><p class="ovk">'+(OV.kind==="rev" ? "HERHALEN" : "OEFENEN")+(OV.kind==="speed" ? " · "+OV.ok+" goed" : " · "+(OV.i+1)+" van "+tot)+'</p><h2 class="ovh">'+t1+'</h2><p class="muted">'+esc(t2)+'</p>';
   if(q.type==="naam" && !q.res) h += '<div class="iqa snopts">'+NATS.map(o => '<button type="button" data-ova="'+o+'">'+o+'</button>').join("")+'</div>';
   if(q.msg) h += '<p class="iqfb '+(q.msgok?'ok':'no')+'">'+esc(q.msg)+'</p>';
-  if(q.hint) h += '<p class="ovhint">💡 '+esc(ovHint(q))+'</p>';
+  if(q.hint) h += '<p class="ovhint">'+ICO.bulb+' '+esc(ovHint(q))+'</p>';
   h += '<div class="btnrow ovtools">'+(q.res ? '<button type="button" class="btn" data-ov="next">Volgende</button>' : '<button type="button" class="btn ghost small" data-ov="hint">💡 Hint</button><button type="button" class="btn ghost small" data-ov="show">👁 Laat zien</button>')+'<button type="button" class="btn ghost small" data-ov="hear">🔊 Hoor het</button></div></div></div>';
   el.innerHTML = h;
 }
@@ -4513,10 +4570,10 @@ function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
 function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B || !gmEl(); if(el.hidden) return;
   const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
-  el.innerHTML = '<summary><b>⚡ De Belief-solo, stap voor stap</b> <span class="muted">· '+n+'/'+EL_STEPS.length+'</span></summary>'+
+  el.innerHTML = '<summary><b>'+ICO.bolt+' De Belief-solo, stap voor stap</b> <span class="muted">· '+n+'/'+EL_STEPS.length+'</span></summary>'+
     '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
     EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
-  const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">🎸 Open de jam in D</button></p>');
+  const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">Open de jam in D</button></p>');
   el.open = was; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-jamd]"); if(!b) return; if(jam.on) jamStop(); jam.key = b.dataset.jamd; jamSave(); renderJam(); showTab("jam"); });
 document.addEventListener("change", e => { const c = e.target.closest("[data-el]"); if(!c) return; const id = "el:belief:"+c.dataset.el; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Belief-solo: stap gehaald +5 XP"); } else delete state.done[id]; save(); renderEl(); });
@@ -4599,9 +4656,9 @@ function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k]
 const andJoin = a => a.length>1 ? a.slice(0,-1).join(", ")+" en "+a[a.length-1] : (a[0]||"");
 function renderGmode(){ const el = $("gmodeBox"); if(!el) return; if(IS_J || IS_B){ el.innerHTML = ""; return; } const E = gmEl();
   const ci = curIdx(), aDone = ALL.filter(x => isDone(x.id)).length, eDone = ELEC.filter(x => isDone(x.id)).length;
-  el.innerHTML = '<div class="gmode'+(E?' on':'')+'"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">🎸 Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">⚡ Elektrisch</button></div>'+
+  el.innerHTML = '<div class="gmode'+(E?' on':'')+'"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">'+ICO.guitar+'Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">'+ICO.bolt+'Elektrisch</button></div>'+
     '<div class="gmap"><div><span class="'+(E?'':'act')+'">Hoofdroute</span><i><b style="width:'+(aDone/ALL.length*100)+'%"></b></i><span class="'+(E?'':'act')+'">'+aDone+'/'+ALL.length+'</span></div>'+
-    '<div class="el"><span class="'+(E?'act':'')+'">⤷ ⚡ Zijpad</span><i><b style="width:'+(eDone/ELEC.length*100)+'%"></b></i><span class="'+(E?'act':'')+'">'+eDone+'/'+ELEC.length+'</span></div></div>'+
+    '<div class="el"><span class="'+(E?'act':'')+'">⤷ Zijpad elektrisch</span><i><b style="width:'+(eDone/ELEC.length*100)+'%"></b></i><span class="'+(E?'act':'')+'">'+eDone+'/'+ELEC.length+'</span></div></div>'+
     '<p class="small muted" style="margin:6px 0 0">'+(E ? 'Blok 1 t/m 3 blijven je hoofdroute. Alleen blok 4 is vandaag je elektrische les.' : 'Op elektrische dagen wordt blok 4 je zijpad; de rest blijft hetzelfde.')+'</p></div>'; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if(!b) return; try{ localStorage.setItem(GMK, b.dataset.gm); }catch(_){} toast(b.dataset.gm==="el" ? "Elektrisch: blok 4 is nu je elektrische les. Blok 1 t/m 3 blijven hetzelfde." : "Akoestisch: blok 4 is weer je gewone les."); render(); });
 function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = catchUpInfo(), nm = k => (DAYK.indexOf(k)+1)+" ("+BLK_NAME[k]+")";
