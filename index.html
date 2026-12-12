@@ -734,6 +734,7 @@ body.ovopen{overflow:hidden}
 .ivrefs{margin:10px 0 6px}.ivrefs > b{display:block;margin-bottom:6px}
 .ivref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.ivrn{font-weight:700;min-width:7.5em;font-size:.92rem}
 .ivref .chip{cursor:pointer;white-space:normal;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem}
+.gmode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -819,6 +820,7 @@ body.ovopen{overflow:hidden}
     <button type="button" class="c-ear" data-jump="b-jam" hidden><b>1</b>Jam</button>
     <button type="button" class="c-tech" data-jump="b-tech"><b>4</b>Les</button>
   </nav>
+  <div id="gmodeBox"></div>
   <div id="catchUp"></div>
   <div class="blocks">
     <!-- Bram: jam als blok 1 -->
@@ -1657,6 +1659,34 @@ const PHASES_JOZEF = [
 
 const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
+/* Finn: elektrische reis. Alleen de vaardigheden die anders zijn op een elektrische gitaar; oor, intervallen, hals en snelle vingers zijn gedeeld. */
+const ELEC = [
+ {id:"x1", w:1, title:"Je elektrische klank: versterker en gitaar", goal:"Je klank begint bij je versterker. Justin legt uit wat elke knop doet en raadt aan vooral te experimenteren met de knoppen van je versterker én je gitaar.",
+  v:["https://justinguitar.com/guitar-lessons/learn-your-guitar-amp-settings-bg-1607","JustinGuitar: Learn Your Guitar Amp & Settings (23 min)"], ex:[], watch:[],
+  keep:["Gain = hoeveel vervorming. Dat verschilt per versterker, dus probeer het uit.","Middle: draai die op om beter door de band heen te komen, in plaats van harder te zetten.","Treble = helderheid: lager klinkt dof. Reverb geeft ruimte.","Probeer ook je gitaar: pickupkiezer, volume en tone. Zoek wat jij mooi vindt."],
+  done:"Je hebt een cleane klank en een klank met een beetje vervorming ingesteld die je mooi vindt, en weet welke knop wat doet."},
+ {id:"x2", w:1, title:"Dempen: geen snaren die meeklinken", goal:"Op een elektrische gitaar met wat vervorming hoor je elke snaar die meeklinkt. Dempen maakt je spel schoon.",
+  v:["https://justinguitar.com/guitar-lessons/string-muting-techniques-im-134","JustinGuitar: String Muting Techniques"], ex:[["https://www.andyguitar.co.uk/videos/creative-string-muting-lead-guitar-1-module-3-lesson-2","Andy Guitar: Creative String Muting"],["https://www.andyguitar.co.uk/videos/get-started-playing-lead-blues-lead-technique-tips","Andy Guitar: hoge snaren stil houden bij blueslicks"]], watch:[],
+  keep:["Je vingertop raakt vaak de dikkere snaar ernaast en dempt die. Leer dat bewust te voelen (Justin).","Een snaar die je per ongeluk aanraakt, zwijgt: gebruik dat om meeklinkende snaren stil te houden (Justin).","Met vervorming wordt elke meeklinkende snaar hoorbaar; daarom is dempen hier onmisbaar (Andy Guitar).","Leg je wijsvinger iets plat: dan raakt hij de B- en hoge e-snaar en houdt die stil terwijl je op de lage snaren speelt (Andy Guitar)."],
+  done:"Je speelt patroon 1 met een beetje vervorming zonder dat er snaren meeklinken."},
+ {id:"x3", w:2, title:"Vibrato met je hele arm, zoals Mayer en Clapton", goal:"Justin: 'whole arm vibrato' is het type dat spelers als Eric Clapton en John Mayer gebruiken. Bij gewone vibrato houd je de hals stevig vast en draai je vanuit een vast punt; hier beweegt je hele arm.",
+  v:["GoP37ge1rFU","JustinGuitar: Whole Arm Vibrato (TE-110, 7 min)"], ex:[], 
+  watch:[["0:18","Vibrato met je hele arm"],["1:48","Wijsvinger op fret 8 van de B-snaar"],["1:50","Duwen en trekken met je hele arm"],["5:01","Naar beneden trekken voelt onhandiger; laat je armgewicht het werk doen"],["7:07","Justin: had ik maar 15 jaar eerder begonnen"]],
+  keep:["Wijsvinger op fret 8 van de B-snaar: duw en trek met je hele arm, niet met je vinger (1:50).","Probeer het op verschillende plekken van de hals: het voelt overal anders.","Laat het gewicht van je arm helpen, als een bicep curl (5:01)."],
+  done:"Je geeft een lange noot over een backing track een rustige, gelijkmatige vibrato met je hele arm."},
+ {id:"x4", w:3, title:"Je eerste elektrische solo: Gravity", goal:"Justin geeft als tip: probeer de solo's van Gravity eerst zelf op gehoor uit te zoeken (1:43). Marty Music laat daarna de leadpartij zien.",
+  v:["3_yOc3VDU5I","Marty Music: Gravity lead guitar + chords"], ex:[["g0YBC1Ukwks","JustinGuitar: Gravity, de ritmepartij"]],
+  watch:[["1:43","Justin: probeer de solo's eerst zelf op gehoor","g0YBC1Ukwks"],["9:22","Justin: vibrato door aan de hals te trekken, houd de body stevig vast","g0YBC1Ukwks"],["10:49","Hendrix-achtige riff op de G","g0YBC1Ukwks"]],
+  keep:["Probeer eerst de eerste frase op gehoor, dan pas de les.","Gebruik je arm-vibrato op de lange noten.","Speel mee met de Gravity backing track in de jam (In G)."],
+  done:"Je speelt de solo mee met de backing track."},
+ {id:"x5", w:3, title:"De Belief-solo", goal:"8 maten in D mineur pentatonisch, over de hele hals. James Stelling noemt het een sterk voorbeeld van een korte solo: Mayer opent met de grondtoon, gespeeld met veel attitude.",
+  v:["-TL651OlbD8","Your Guitar Academy: Belief, de solo"], ex:[["https://james-stelling.squarespace.com/blog-1/2021/3/30/belief-john-mayer","James Stelling: opbouw van de solo"],["jsk-HexSI9Q","Belief backing track (de solo begint op 2:25)"]], watch:[],
+  keep:["Luister de solo in het origineel; hij begint op 2:26.","D mineur pentatonisch: zet je vormen neer vanaf D (kies D in de jam).","Eén stukje per elektrische dag, eerst langzaam.","Speel mee met de backing track; de solo begint op 2:25."],
+  done:"Je speelt de hele solo twee keer achter elkaar mee met de opname."}
+];
+ELEC.forEach(x => x.phase = "E");
+const GMK = "bluesroad.gmode."+PROFILE;
+const gmEl = () => { if(IS_J || IS_B) return false; try{ return localStorage.getItem(GMK)==="el"; }catch(e){ return false; } };
 
 /* ---------------- dagelijkse oortraining ---------------- */
 const EARWARM = [["0:21","Geen goed oor? Iedereen begint ergens, en oefenen werkt altijd"],["2:24","De methode: neurie een noot, speel een noot, vraag je af of je noot hoger of lager is"],["3:38","Twijfel je? Neurie allebei de noten na elkaar"],["4:25","Zoek in kleine stapjes, fret voor fret"],["4:46","Blijf op één snaar en schuif in kleine stapjes, niet met grote sprongen heen en weer: zo hoor je of je dichterbij komt"],["8:57","Zorg dat je gitaar gestemd is"],["9:22","Daarna: melodieën, vanaf de eerste noot die je hebt gevonden"]];
@@ -1901,9 +1931,13 @@ function renderToday(S, ci, wn, total){
   if(ci < 0){
     $("techKicker").textContent = "Alle lessen klaar"; $("techTitle").textContent = "Je hebt de hele route afgerond";
     $("tTech").innerHTML = '<p class="lead">Kies nu zelf nummers, zoek ze uit op gehoor en improviseer erover. Daar was het allemaal voor.</p>';
+  } else if(gmEl() && ELEC.findIndex(x => !isDone(x.id)) < 0){
+    $("techKicker").textContent = "⚡ Elektrisch"; $("techTitle").textContent = "Elektrische reis klaar";
+    $("tTech").innerHTML = '<p class="lead">Alle elektrische lessen gedaan. Speel op je elektrische dagen nu je gewone lessen, of jam over de backing tracks.</p>';
   } else {
-    const s = ALL[ci];
-    $("techKicker").textContent = "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
+    const EL = gmEl(), LST = EL ? ELEC : ALL; if(EL) ci = ELEC.findIndex(x => !isDone(x.id));
+    const s = LST[ci];
+    $("techKicker").textContent = EL ? "⚡ Elektrisch · les "+(ci+1)+" van "+ELEC.length : "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
     $("techTitle").innerHTML = T(s.title);
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
@@ -1915,7 +1949,7 @@ function renderToday(S, ci, wn, total){
       '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
       (s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+
       '<button class="btn" type="button" data-finish="'+s.id+'">Ik kan dit, volgende les</button>'+
-      (ALL[ci+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(ALL[ci+1].title))+(ALL[ci+2]?', dan '+esc(short(ALL[ci+2].title)):'')+'. <button type="button" class="linkbtn" data-goto="plan">Jaarplan</button></p>' : '')+
+      (LST[ci+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(LST[ci+1].title))+(LST[ci+2]?', dan '+esc(short(LST[ci+2].title)):'')+'. <button type="button" class="linkbtn" data-goto="plan">Jaarplan</button></p>' : '')+
       '</div></div>';
   }
 }
@@ -1947,6 +1981,9 @@ function renderPlan(S, ci, planIdx){
     });
     h += '</ol></div>';
   });
+  if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length;
+    h += '<div class="phase"><div class="ph"><span class="n">⚡</span><div><h2>Elektrische reis</h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div></div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
+      ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+vid(x.v[0], x.v[1], "Hoofdles")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>'; }
   $("planList").innerHTML = h;
 }
 
@@ -2006,7 +2043,7 @@ const wl = r => r[0]===r[1] ? "week "+r[0] : "week "+r[0]+"–"+r[1];
 function curIdx(){ const i = ALL.findIndex(s => !isDone(s.id)); return i; }
 const sec = t => t.split(":").reduce((a,x)=>a*60+(+x),0);
 const tlink = (id,t) => YT(id) + (id.startsWith("http") ? "" : "&t=" + sec(t) + "s");
-function watchList(s){ return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
+function watchList(s){ if(!s.watch || !s.watch.length) return ""; return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
 function keepList(s){ return '<p class="lbl">Blijf herhalen</p><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>'; }
 function laneIdx(items, wn){ const f = state.months/12; if(wn < Math.round((items[0].w[0]-1)*f)+1) return -1; for(let i=0;i<items.length;i++){ if(wn <= Math.round(items[i].w[1]*f)) return i; } return items.length-1; }
 const playSvg = PLAY;
@@ -2041,7 +2078,7 @@ function xpByDay(){
     else if(k.startsWith("trp:")) add(k.split(":")[2], 10);
     else if(/^o[bs]\d+$/.test(k)) add(dkey(new Date(r.t)), XPW.ear);
     else if(/^lv\d$/.test(k)) add(dkey(new Date(r.t)), XPW.iv);
-    else if(/^([a-f]\d|[jk]\d+)$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
+    else if(/^([a-f]\d|[jkx]\d+)$/.test(k)) add(dkey(new Date(r.t)), XPW.step);
   }
   return m;
 }
@@ -4363,6 +4400,7 @@ const JAMF = [
  {g:"E", n:"SRV 'Texas Flood'-stijl in E", id:"1CB63J7cIjU", by:"Guitar Jams Together", key:"E", info:"Trage shuffle, ongeveer 62 BPM. E blues en E majeur pentatonisch"},
  {g:"E", n:"SRV Texas shuffle in E", id:"oGxoqefJMaA", by:"Jam Along Backing Tracks", key:"E", info:"Shuffle in E"},
  {g:"G", n:"John Mayer-stijl blues in G", id:"xEQ4011sNwI", by:"Back in Track", key:"G", info:"Blues in G"},
+ {g:"G", n:"Gravity (John Mayer)", id:"4s0QUoyUkR8", by:"HJW Music", key:"G", info:"Zonder lead en zang: voor je Gravity-solo"},
  {g:"D", n:"Belief (John Mayer)", id:"jsk-HexSI9Q", by:"Kaden Kelly", key:"D", info:"Originele opname zonder gitaar. De solo begint op 2:25, in D mineur"}
 ];
 const JLIST = IS_B ? JAMB : JAMF;
@@ -4416,14 +4454,14 @@ const SONG_STEPS = [
  ["De intro (3 regels), met het loopje op de A: hammer-on en pull-off op fret 3 van de B-snaar.", "dNlZSQCO92Q|3:50", "De intro (3:50)"],
  ["Speel het hele nummer mee met de playthrough met zang.", "dNlZSQCO92Q|13:46", "Meespelen (13:46)"]
 ];
-function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B; if(el.hidden) return;
+function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B || gmEl(); if(el.hidden) return;
   const was = el.open, n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
   el.innerHTML = '<summary><b>Nummer van nu: Free Fallin\'</b> <span class="muted">· John Mayer · ± 10 min per dag · '+n+'/'+SONG_STEPS.length+'</span></summary>'+
     '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p><ol class="todo elsteps">'+
     SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   el.open = was; }
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
-function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B; if(el.hidden) return;
+function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = true; if(el.hidden) return;
   const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
   el.innerHTML = '<summary><b>Elektrisch: de Belief-solo</b> <span class="muted">· alleen op dagen met je elektrische gitaar · '+n+'/'+EL_STEPS.length+'</span></summary>'+
     '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
@@ -4509,6 +4547,9 @@ function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k]
   let ovr = false; try{ ovr = localStorage.getItem("bluesroad.ovr."+PROFILE)===td; }catch(e){}
   return {need, lock: ovr ? [] : lock, gaps, ovr}; }
 const andJoin = a => a.length>1 ? a.slice(0,-1).join(", ")+" en "+a[a.length-1] : (a[0]||"");
+function renderGmode(){ const el = $("gmodeBox"); if(!el) return; if(IS_J || IS_B){ el.innerHTML = ""; return; } const E = gmEl();
+  el.innerHTML = '<div class="gmode"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">🎸 Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">⚡ Elektrisch</button></div></div>'; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if(!b) return; try{ localStorage.setItem(GMK, b.dataset.gm); }catch(_){} toast(b.dataset.gm==="el" ? "Elektrisch: blok 4 is nu je elektrische les. Blok 1 t/m 3 blijven hetzelfde." : "Akoestisch: blok 4 is weer je gewone les."); render(); });
 function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = catchUpInfo(), nm = k => (DAYK.indexOf(k)+1)+" ("+BLK_NAME[k]+")";
   if(!C.need.length){ el.innerHTML = ""; return; }
   const list = C.need.map(nm), lst = list.length>1 ? list.slice(0,-1).join(", ")+" en "+list.slice(-1) : list[0], maxGap = Math.max(...C.need.map(k => C.gaps[k]));
@@ -4526,7 +4567,7 @@ document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh
   blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
-  setTimeout(() => { try{ renderCatchUp(); blkAccordion(); }catch(e){ console.error(e); } }, 0);
+  setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); }catch(e){ console.error(e); } }, 0);
   try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
@@ -4558,7 +4599,7 @@ function setStep(id, on){
   const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
   state.done[id] = {on, t:Date.now()}; save(); render();
   if(on && (levelOf(totalXp()).i > lv0.i || (b0 < goalToday() && (xpByDay()[today()]||0) >= goalToday()))){ afterXp(b0, lv0, null); return; }
-  if(on){ const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
+  if(on){ if(/^x\d/.test(id)){ const nx = ELEC.find(x => !isDone(x.id)); toast(nx ? "+100 XP! Volgende elektrische les: " + short(nx.title) : "+100 XP! Elektrische reis klaar."); celebrate(); return; } const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
 }
 function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; state.done[id] = {on:true, t:Date.now(), auto:true}; save(); setTimeout(() => { render(); toast("Blok "+(DAYK.indexOf(k)+1)+" afgevinkt: "+what+" +10 XP"); }, 1600); }
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
