@@ -820,6 +820,46 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .phase.side .ph .n,.branch .bhead .bic{background:var(--c-el-s);color:var(--c-el)}
 .sidetag{text-transform:none;letter-spacing:0;font-weight:600}
 .blk.elec .bh .bk{color:var(--c-el)}
+/* XP-agenda */
+.goalcard{cursor:pointer}
+.goalcard:hover{border-color:color-mix(in srgb,var(--ink) 18%,var(--line))}
+.gopen{grid-column:1/-1;margin:-6px 0 0;font-size:.8rem;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.gopen svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.backbtn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font-weight:600;font-size:.9rem;padding:6px 0;margin:0 0 4px;cursor:pointer}
+.backbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.xsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+@media (max-width:560px){.xsum{grid-template-columns:repeat(2,1fr)}}
+.xsum div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.xsum b{display:block;font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.xsum small{color:var(--muted);font-size:.78rem;font-weight:500}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;overflow-x:auto;padding:4px 2px 8px}
+.heat i{width:13px;height:13px;border-radius:3px;background:var(--sunk);border:1px solid var(--line);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--good) 30%,var(--surface));border-color:transparent}
+.heat i.l2{background:color-mix(in srgb,var(--good) 60%,var(--surface));border-color:transparent}
+.heat i.l3{background:var(--good);border-color:transparent}
+.heat i.fut{background:transparent;border-style:dashed;opacity:.6}
+.heat i.pre{visibility:hidden}
+.heat i.td{outline:2px solid var(--ink);outline-offset:1px}
+.hleg{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--muted);margin:2px 0 0;flex-wrap:wrap}
+.hleg i{width:11px;height:11px;border-radius:3px;display:inline-block;background:var(--sunk);border:1px solid var(--line)}
+.month{margin-top:14px}
+.month h3{font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.month h3 small{font-weight:500;color:var(--muted);font-size:.8rem}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mgrid .wd{font-size:.7rem;font-weight:600;color:var(--muted);text-align:center;padding-bottom:2px}
+.mday{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1/1.05;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-variant-numeric:tabular-nums}
+.mday .dn{font-size:.72rem;color:var(--muted);font-weight:500}
+.mday .dx{font-size:.8rem;font-weight:700;line-height:1}
+.mday.p{background:color-mix(in srgb,var(--good) 14%,var(--surface));border-color:color-mix(in srgb,var(--good) 35%,var(--line))}
+.mday.g{background:var(--good);border-color:var(--good)}
+.mday.g .dn,.mday.g .dx{color:#fff}
+.mday.miss{background:var(--sunk)}
+.mday.miss .dx{color:color-mix(in srgb,var(--bad) 70%,var(--muted));font-weight:600}
+.mday.fut{opacity:.45;cursor:default}
+.mday.td{outline:2px solid var(--ink);outline-offset:1px}
+.mday:focus-visible{outline:3px solid var(--accent)}
+.xdet{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem}
+.xdet b{font-weight:700}
 </style>
 </head>
 <body>
@@ -888,11 +928,12 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
     <p class="kicker" id="todayDate"></p>
     <h1>Je oefening van vandaag</h1>
     <p>Doe de blokken van boven naar beneden. Het blok dat aan de beurt is staat open; tik op een titel om een ander blok te openen.</p>
-    <div class="goalcard">
+    <div class="goalcard" id="goalCard" role="button" tabindex="0" aria-label="Open je XP-agenda">
       <div class="ring" id="goalRing"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="rb"/><circle cx="32" cy="32" r="27" class="rf" id="goalArc"/></svg><div class="rt"><b class="num" id="goalXp">0</b><small id="goalOf">/ 40 XP</small></div></div>
       <div class="gtxt"><p class="kicker" style="margin:0">Dagdoel</p><p class="gmsg" id="goalMsg">Verdien 40 XP vandaag.</p><div class="daysum"><span class="pill"><span class="dots" id="dayDots"></span><span id="dayCount">0 van 4 blokken</span></span></div></div>
       <div class="gstreak"><span class="flame" id="bigFlame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.4 9.6 7.6 12 2z"/></svg></span><div><b class="num" id="streakN">0</b><small id="streakL">dagen op rij</small></div></div>
       <div class="week" id="weekBars" aria-label="XP per dag deze week"></div>
+      <p class="gopen">Bekijk je hele jaar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></p>
     </div>
     <div id="jmini"></div>
     <div id="coach"></div>
@@ -1064,6 +1105,12 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 </section>
 
 <!-- ===================== OORTRAINING ===================== -->
+<section id="p-xp" role="tabpanel" hidden>
+  <button type="button" class="backbtn" data-tab="vandaag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Vandaag</button>
+  <div class="pane-head"><h1>Je XP-agenda</h1><p>Elke dag van je jaar: hoeveel XP je haalde, of je je dagdoel haalde en waar je reeks brak. Tik op een dag voor meer.</p></div>
+  <div id="xpCal"></div>
+</section>
+
 <section id="p-jam" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Jammen</h1>
@@ -1752,14 +1799,16 @@ const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
 /* Finn: elektrische reis. Alleen de vaardigheden die anders zijn op een elektrische gitaar; oor, intervallen, hals en snelle vingers zijn gedeeld. */
 const ELEC = [
- {id:"x1", w:1, title:"Je elektrische klank: versterker en gitaar", goal:"Je klank begint bij je versterker. Justin legt uit wat elke knop doet en raadt aan vooral te experimenteren met de knoppen van je versterker én je gitaar.",
-  v:["https://justinguitar.com/guitar-lessons/learn-your-guitar-amp-settings-bg-1607","JustinGuitar: Learn Your Guitar Amp & Settings (23 min)"], ex:[], watch:[],
-  keep:["Gain = hoeveel vervorming. Dat verschilt per versterker, dus probeer het uit.","Middle: draai die op om beter door de band heen te komen, in plaats van harder te zetten.","Treble = helderheid: lager klinkt dof. Reverb geeft ruimte.","Probeer ook je gitaar: pickupkiezer, volume en tone. Zoek wat jij mooi vindt."],
+ {id:"x1", w:1, title:"Je elektrische klank: versterker en gitaar", goal:"Justin loopt alle knoppen van je versterker langs en laat bij elke knop horen wat die doet. Zijn belangrijkste les: elke versterker is anders, dus luister en probeer zelf.",
+  v:["MbKqz7oCDYU","JustinGuitar: Learn Your Guitar Amp! (23 min)"], ex:[["https://justinguitar.com/guitar-lessons/learn-your-guitar-amp-settings-bg-1607","JustinGuitar: de lespagina bij deze video"]],
+  watch:[["0:07","Je klank begint al bij je gitaar: welke pickup kies je?"],["3:40","De knoppen: gain, bass, middle, treble"],["4:31","Gain = hoeveel vervorming"],["5:43","Te veel gain is een veelgemaakte fout: luister naar de plaat en draai het dan wat terug"],["6:29","Experimenteren hoort bij leren"],["9:36","Middle: daarmee snijd je door de band"],["10:01","Middle omhoog in plaats van alles harder"],["14:02","Voorzichtig met treble"],["16:57","Reverb"]],
+  keep:["Gain = hoeveel vervorming. Begin met minder dan je denkt (5:43).","Middle omhoog om door de band heen te komen, in plaats van harder te zetten (10:01).","Treble voorzichtig: te veel klinkt schel (14:02).","Probeer ook je gitaar: pickupkiezer, volume en tone (0:07)."],
   done:"Je hebt een cleane klank en een klank met een beetje vervorming ingesteld die je mooi vindt, en weet welke knop wat doet."},
- {id:"x2", w:1, title:"Dempen: geen snaren die meeklinken", goal:"Op een elektrische gitaar met wat vervorming hoor je elke snaar die meeklinkt. Dempen maakt je spel schoon.",
-  v:["https://justinguitar.com/guitar-lessons/string-muting-techniques-im-134","JustinGuitar: String Muting Techniques"], ex:[["https://www.andyguitar.co.uk/videos/creative-string-muting-lead-guitar-1-module-3-lesson-2","Andy Guitar: Creative String Muting"],["https://www.andyguitar.co.uk/videos/get-started-playing-lead-blues-lead-technique-tips","Andy Guitar: hoge snaren stil houden bij blueslicks"]], watch:[],
-  keep:["Je vingertop raakt vaak de dikkere snaar ernaast en dempt die. Leer dat bewust te voelen (Justin).","Een snaar die je per ongeluk aanraakt, zwijgt: gebruik dat om meeklinkende snaren stil te houden (Justin).","Met vervorming wordt elke meeklinkende snaar hoorbaar; daarom is dempen hier onmisbaar (Andy Guitar).","Leg je wijsvinger iets plat: dan raakt hij de B- en hoge e-snaar en houdt die stil terwijl je op de lage snaren speelt (Andy Guitar)."],
-  done:"Je speelt patroon 1 met een beetje vervorming zonder dat er snaren meeklinken."},
+ {id:"x2", w:1, title:"Dempen: geen snaren die meeklinken", goal:"Paul Davids: niet dempen geeft ruis, verkeerde grondtonen en slordige solo's. Je dempt vooral met je linkerhand, en dat werkt op akoestisch én elektrisch.",
+  v:["1yVVq40ThGU","Paul Davids: Muting your strings, getting rid of noise (11 min)"], ex:[["https://justinguitar.com/guitar-lessons/string-muting-techniques-im-134","JustinGuitar: String Muting Techniques"]],
+  watch:[["0:08","Wat er misgaat als je niet dempt"],["1:28","Dempen doe je vooral met je linkerhand"],["5:49","Losse noten: alle snaren dempen behalve één"],["6:30","Wijsvinger licht over de dunne snaren leggen, niet indrukken"],["6:56","Je duim dempt de lage E"],["8:34","Bends: ruis bij het terugzakken"],["9:13","Je wijsvinger schuift mee en houdt de andere snaren stil"],["10:28","Elke snaar die je niet speelt, moet stil zijn"],["10:53","Met een harde versterker resoneert je gitaar mee"]],
+  keep:["Losse noot: wijsvinger licht over de dunne snaren, duim over de lage E (6:30, 6:56).","'Gently' is het sleutelwoord: druk je te hard, dan klinkt de snaar alsnog (9:40).","Bij een bend: wijsvinger erachter houdt de andere snaren stil bij het terugzakken (9:13).","Test het met vervorming aan: dan hoor je elke snaar die meeklinkt (10:53)."],
+  done:"Je speelt patroon 1 en een bend met een beetje vervorming zonder dat er snaren meeklinken."},
  {id:"x3", w:2, title:"Vibrato met je hele arm, zoals Mayer en Clapton", goal:"Justin: 'whole arm vibrato' is het type dat spelers als Eric Clapton en John Mayer gebruiken. Bij gewone vibrato houd je de hals stevig vast en draai je vanuit een vast punt; hier beweegt je hele arm.",
   v:["GoP37ge1rFU","JustinGuitar: Whole Arm Vibrato (TE-110, 7 min)"], ex:[], 
   watch:[["0:18","Vibrato met je hele arm"],["1:48","Wijsvinger op fret 8 van de B-snaar"],["1:50","Duwen en trekken met je hele arm"],["5:01","Naar beneden trekken voelt onhandiger; laat je armgewicht het werk doen"],["7:07","Justin: had ik maar 15 jaar eerder begonnen"]],
@@ -2051,6 +2100,46 @@ function renderToday(S, ci, wn, total){
       '</div></div>';
   }
 }
+
+/* ---------- XP-agenda ---------- */
+let xpSel = null;
+function renderXpCal(){
+  const el = $("xpCal"); if(!el) return;
+  const m = xpByDay(), td = today(), start = parseDay(state.start), end = new Date(start); end.setMonth(end.getMonth() + (state.months||12)); end.setDate(end.getDate()-1);
+  const first = new Date(Math.min(start, ...Object.keys(m).filter(k=>m[k]>0).map(k=>parseDay(k)))); first.setHours(12,0,0,0);
+  const last = new Date(Math.max(end, new Date())); last.setHours(12,0,0,0);
+  const dayList = []; for(const d = new Date(first); d <= last; d.setDate(d.getDate()+1)) dayList.push(dkey(d));
+  const past = dayList.filter(k => k <= td), played = past.filter(k => m[k]>0), hit = played.filter(k => m[k] >= goalFor(k, m));
+  const sum = '<div class="xsum"><div><b>'+totalXp()+'</b><small>XP in totaal</small></div><div><b>'+streakDays()+'</b><small>'+(IS_J?'weken op rij':'dagen op rij')+'</small></div><div><b>'+(IS_J?bestWeekStreak():bestStreak())+'</b><small>langste reeks</small></div><div><b>'+played.length+'<span style="font-size:.8rem;color:var(--muted);font-weight:500"> / '+past.length+'</span></b><small>dagen geoefend · '+hit.length+'× dagdoel</small></div></div>';
+  const lvl = k => { const x = m[k]||0; if(k > td) return "fut"; if(!x) return ""; const g = goalFor(k, m); return x >= g*1.5 ? "l3" : x >= g ? "l2" : "l1"; };
+  let heat = ''; const lead = (parseDay(dayList[0]).getDay()+6)%7; for(let i=0;i<lead;i++) heat += '<i class="pre"></i>';
+  dayList.forEach(k => { heat += '<i class="'+lvl(k)+(k===td?' td':'')+'" title="'+k+': '+(m[k]||0)+' XP"></i>'; });
+  const legend = '<p class="hleg"><i></i> niet geoefend &nbsp;<i style="background:color-mix(in srgb,var(--good) 30%,var(--surface));border:0"></i> onder je doel &nbsp;<i style="background:color-mix(in srgb,var(--good) 60%,var(--surface));border:0"></i> doel gehaald &nbsp;<i style="background:var(--good);border:0"></i> 1,5× je doel</p>';
+  const months = []; const mc = new Date(last.getFullYear(), last.getMonth(), 1, 12);
+  while(mc >= new Date(first.getFullYear(), first.getMonth(), 1)){ months.push(new Date(mc)); mc.setMonth(mc.getMonth()-1); }
+  const wds = ["ma","di","wo","do","vr","za","zo"];
+  const mh = months.filter(M => dkey(new Date(M.getFullYear(), M.getMonth(), 1, 12)) <= td).map(M => {
+    const y = M.getFullYear(), mo = M.getMonth(), n = new Date(y, mo+1, 0).getDate(); let tot = 0, dp = 0;
+    let g = wds.map(w => '<span class="wd">'+w+'</span>').join(""); const lead2 = (new Date(y, mo, 1).getDay()+6)%7; for(let i=0;i<lead2;i++) g += '<span></span>';
+    for(let d=1; d<=n; d++){ const k = dkey(new Date(y, mo, d, 12)), x = m[k]||0, fut = k > td, inPlan = k >= state.start, goal = goalFor(k, m);
+      if(x){ tot += x; dp++; }
+      const cls = fut ? "fut" : x >= goal ? "g" : x ? "p" : (inPlan ? "miss" : "");
+      g += '<button type="button" class="mday '+cls+(k===td?' td':'')+'" data-xpday="'+k+'"'+(fut?' disabled':'')+'><span class="dn">'+d+'</span><span class="dx">'+(fut ? '' : x ? x : (inPlan ? '–' : ''))+'</span></button>'; }
+    let nm = ""; try{ nm = M.toLocaleDateString("nl-NL",{month:"long", year:"numeric"}); }catch(e){ nm = y+"-"+(mo+1); }
+    return '<div class="month card" style="padding:14px"><h3>'+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+'<small>'+tot+' XP · '+dp+(dp===1?' dag':' dagen')+'</small></h3><div class="mgrid">'+g+'</div>'+(xpSel && xpSel.slice(0,7)===dkey(M).slice(0,7) ? xpDetail(xpSel, m) : '')+'</div>';
+  }).join("");
+  el.innerHTML = sum + '<div class="card" style="padding:14px"><h3 style="font-size:1rem;margin:0 0 8px">Je jaar</h3><div class="heat">'+heat+'</div>'+legend+'</div>' + mh;
+}
+function xpDetail(k, m){
+  const x = m[k]||0, g = goalFor(k, m), blocks = Object.keys(BLK_NAME).filter(b => state.done[dayId(k,b)] && state.done[dayId(k,b)].on).map(b => BLK_NAME[b]);
+  let nm = k; try{ nm = parseDay(k).toLocaleDateString("nl-NL",{weekday:"long", day:"numeric", month:"long"}); }catch(e){}
+  return '<div class="xdet"><b>'+esc(nm)+'</b><br>'+(x ? x+' XP · dagdoel '+g+' XP '+(x>=g?'<b style="color:var(--good)">gehaald</b>':'niet gehaald') : 'Niet geoefend')+(blocks.length ? '<br>Blokken: '+esc(blocks.join(", ")) : '')+'</div>';
+}
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-xpday]"); if(d){ xpSel = xpSel===d.dataset.xpday ? null : d.dataset.xpday; renderXpCal(); return; }
+  if(e.target.closest("#goalCard")){ showTab("xp"); renderXpCal(); }
+});
+document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.id==="goalCard"){ e.preventDefault(); showTab("xp"); renderXpCal(); } });
 
 /* ---------- jaarplan ---------- */
 function renderPlan(S, ci, planIdx){
@@ -4700,6 +4789,7 @@ function showTab(name, scroll){
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab===name)));
   document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== "p-"+name);
   try{ localStorage.setItem("bluesroad.tab", name); }catch(e){}
+  if(name==="xp"){ try{ renderXpCal(); }catch(e){ console.error(e); } }
   if(name==="samen"){ const dot = $("samenDot"); if(dot) dot.hidden = true; try{ loadBoard(); }catch(e){} }
   if(scroll !== false) window.scrollTo({top:0});
 }
