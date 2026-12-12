@@ -789,6 +789,7 @@ body.ovopen{overflow:hidden}
     <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Leaderboard</span><i class="tdot" id="samenDot" hidden></i></button>
     <button type="button" role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="3"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01"/></svg>Setup</button>
     <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
+    <button type="button" role="tab" data-tab="jam" aria-selected="false" id="tabJam"><svg viewBox="0 0 24 24"><path d="M14 4l6 6"/><path d="M17 7l-7.5 7.5"/><path d="M9.5 14.5a4 4 0 1 1-5 5 3 3 0 0 0 2-3 3 3 0 0 1 3-2z"/></svg>Jam</button>
     <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oor</button>
     <button type="button" role="tab" data-tab="meer" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Meer</button>
   </div>
@@ -922,10 +923,6 @@ body.ovopen{overflow:hidden}
     </article>
   </div>
   <details class="jamdet" id="songDet" hidden></details>
-  <details class="jamdet" id="jamDet" hidden><summary><b>Jammen</b> <span class="muted">· extra, als je tijd over hebt: improviseer over een backing track</span></summary>
-  <div id="jamReal"></div>
-  <div id="jamBox"></div>
-  </details>
   <details class="jamdet" id="elDet" hidden></details>
   <div id="vidBox"></div>
 </section>
@@ -982,6 +979,15 @@ body.ovopen{overflow:hidden}
 </section>
 
 <!-- ===================== OORTRAINING ===================== -->
+<section id="p-jam" role="tabpanel" hidden>
+  <div class="pane-head">
+    <h1>Jammen</h1>
+    <p>Improviseer over echte backing tracks. Kies een toonsoort, druk op play en speel met de toonladder die eronder op de hals staat.</p>
+  </div>
+  <div id="jamReal"></div>
+  <div id="jamBox"></div>
+</section>
+
 <section id="p-oor" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Oortraining: alle lijsten</h1>
@@ -1981,9 +1987,10 @@ function renderPlan(S, ci, planIdx){
     });
     h += '</ol></div>';
   });
-  if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length;
-    h += '<div class="phase"><div class="ph"><span class="n">⚡</span><div><h2>Elektrische reis</h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div></div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
-      ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+vid(x.v[0], x.v[1], "Hoofdles")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>'; }
+  if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length, EL = gmEl(), all = done===ELEC.length;
+    const eh = '<div class="phase'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':'⚡')+'</span><div><h2>Elektrische reis</h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
+      ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+vid(x.v[0], x.v[1], "Hoofdles")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>';
+    h = EL ? eh + '<p class="phase-why" style="margin:4px 0 14px">Hieronder je gewone reis. Blok 1 t/m 3 volg je daaruit, ook op elektrische dagen.</p>' + h : h + eh; }
   $("planList").innerHTML = h;
 }
 
@@ -4401,7 +4408,11 @@ const JAMF = [
  {g:"E", n:"SRV Texas shuffle in E", id:"oGxoqefJMaA", by:"Jam Along Backing Tracks", key:"E", info:"Shuffle in E"},
  {g:"G", n:"John Mayer-stijl blues in G", id:"xEQ4011sNwI", by:"Back in Track", key:"G", info:"Blues in G"},
  {g:"G", n:"Gravity (John Mayer)", id:"4s0QUoyUkR8", by:"HJW Music", key:"G", info:"Zonder lead en zang: voor je Gravity-solo"},
- {g:"D", n:"Belief (John Mayer)", id:"jsk-HexSI9Q", by:"Kaden Kelly", key:"D", info:"Originele opname zonder gitaar. De solo begint op 2:25, in D mineur"}
+ {g:"D", n:"Belief (John Mayer)", id:"jsk-HexSI9Q", by:"Kaden Kelly", key:"D", info:"Originele opname zonder gitaar. De solo begint op 2:25, in D mineur"},
+ {g:"D", n:"Slow blues-ballad in D mineur", id:"YZoaGy8dL_0", by:"Quist", key:"D", info:"60 BPM. Dm Gm Dm Dm | Gm Gm Dm Dm | A Bb A Dm A. D mineur pentatonisch en D blues. Begint met een solo van Quist"},
+ {g:"D", n:"Vibey groove-blues in D mineur", id:"gI-B0l9w4nw", by:"Quist", key:"D", info:"90 BPM. Lang op Dm, dan Gm en Am. D mineur pentatonisch en D blues. Begint met een solo van Quist"},
+ {g:"D", n:"Groove-blues in D mineur", id:"PAK-S7NMo0U", by:"Quist", key:"D", info:"12 maten: Dm, Gm, A. D mineur pentatonisch en D blues. Begint met een solo van Quist"},
+ {g:"D", n:"D mixolydisch blues-jam", id:"JQ3NjWGDIXk", by:"Quist", key:"D", info:"Majeur-bluesgevoel in D: meng D mineur en D majeur pentatonisch. Begint met een solo van Quist"}
 ];
 const JLIST = IS_B ? JAMB : JAMF;
 const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
@@ -4461,14 +4472,14 @@ function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J
     SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   el.open = was; }
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
-function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = true; if(el.hidden) return;
+function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B || !gmEl(); if(el.hidden) return;
   const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
-  el.innerHTML = '<summary><b>Elektrisch: de Belief-solo</b> <span class="muted">· alleen op dagen met je elektrische gitaar · '+n+'/'+EL_STEPS.length+'</span></summary>'+
+  el.innerHTML = '<summary><b>⚡ De Belief-solo, stap voor stap</b> <span class="muted">· '+n+'/'+EL_STEPS.length+'</span></summary>'+
     '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
     EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">🎸 Open de jam in D</button></p>');
   el.open = was; }
-document.addEventListener("click", e => { const b = e.target.closest("[data-jamd]"); if(!b) return; if(jam.on) jamStop(); jam.key = b.dataset.jamd; jamSave(); renderJam(); const jd = $("jamDet"); if(jd){ jd.hidden = false; jd.open = true; jd.scrollIntoView({behavior:"smooth", block:"start"}); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-jamd]"); if(!b) return; if(jam.on) jamStop(); jam.key = b.dataset.jamd; jamSave(); renderJam(); showTab("jam"); });
 document.addEventListener("change", e => { const c = e.target.closest("[data-el]"); if(!c) return; const id = "el:belief:"+c.dataset.el; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Belief-solo: stap gehaald +5 XP"); } else delete state.done[id]; save(); renderEl(); });
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
 const VID = {db:null, list:[], urls:{}};
@@ -4511,7 +4522,7 @@ function profilePicker(){
     const w = $("b-wis"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-wis"]'); if(jw) jw.hidden = false;
     const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
     const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
-    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true;
+    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true; const jt = $("tabJam"); if(jt) jt.hidden = true;
     const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken, samen ongeveer 20 minuten: eerst je akkoordwissels, dan het nummer of de techniek van deze week. Speel 5 dagen per week, dan is je week binnen.";
     const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Jouw plan in zeven fases, van je eerste drie akkoorden tot je eigen setlist. Elke dag: akkoordwissels (blok 1) en je les (blok 2).";
     const lg = document.querySelector("#p-plan .legend"); if(lg) lg.hidden = true;
@@ -4523,7 +4534,7 @@ function profilePicker(){
     const w = $("b-jam"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-jam"]'); if(jw) jw.hidden = false;
     const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
     const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
-    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true;
+    const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true; const jt = $("tabJam"); if(jt) jt.hidden = true;
     const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken: eerst jammen over de backing track, dan je les van deze week. Neem af en toe een filmpje op om je groei te horen.";
     const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Your plan in nine phases: groove, shell chords, chords outside the key, your songs and playing by ear. Every day: jam (block 1) and your lesson (block 2).";
     const lg = document.querySelector("#p-plan .legend"); if(lg) lg.hidden = true;
