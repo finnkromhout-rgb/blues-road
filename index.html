@@ -23,7 +23,7 @@
   --c-ear:#2f4fd8; --c-ear-s:#e7ebfc;
   --c-iv:#7b3fd4;  --c-iv-s:#f0e8fc;
   --c-fret:#0c8577; --c-fret-s:#dff3ef;
-  --c-tech:#c0661a; --c-tech-s:#fbeadb;
+  --c-tech:#c0661a; --c-tech-s:#fbeadb; --c-el:#3563d8; --c-el-s:#e4ebfc;
   --good:#1d8657; --good-soft:#e0f3e9; --bad:#c0392b;
   --yt:#d6312b;
   --shadow:0 1px 2px rgba(23,22,29,.05), 0 6px 20px -10px rgba(23,22,29,.18);
@@ -39,7 +39,7 @@
     --c-ear:#8ea2ff; --c-ear-s:#232a52;
     --c-iv:#bf98ff;  --c-iv-s:#33224f;
     --c-fret:#4fd1bf; --c-fret-s:#123a35;
-    --c-tech:#f3a35a; --c-tech-s:#3f2a16;
+    --c-tech:#f3a35a; --c-tech-s:#3f2a16; --c-el:#86a8ff; --c-el-s:#1b2643;
     --good:#55c995; --good-soft:#163424; --bad:#ff7b6e; --yt:#ff5a52;
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.6);
     color-scheme: dark;
@@ -735,6 +735,39 @@ body.ovopen{overflow:hidden}
 .ivref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}.ivrn{font-weight:700;min-width:7.5em;font-size:.92rem}
 .ivref .chip{cursor:pointer;white-space:normal;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem}
 .gmode{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+/* elektrisch zijpad */
+.c-el{--c:var(--c-el);--cs:var(--c-el-s)}
+.blk.elec{border-color:var(--c-el);box-shadow:0 0 0 2px var(--c-el-s),var(--shadow)}
+.blk.elec .bn{background:var(--c-el)!important;color:#fff}
+.elrib{display:inline-flex;align-items:center;gap:6px;background:var(--c-el);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:6px}
+.gmode{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+.gmode.on{border-color:var(--c-el)}
+.gmode .seg{margin:0}
+.gmode .seg button[data-gm="el"][aria-pressed="true"]{border-color:var(--c-el);color:var(--c-el);background:var(--c-el-s)}
+.gmap{width:100%;font-size:.8rem;font-weight:700;color:var(--muted);display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;margin-top:8px}
+.gmap i{display:block;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.gmap i b{position:absolute;inset:0 auto 0 0;background:var(--c-tech);border-radius:4px}
+.gmap .el i{background:repeating-linear-gradient(90deg,var(--c-el-s) 0 6px,transparent 6px 10px)}
+.gmap .el i b{background:var(--c-el)}
+.gmap span.act{color:var(--ink)}
+.gmap .el span.act{color:var(--c-el)}
+.gmap>div{display:contents}
+.phase.side{border:2px dashed var(--c-el);background:color-mix(in srgb,var(--c-el-s) 45%,var(--surface))}
+.phase.side .ph .n{background:var(--c-el);color:#fff}
+.phase.side.cur{border-style:solid}
+.phase.side .tl li{--c:var(--c-el);--cs:var(--c-el-s)}
+.sidetag{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c-el);border:1.5px solid var(--c-el);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.branch{position:relative;margin:-8px 0 26px 34px;padding:16px 14px 14px 26px;border-left:4px dashed var(--c-el);border-radius:0 0 0 22px}
+.branch::before{content:"";position:absolute;left:-4px;top:-18px;width:4px;height:18px;background:var(--c-el)}
+.branch .bhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.branch .bhead .bic{width:40px;height:40px;border-radius:12px;background:var(--c-el);color:#fff;display:grid;place-items:center;font-size:1.3rem;flex:none}
+.branch h2{font-size:1.15rem;margin:0}
+.branch p.bsub{margin:0;color:var(--muted);font-size:.86rem}
+.branch .pn.now .pc{background:var(--c-el);border-color:var(--c-el);box-shadow:0 5px 0 color-mix(in srgb,var(--c-el) 60%,#000);color:#fff}
+.branch .pn.now .pc svg{fill:#fff}
+.branch .pn .pc{width:50px;height:50px}
+.branch .vprog .bar i{background:var(--c-el)}
+.branch.dim{opacity:.75}
 </style>
 </head>
 <body>
@@ -1934,7 +1967,8 @@ function renderToday(S, ci, wn, total){
   if(tq) tqRender();
 
   /* 4 les */
-  if(ci < 0){
+  $("b-tech").classList.toggle("elec", gmEl());
+  if(ci < 0 && !gmEl()){
     $("techKicker").textContent = "Alle lessen klaar"; $("techTitle").textContent = "Je hebt de hele route afgerond";
     $("tTech").innerHTML = '<p class="lead">Kies nu zelf nummers, zoek ze uit op gehoor en improviseer erover. Daar was het allemaal voor.</p>';
   } else if(gmEl() && ELEC.findIndex(x => !isDone(x.id)) < 0){
@@ -1942,9 +1976,10 @@ function renderToday(S, ci, wn, total){
     $("tTech").innerHTML = '<p class="lead">Alle elektrische lessen gedaan. Speel op je elektrische dagen nu je gewone lessen, of jam over de backing tracks.</p>';
   } else {
     const EL = gmEl(), LST = EL ? ELEC : ALL; if(EL) ci = ELEC.findIndex(x => !isDone(x.id));
+    $("b-tech").classList.toggle("elec", EL);
     const s = LST[ci];
-    $("techKicker").textContent = EL ? "⚡ Elektrisch · les "+(ci+1)+" van "+ELEC.length : "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
-    $("techTitle").innerHTML = T(s.title);
+    $("techKicker").textContent = EL ? "Les "+(ci+1)+" van "+ELEC.length+" op je zijpad" : "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
+    $("techTitle").innerHTML = (EL ? '<span class="elrib">⚡ Zijpad · elektrisch</span><br>' : '')+T(s.title);
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
@@ -1988,7 +2023,7 @@ function renderPlan(S, ci, planIdx){
     h += '</ol></div>';
   });
   if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length, EL = gmEl(), all = done===ELEC.length;
-    const eh = '<div class="phase'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':'⚡')+'</span><div><h2>Elektrische reis</h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
+    const eh = '<div class="phase side'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':'⚡')+'</span><div><h2>⤷ Elektrische reis <span class="sidetag">Zijpad</span></h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
       ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+vid(x.v[0], x.v[1], "Hoofdles")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>';
     h = EL ? eh + '<p class="phase-why" style="margin:4px 0 14px">Hieronder je gewone reis. Blok 1 t/m 3 volg je daaruit, ook op elektrische dagen.</p>' + h : h + eh; }
   $("planList").innerHTML = h;
@@ -2303,6 +2338,10 @@ function renderJourney(S, ci){
       h += '<p class="finale">'+(allDone ? 'Je hebt de hele reis gemaakt. Speel nu je eigen nummers, zoek ze uit op gehoor en improviseer. Het stadion is van jou.' : 'Rond alle zes secties af en je staat in het uitverkochte stadion.')+'</p>';
     }
     h += '</section>';
+    if(vi===curV && !IS_J && !IS_B){ const E = gmEl(), en = ELEC.filter(x => isDone(x.id)).length, eci = ELEC.findIndex(x => !isDone(x.id));
+      h += '<section class="branch'+(E?'':' dim')+'"><div class="bhead"><span class="bic">⚡</span><div><h2>Zijpad: elektrisch</h2><p class="bsub">'+(E?'Staat aan: blok 4 is nu deze route':'Zet Elektrisch aan op Vandaag om deze route te lopen')+'. Blok 1 t/m 3 blijven op de hoofdroute.</p></div></div>'+
+        '<div class="vprog"><div class="bar"><i style="width:'+(en/ELEC.length*100)+'%"></i></div><span class="num">'+en+'/'+ELEC.length+' lessen</span></div><ol class="path">'+
+        ELEC.map((x,i) => { const ok = isDone(x.id), now = i===eci; return '<li class="pn '+['c','r','c','l'][i%4]+(ok?' ok':'')+(now?' now':'')+(!ok&&!now?' todo':'')+'"><button type="button" class="pbtn" data-openstep="'+x.id+'" aria-label="'+esc(short(x.title))+'"><span class="pc">'+(ok?CHECK:(now?PLAY:'<b>'+(i+1)+'</b>'))+'</span></button><span class="pl2"><b>'+esc(short(x.title))+'</b><small>'+(now?(E?'Nu bezig':'Volgende elektrische les'):'')+'</small></span></li>'; }).join("")+'</ol></section>'; }
   });
   $("journey").innerHTML = h;
   // mini-kaart op Vandaag
@@ -4559,7 +4598,11 @@ function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k]
   return {need, lock: ovr ? [] : lock, gaps, ovr}; }
 const andJoin = a => a.length>1 ? a.slice(0,-1).join(", ")+" en "+a[a.length-1] : (a[0]||"");
 function renderGmode(){ const el = $("gmodeBox"); if(!el) return; if(IS_J || IS_B){ el.innerHTML = ""; return; } const E = gmEl();
-  el.innerHTML = '<div class="gmode"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">🎸 Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">⚡ Elektrisch</button></div></div>'; }
+  const ci = curIdx(), aDone = ALL.filter(x => isDone(x.id)).length, eDone = ELEC.filter(x => isDone(x.id)).length;
+  el.innerHTML = '<div class="gmode'+(E?' on':'')+'"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">🎸 Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">⚡ Elektrisch</button></div>'+
+    '<div class="gmap"><div><span class="'+(E?'':'act')+'">Hoofdroute</span><i><b style="width:'+(aDone/ALL.length*100)+'%"></b></i><span class="'+(E?'':'act')+'">'+aDone+'/'+ALL.length+'</span></div>'+
+    '<div class="el"><span class="'+(E?'act':'')+'">⤷ ⚡ Zijpad</span><i><b style="width:'+(eDone/ELEC.length*100)+'%"></b></i><span class="'+(E?'act':'')+'">'+eDone+'/'+ELEC.length+'</span></div></div>'+
+    '<p class="small muted" style="margin:6px 0 0">'+(E ? 'Blok 1 t/m 3 blijven je hoofdroute. Alleen blok 4 is vandaag je elektrische les.' : 'Op elektrische dagen wordt blok 4 je zijpad; de rest blijft hetzelfde.')+'</p></div>'; }
 document.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if(!b) return; try{ localStorage.setItem(GMK, b.dataset.gm); }catch(_){} toast(b.dataset.gm==="el" ? "Elektrisch: blok 4 is nu je elektrische les. Blok 1 t/m 3 blijven hetzelfde." : "Akoestisch: blok 4 is weer je gewone les."); render(); });
 function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = catchUpInfo(), nm = k => (DAYK.indexOf(k)+1)+" ("+BLK_NAME[k]+")";
   if(!C.need.length){ el.innerHTML = ""; return; }
