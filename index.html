@@ -945,6 +945,31 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .ampsvg .albl{font:700 8.5px var(--body);fill:#e6e6e6}
 .ampsvg .glbl{fill:#9a9aa3;font:500 7px var(--body)}
 .ampsvg .aled{fill:#444}.ampsvg .aled.on{fill:#3ddc84;filter:drop-shadow(0 0 3px #3ddc84)}
+/* ===== make-over: overzicht ===== */
+details.fold{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--surface)}
+details.fold > summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:600;font-size:.92rem;display:flex;align-items:center;gap:8px}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+details.fold[open] > summary::after{transform:rotate(-135deg)}
+details.fold > :not(summary){padding:0 12px 10px}
+details.fold .cnt{font-weight:500;color:var(--muted);font-size:.8rem;background:var(--sunk);border-radius:99px;padding:1px 8px}
+details.fold.more{border:0;background:none;margin:-6px 0 8px}
+details.fold.more > summary{padding:2px 0;color:var(--accent);font-size:.85rem}
+details.fold.more > summary::after{display:none}
+details.fold.more > :not(summary){padding:0}
+.check.goal1{background:var(--accent-soft);border-left:4px solid var(--accent);font-size:.95rem}
+.check.goal1 b{color:var(--accent)}
+.lead b{color:var(--ink)}
+details.tip > summary{list-style:none;cursor:pointer;display:flex;align-items:center}
+details.tip > summary::-webkit-details-marker{display:none}
+details.tip > summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+details.tip[open] > summary::after{transform:rotate(-135deg)}
+details.tip > p{margin-top:6px}
+.fcard > .fhd{cursor:pointer;position:relative;padding-right:22px}
+.fcard > .fhd::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.fcard:not(.folded) > .fhd::after{transform:translateY(-30%) rotate(-135deg)}
+.fcard.folded > :not(.fhd){display:none!important}
+.fcard.folded{padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -2224,10 +2249,9 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
     const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
-    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
-      (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
-      '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
-      '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
+    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
+      extrasFold(s)+
+      '<div style="margin-top:12px">'+watchList(s)+'</div></div><div>'+keepList(s)+
       (s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+
       '<button class="btn" type="button" data-finish="'+s.id+'">Ik kan dit, volgende les</button>'+
       (LST[ci+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(LST[ci+1].title))+(LST[ci+2]?', dan '+esc(short(LST[ci+2].title)):'')+'. <button type="button" class="linkbtn" data-goto="plan">Jaarplan</button></p>' : '')+
@@ -2359,7 +2383,7 @@ function ampHtml(){
   const row = (name, sub, knobs) => '<div class="amprow"><p class="ampname"><b>'+name+'</b> <span>'+sub+'</span></p><div class="knobs">'+knobs+'</div></div>';
   return '<div class="ampcard"><p class="lbl" style="margin:0 0 2px">Jouw Blackstar ID:Core Stereo 40 en Ibanez GIO</p><p class="small muted" style="margin:0 0 10px">Startpunten, daarna op je oor bijstellen. Sla elke klank op onder zijn Voice-stand: de ID:Core onthoudt per Voice één instelling.</p>'+
     '<div class="amprow"><p class="ampname"><b>Tik aan wat je gaat spelen</b> <span>versterker en gitaar draaien mee</span></p>'+gtrHtml()+'</div>'+
-    '<p class="small muted" style="margin:8px 0 0">Reverb aanzetten: druk op REV tot het lampje groen is (groen = aan en geselecteerd), zet TYPE op 3 (Spring) en LEVEL rond 3. Spring, omdat Mayers versterkers een buizen-veergalm hebben (Guitar World). Waarom de rest: Clean Bright is volgens de handleiding een \'boutique\'-klank die breekt als je hard aanslaat; de ISF schuift van USA naar Brits (MusicRadar), en Mayer klinkt Amerikaans. Gain en pickups: Blackstars eigen Mayer-les (Studio 10, met een Strat); jouw GIO heeft aan de halskant dezelfde smalle elementen. Draai de gain terug richting de helft als je harder speelt.</p></div>';
+    '<details class="fold" style="margin-top:8px"><summary>Hoe zet ik reverb aan, en waarom deze standen?</summary><p class="small muted" style="margin:6px 0 0">Reverb aanzetten: druk op REV tot het lampje groen is (groen = aan en geselecteerd), zet TYPE op 3 (Spring) en LEVEL rond 3. Spring, omdat Mayers versterkers een buizen-veergalm hebben (Guitar World). Waarom de rest: Clean Bright is volgens de handleiding een \'boutique\'-klank die breekt als je hard aanslaat; de ISF schuift van USA naar Brits (MusicRadar), en Mayer klinkt Amerikaans. Gain en pickups: Blackstars eigen Mayer-les (Studio 10, met een Strat); jouw GIO heeft aan de halskant dezelfde smalle elementen. Draai de gain terug richting de helft als je harder speelt.</p></details></div>';
 }
 
 /* ---------- Finns gitaar (Ibanez GIO, HSS) met standen per nummer ---------- */
@@ -2408,6 +2432,24 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-gtr]
     const nu = nw.querySelectorAll(".gpu"), ou = box.querySelectorAll(".gpu"); ou.forEach((x,i)=> x.classList.toggle("on", nu[i].classList.contains("on")));
     const nt = nw.querySelectorAll(".glbl"), ot = box.querySelectorAll(".glbl"); ot.forEach((x,i)=> x.textContent = nt[i].textContent);
     box.querySelector(".gtrinfo").innerHTML = nw.querySelector(".gtrinfo").innerHTML; }); });
+
+/* ---------- inklapbare kaarten (make-over): koppen blijven zichtbaar, inhoud klapt in ---------- */
+const FOLDK = "bluesroad.fold."+PROFILE;
+function foldGet(){ try{ return JSON.parse(localStorage.getItem(FOLDK)||"{}"); }catch(e){ return {}; } }
+const FOLDSETS = [
+  {sel:"#p-meer .stack > .card", hd:":scope > h2", def:(el,i)=> i===0},
+  {sel:"#p-oor .two > .card", hd:":scope > h2", def:(el,i)=> i===0},
+  {sel:"#shopList > .shopsec", hd:":scope > .shophd", def:(el,i,all)=> el===[...all].filter(x=>!x.classList.contains("locked")).pop()},
+  {sel:"#planList > .phase", hd:":scope > .ph", def:(el)=> el.classList.contains("cur") || (el.classList.contains("side") && gmEl())}
+];
+function applyFolds(){ const st = foldGet();
+  FOLDSETS.forEach(set => { const all = document.querySelectorAll(set.sel); all.forEach((el,i) => { const hd = el.querySelector(set.hd); if(!hd) return;
+    const key = set.sel.split(" ")[0]+"|"+(hd.textContent||"").trim().slice(0,40);
+    el.classList.add("fcard"); hd.classList.add("fhd"); hd.dataset.fkey = key; hd.setAttribute("role","button"); hd.tabIndex = 0;
+    const open = key in st ? st[key] : set.def(el,i,all); el.classList.toggle("folded", !open); hd.setAttribute("aria-expanded", open); }); }); }
+function foldToggle(hd){ const el = hd.closest(".fcard"); if(!el) return; const open = el.classList.toggle("folded") === false; hd.setAttribute("aria-expanded", open); const st = foldGet(); st[hd.dataset.fkey] = open; try{ localStorage.setItem(FOLDK, JSON.stringify(st)); }catch(e){} }
+document.addEventListener("click", e => { const hd = e.target.closest(".fhd"); if(!hd || e.target.closest("button:not(.fhd),a,input,details")) return; foldToggle(hd); });
+document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("fhd")){ e.preventDefault(); foldToggle(e.target); } });
 
 /* ---------- XP-agenda ---------- */
 let xpSel = null;
@@ -2467,9 +2509,9 @@ function renderPlan(S, ci, planIdx){
     p.steps.forEach(s => {
       const i = ALL.indexOf(s), ok = isDone(s.id), cur = i===ci;
       h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'NU · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
-        '<div class="sb"><div><p style="margin-top:0">'+esc(s.goal)+'</p>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
-        (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+'</div>'+
-        '<div>'+watchList(s)+keepList(s)+'<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
+        '<div class="sb"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
+        extrasFold(s)+'</div>'+
+        '<div>'+watchList(s)+keepList(s)+
         '<label class="done" for="cb-'+s.id+'"><input type="checkbox" id="cb-'+s.id+'" data-step="'+s.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div>'+
         (s.tab ? '<div class="full"><p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre></div>' : '')+
         '</div></details></li>';
@@ -2478,7 +2520,7 @@ function renderPlan(S, ci, planIdx){
   });
   if(!IS_J && !IS_B){ const done = ELEC.filter(x => isDone(x.id)).length, EL = gmEl(), all = done===ELEC.length;
     const eh = '<div class="phase side'+(EL && !all?' cur':'')+(all?' past':'')+'"><div class="ph"><span class="n">'+(all?'✓':ICO.bolt)+'</span><div><h2>⤷ Elektrische reis <span class="sidetag">Zijpad</span></h2><span class="w">'+done+' van '+ELEC.length+' · op je elektrische dagen</span></div>'+(EL && !all?'<span class="tag c-tech">Nu</span>':'')+'</div><p class="phase-why">Alleen wat anders is op een elektrische gitaar: klank, dempen, arm-vibrato en solo\'s. Oor, intervallen, hals en snelle vingers zijn hetzelfde voor beide gitaren. Zet bovenaan Vandaag op Elektrisch, dan staat deze les in blok 4.</p><ol class="tl">'+
-      ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div><p style="margin-top:0">'+esc(x.goal)+'</p>'+(x.amp ? ampHtml() : '')+vid(x.v[0], x.v[1], "Hoofdles")+(x.v2 ? vid(x.v2[0], x.v2[1], "Tweede hoofdles") : "")+'</div><div>'+keepList(x)+'<div class="check"><b>Klaar als:</b> '+esc(x.done)+'</div><label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>';
+      ELEC.map(x => { const ok = isDone(x.id); return '<li class="'+(ok?'ok':'')+'"><details class="s" data-id="'+x.id+'"><summary><span class="dot">'+CHECK+'</span><span class="st">'+esc(x.title)+'</span><span class="chev">▶</span></summary><div class="sb"><div>'+smartText(x.goal)+(x.amp ? ampHtml() : '')+vid(x.v[0], x.v[1], "Hoofdles")+(x.v2 ? vid(x.v2[0], x.v2[1], "Tweede hoofdles") : "")+'</div><div><div class="check goal1"><b>Doel van deze les:</b> '+esc(x.done)+'</div>'+keepList(x)+'<label class="done" for="cb-'+x.id+'"><input type="checkbox" id="cb-'+x.id+'" data-step="'+x.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div></div></details></li>'; }).join("")+'</ol></div>';
     h = EL ? eh + '<p class="phase-why" style="margin:4px 0 14px">Hieronder je gewone reis. Blok 1 t/m 3 volg je daaruit, ook op elektrische dagen.</p>' + h : h + eh; }
   $("planList").innerHTML = h;
 }
@@ -2539,8 +2581,11 @@ const wl = r => r[0]===r[1] ? "week "+r[0] : "week "+r[0]+"–"+r[1];
 function curIdx(){ const i = ALL.findIndex(s => !isDone(s.id)); return i; }
 const sec = t => t.split(":").reduce((a,x)=>a*60+(+x),0);
 const tlink = (id,t) => YT(id) + (id.startsWith("http") ? "" : "&t=" + sec(t) + "s");
-function watchList(s){ if(!s.watch || !s.watch.length) return ""; return '<p class="lbl">Volg in de video</p><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul>'; }
-function keepList(s){ return '<p class="lbl">Blijf herhalen</p><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>'; }
+function smartText(t){ t = t||""; if(t.length < 170) return '<p class="lead">'+esc(t)+'</p>'; const m = t.match(/^(.{40,}?[.!?:])\s+(.*)$/s); if(!m) return '<p class="lead">'+esc(t)+'</p>';
+  return '<p class="lead"><b>'+esc(m[1])+'</b></p><details class="fold more"><summary>Lees meer</summary><p class="lead" style="margin-top:6px">'+esc(m[2])+'</p></details>'; }
+function extrasFold(s){ return s.ex && s.ex.length ? '<details class="fold"><summary>Extra video\'s en bronnen <span class="cnt">'+s.ex.length+'</span></summary><div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div></details>' : ''; }
+function watchList(s){ if(!s.watch || !s.watch.length) return ""; return '<details class="fold"><summary>Volg in de video <span class="cnt">'+s.watch.length+' momenten</span></summary><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul></details>'; }
+function keepList(s){ return '<details class="fold" open><summary>Blijf herhalen <span class="cnt">'+s.keep.length+'</span></summary><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></details>'; }
 function laneIdx(items, wn){ const f = state.months/12; if(wn < Math.round((items[0].w[0]-1)*f)+1) return -1; for(let i=0;i<items.length;i++){ if(wn <= Math.round(items[i].w[1]*f)) return i; } return items.length-1; }
 const playSvg = PLAY;
 function vid(id, title, sub, cls){ return '<a class="vid '+(cls||'')+'" href="'+YT(id)+'" target="_blank" rel="noopener"><span class="p">'+playSvg+'</span><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></a>'; }
@@ -3529,7 +3574,7 @@ function boFace(ic){ return ic==="good" ? "knipoog" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
   const tips = (IS_J ? coachTipsJ() : IS_B ? [] : coachTips()).slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
-  el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map(t => '<div class="tip c-'+t.ic+'"><b>'+esc(t.t)+'</b><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</div>').join("")+'</div>';
+  el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map((t,i) => '<details class="tip c-'+t.ic+'"'+(i===0?' open':'')+'><summary><b>'+esc(t.t)+'</b></summary><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</details>').join("")+'</div>';
   renderInsights();
 }
 /* Bo-bericht na tikken op een melding */
@@ -4471,7 +4516,7 @@ function trStepHtml(step, key, state0){
   const T = TRAINERS[key];
   return '<div class="trstep '+state0+'"><div class="trhd"><span class="trdot">'+(state0==="done"?CHECK:'')+'</span><b>'+esc(step.t)+'</b>'+(step.kind&&state0==="cur"?'<span class="pill kind">'+esc(step.kind)+'</span>':'')+(state0==="cur"&&step.ts?'<a class="chip yt" href="'+tlink(step.video||T.video, step.ts[0])+'" target="_blank" rel="noopener">'+PLAY+' '+step.ts[0]+'</a>':'')+'</div>'+
     (state0==="cur"&&step.src?'<p class="srcrow"><span class="lbl" style="margin:0">Bron</span>'+step.src.map(x=>'<a class="chip'+(x[1]?' yt':'')+'" href="'+(x[1]?tlink(x[0], x[1]):x[0])+'" target="_blank" rel="noopener">'+(x[1]?PLAY+' '+x[1]+' · ':'↗ ')+esc(x[2])+'</a>').join("")+'</p>':'')+
-    (state0==="cur" ? '<div class="trbody"><ul class="todo">'+step.do.map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul>'+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+drHtml(step)+trToolHtml(step)+(step.cards||[]).map(c => c==="spiek" ? spiekHtml(step) : c==="octaaf" ? octHtml(step) : "").join("")+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+drLine(step)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
+    (state0==="cur" ? '<div class="trbody"><ul class="todo"><li>'+esc(step.do[0]||"")+'</li></ul>'+(step.do.length>1 ? '<details class="fold"><summary>Zo doe je het verder <span class="cnt">'+(step.do.length-1)+'</span></summary><ul class="todo">'+step.do.slice(1).map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul></details>' : '')+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+drHtml(step)+trToolHtml(step)+(step.cards||[]).map(c => c==="spiek" ? spiekHtml(step) : c==="octaaf" ? octHtml(step) : "").join("")+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+drLine(step)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
 }
 function trHtml(key, compact){
   const T = TRAINERS[key], cur = trCur(key), ci = cur ? T.steps.indexOf(cur) : T.steps.length;
@@ -5075,7 +5120,7 @@ document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh
   blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
 function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
-  setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); }catch(e){ console.error(e); } }, 0);
+  setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); }catch(e){ console.error(e); } }, 0);
   try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
@@ -5098,6 +5143,7 @@ function showTab(name, scroll){
   document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== "p-"+name);
   try{ localStorage.setItem("bluesroad.tab", name); }catch(e){}
   if(name==="xp"){ try{ renderXpCal(); }catch(e){ console.error(e); } }
+  try{ applyFolds(); }catch(e){}
   if(name==="jam"){ try{ rdRefresh(); document.querySelectorAll("[data-tonebox]").forEach(el => el.innerHTML = ampHtml()); }catch(e){ console.error(e); } }
   if(name==="samen"){ const dot = $("samenDot"); if(dot) dot.hidden = true; try{ loadBoard(); }catch(e){} }
   if(scroll !== false) window.scrollTo({top:0});
@@ -5123,7 +5169,7 @@ function mark(id, on){ const b = xpByDay()[today()]||0, lv = levelOf(totalXp());
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if(tb){ showTab(tb.dataset.tab); return; }
   const go = e.target.closest("[data-goto]"); if(go){ showTab(go.dataset.goto); return; }
-  const os = e.target.closest("[data-openstep]"); if(os){ showTab("plan"); const d = document.querySelector('details.s[data-id="'+os.dataset.openstep+'"]'); if(d){ d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}), 30); } return; }
+  const os = e.target.closest("[data-openstep]"); if(os){ showTab("plan"); const d = document.querySelector('details.s[data-id="'+os.dataset.openstep+'"]'); if(d){ const ph = d.closest(".fcard"); if(ph) ph.classList.remove("folded"); d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}), 30); } return; }
   const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
   const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on); sfx(on?"good":"tap");
     if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); const NB = DAYK.length; if(n===NB){ toast(((IS_J||IS_B)?"Beide blokken":"Alle vier")+" gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(NB-n)+" blok"+(NB-n===1?"":"ken")+" te gaan."); } } return; }
