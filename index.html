@@ -880,6 +880,36 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .hard .hpart{margin:6px 0 0;font-weight:700;font-size:1.02rem}
 .hrow{display:flex;gap:8px;flex-wrap:wrap}
 .hin{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+/* routekaart */
+.road .keys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.road .keys button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-weight:600;color:var(--ink)}
+.road .keys button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.degs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 12px}
+.deg{border-radius:10px;padding:6px 2px;text-align:center;background:var(--sunk);border:1px solid var(--line)}
+.deg b{display:block;font-size:.95rem}
+.deg small{display:block;font-size:.68rem;color:var(--muted);font-weight:600}
+.deg.maj{background:color-mix(in srgb,#e05a4f 14%,var(--surface));border-color:color-mix(in srgb,#e05a4f 35%,var(--line))}
+.deg.min{background:color-mix(in srgb,#3d7fd9 14%,var(--surface));border-color:color-mix(in srgb,#3d7fd9 35%,var(--line))}
+.deg.dim{background:color-mix(in srgb,#2f9e5b 14%,var(--surface));border-color:color-mix(in srgb,#2f9e5b 35%,var(--line))}
+.deg.rel{outline:2px solid var(--ink);outline-offset:1px}
+.rmap{width:100%;height:auto;display:block;margin:4px 0}
+.rmap text{font-family:var(--body)}
+.rleg{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin:2px 0 10px}
+.rleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.prog4{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.prog4 span{flex:1;min-width:64px;text-align:center;border-radius:12px;padding:10px 4px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:1.1rem}
+.prog4 span small{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.prog4 span.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+/* akkoordwissel-drill */
+.cdrill{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--surface)}
+.cdrill .pairs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.cdrill .pairs button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 10px;font-weight:600;color:var(--ink)}
+.cdrill .pairs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cdbig{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.cdbig span{border-radius:10px;padding:10px 2px;text-align:center;background:var(--sunk);font-weight:700;font-size:.85rem;color:var(--muted)}
+.cdbig span.now{background:var(--ink);color:var(--bg)}
+.cdbig span.one{font-size:1.05rem}
+.cdnow{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;text-align:center;margin:4px 0 0;min-height:2.1rem}
 </style>
 </head>
 <body>
@@ -1136,6 +1166,9 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
     <h1>Jammen</h1>
     <p>Improviseer over echte backing tracks. Kies een toonsoort, druk op play en speel met de toonladder die eronder op de hals staat.</p>
   </div>
+  <details class="card jamdet" id="roadCard" style="padding:14px"><summary><b>Gewoon spelen: de akkoorden-routekaart</b> <span class="muted">· Andrew Clarke</span></summary>
+    <p class="small muted" style="margin:6px 0 8px">Geen backing track nodig: kies een toonsoort, speel een willekeurige reeks akkoorden en strooi er pentatonische loopjes tussen. <a class="chip yt" href="https://www.youtube.com/watch?v=rN8iiBprnnk" target="_blank" rel="noopener">▶ De les (11 min)</a></p>
+    <div data-roadbox></div></details>
   <div id="jamReal"></div>
   <div id="jamBox"></div>
 </section>
@@ -1479,6 +1512,12 @@ const PHASES_FINN = [
     watch:[["4:01","Welk akkoord speel je? De grondtoon op de lage E-snaar"],["6:49","Op een akoestische gitaar is het zwaarder dan elektrisch: dat is normaal"],["9:11","Tip 1: wijsvinger vlak achter de fret en iets op zijn kant rollen, licht gebogen"],["13:40","Tip 2: duim ongeveer achter je wijsvinger"],["14:35","Tip 3: een piepklein draaitje in je pols geeft extra druk"],["15:37","Tip 4: pols plat en licht terugtrekken met je arm, in plaats van knijpen"],["21:44","Nog steeds te zwaar? Misschien ligt het aan je gitaar (hoge snaarligging)"],["22:48","Oefenen: zet hem neer, strum, check elke snaar los en zoek per snaar de fout"],["27:12","Daarna nummers spelen met alleen barré-akkoorden, tot je hand moe is"]],
     keep:["5 minuten: akkoord neerzetten met alle stappen, strum, elke snaar los checken, loslaten, hand schudden, opnieuw","5 minuten: een nummer met alleen barré-akkoorden, zo lang als je kunt, dan even rust","Begin rond de 5e fret; schuif pas later naar F op de 1e fret","Klinkt het nog niet? Powerchord, dan middelvinger erbij, dan pas de hele barré","Daarna in elke fase 2 minuten per dag: blijf ze bijhouden"],
     done:"Een majeur barré-akkoord rond de 5e fret staat binnen een paar seconden en alle zes snaren klinken. In week 2 hetzelfde voor mineur.", tab:"barre"},
+   {id:"d7", w:2, title:"Gewoon spelen: de akkoorden-routekaart ¦ chord roadmap", road:true, goal:"Pak een gitaar en speel meteen iets van jezelf. Andrew Clarke laat zien dat je daar maar drie dingen voor nodig hebt: een klein beetje theorie (welke akkoorden bij een toonsoort horen), techniek (die akkoorden kunnen spelen) en een goed ritmegevoel. Met de routekaart vind je alle 7 akkoorden van een toonsoort, en je pentatonische patroon ligt er precies bovenop.",
+    v:["rN8iiBprnnk","Andrew Clarke: How To Pick Up Your Guitar and JUST PLAY (11 min)"],
+    ex:[["https://www.andrewclarkeguitar.com/free-stuff/fretboard-guidebook","Andrew Clarke: gratis Fretboard Guidebook (krijg je per e-mail)"],["https://www.andrewclarkeguitar.com/free-stuff/guitarists-companion","Andrew Clarke: gratis theorieboekje The Guitarist's Companion (per e-mail)"]],
+    watch:[["0:33","Toonladder, toonsoort en akkoorden: de C-majeurladder"],["1:03","De majeur-mineurformule: 1, 4, 5 majeur; 2, 3, 6 mineur; 7 verminderd"],["1:43","Elke combinatie van deze akkoorden klinkt goed"],["2:07","De routekaart: barré-akkoorden langs de ladder"],["3:21","Je pentatonische patroon ligt op het 6e akkoord"],["3:37","Relatieve mineur: C majeur en A mineur zijn dezelfde toonsoort"],["5:02","Zo begin je: willekeurige reeksen van 4 akkoorden"],["5:52","Grondtonen spelen tussen de wissels"],["6:18","Naar een andere toonsoort: alles schuift mee"],["7:24","Zijn eigen aanpak: begin bij een willekeurig akkoord"],["10:02","De drie dingen: theorie, techniek en ritme"]],
+    keep:["Schrijf willekeurige reeksen van 4 akkoorden uit de toonsoort op en speel ze, in elk ritme (5:05). De knop 'Nieuwe reeks' doet dit voor je.","Gaat dat goed: een kort loopje uit je pentatonische patroon tussen twee akkoorden.","Of alleen de grondtonen van de routekaart tussen de wissels (5:52).","Schuif alles naar een andere toonsoort: de afstanden blijven hetzelfde (6:18).","Ken je alleen open akkoorden? Dat mag ook (1:59)."],
+    done:"Je pakt je gitaar, kiest een toonsoort en speelt een minuut lang akkoorden uit de routekaart met hier en daar een pentatonisch loopje, zonder te stoppen.", tab:""},
    {id:"d1", w:2, title:"Pentatonisch patroon 3 ¦ pentatonic shape 3", goal:"Patroon 3 rond de 10e fret, plus waar de blue note zit.",
     v:["4DV9cskraBY","How to play pattern 3 of the minor pentatonic (JustinGuitar, 19 min)"], ex:[],
     watch:[["1:09","Begin en eindig op de laagste grondtoon"],["2:09","Vingerzetting per snaar"],["3:18","Langzaam, gelijkmatig, geen andere snaren laten meeklinken"],["6:58","Probeer het over een backing track"],["15:12","Maak een beeld van de vorm in je hoofd"],["16:15","Gebruik je licks uit patroon 1 en 2 en schuif door naar 3"]],
@@ -1492,8 +1531,8 @@ const PHASES_FINN = [
     done:"Alle 5 patronen in A, over de hele hals.", tab:"pent45"},
    {id:"d6", w:1, title:"CAGED: je 5 vormen koppelen aan akkoorden ¦ CAGED system for soloing", goal:"Je kent nu alle 5 pentatonische patronen. Hier zie je dat elk patroon om een akkoordvorm heen ligt (C, A, G, E of D). Zo weet je overal op de hals waar de grondtoon en de akkoordnoten zitten, en daar mik je in je solo op.",
     v:["0Qp26KcDrGw","How to use the CAGED system to play a SOLO (Scott Paul Johnson, 22 min)"],
-    ex:[["3lLq9zZjblY","Daarna: mineur pentatonisch in het CAGED-systeem (Scott Paul Johnson, 15 min)"]],
-    watch:[["0:00","Wat CAGED is: een kaart van de hele hals"],["1:30","De open akkoordvormen en akkoordjes van 3 noten"],["4:48","Hoe de C-, A-, G-, E- en D-vorm over de hals schuiven"],["9:10","Elke vorm koppelen aan een pentatonisch patroon"],["11:38","Alles naar een andere toonsoort verschuiven"],["13:47","Oefenroutine: schuiven tussen de vormen"],["18:35","De grondtonen vinden in elke vorm"],["19:35","Soleren over een jamtrack"]],
+    ex:[["3lLq9zZjblY","Daarna: mineur pentatonisch in het CAGED-systeem (Scott Paul Johnson, 15 min)"],["nIIhACU6iFY","Pentatonic Scales Explained so they ACTUALLY Make Sense (Guitar Mastery Method, 11 min)"]],
+    watch:[["0:00","Wat CAGED is: een kaart van de hele hals"],["1:30","De open akkoordvormen en akkoordjes van 3 noten"],["4:48","Hoe de C-, A-, G-, E- en D-vorm over de hals schuiven"],["9:10","Elke vorm koppelen aan een pentatonisch patroon"],["11:38","Alles naar een andere toonsoort verschuiven"],["13:47","Oefenroutine: schuiven tussen de vormen"],["18:35","De grondtonen vinden in elke vorm"],["19:35","Soleren over een jamtrack"],["0:09","Guitar Mastery Method: pentatonisch is maar 5 noten, in alle patronen dezelfde","nIIhACU6iFY"],["3:04","Zelfde noten, ander gevoel: C majeur of A mineur hangt af van het akkoord eronder","nIIhACU6iFY"],["8:02","De 'pentatonic equator' (zo noemt Mayer het): één fret die twee patronen verbindt","nIIhACU6iFY"],["8:16","Kijk eerst waar je landt in het volgende patroon, schuif dan","nIIhACU6iFY"],["9:42","Leer een groot patroon in blokjes van 2 snaren, en maak er muziek mee","nIIhACU6iFY"]],
     keep:["Speel in A het akkoord in elke vorm en direct daarna het patroon eromheen","Zoek in elk patroon eerst de grondtoon A, met je octaaf-shortcuts","Improviseer en eindig elke frase op een akkoordnoot"],
     done:"In A: bij elk van de 5 patronen het bijbehorende akkoord laten zien en de grondtonen aanwijzen, en één chorus soleren waarin je door minstens 3 vormen schuift."},
    {id:"d3", w:2, title:"Majeur en mineur mengen ¦ mixing major & minor pentatonic", goal:"Hét Mayer/B.B. King-geluid: zoet majeur op het I-akkoord, bluesy mineur bij het IV-akkoord. Justin legt uit hoe, waarom en wat je moet oefenen.",
@@ -2110,7 +2149,7 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
     const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
-    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
+    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
       '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
@@ -2155,6 +2194,88 @@ document.addEventListener("keydown", e => { const i = e.target.closest && e.targ
   jam:'<path d="M3 12h3l3-7 4 14 3-7h5"/>' };
   Object.keys(I).forEach(k => { const b = document.querySelector("#b-"+k+" .bn"); if(b){ b.dataset.n = b.textContent; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'; } });
 })();
+
+/* ---------- routekaart (Andrew Clarke, rN8iiBprnnk) ---------- */
+const RD = { key:"C", pent:true, prog:null, deg:null };
+const RD_KEYS = {C:3, D:5, E:7, F:8, G:10, A:12};
+const NN = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const RD_Q = ["maj","min","min","maj","maj","min","dim"], RD_R = ["I","ii","iii","IV","V","vi","vii°"];
+function rdChords(k){ const r = NN.indexOf(k), steps = [0,2,4,5,7,9,11]; return steps.map((st,i) => { const n = NN[(r+st)%12]; return {n, name: n+(RD_Q[i]==="min"?"m":RD_Q[i]==="dim"?"dim":""), q:RD_Q[i], r:RD_R[i], deg:i+1}; }); }
+function rdPos(k){ const f = RD_KEYS[k]; /* I,ii,iii op de A-snaar; IV..vii op de lage E-snaar (zoals in de video, 2:15-3:14) */
+  return [[1,f],[1,f+2],[1,f+4],[0,f-2],[0,f],[0,f+2],[0,f+4]]; }
+function rdSvg(k){
+  const P0 = rdPos(k), lo = Math.max(0, P0[3][1]-1), hi = P0[6][1]+4, F = hi-lo, W = 300, H = 132, x0 = 20, fw = (W-x0-6)/F, sy = i => 16 + (5-i)*19, fx = f => x0 + (f-lo-0.5)*fw;
+  let g = '<svg class="rmap" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Routekaart in '+k+'">';
+  for(let i=0;i<6;i++) g += '<line x1="'+x0+'" x2="'+(W-6)+'" y1="'+sy(i)+'" y2="'+sy(i)+'" stroke="var(--line)" stroke-width="'+(i<3?1.6:1)+'"/>';
+  for(let f=0;f<=F;f++) g += '<line x1="'+(x0+f*fw)+'" x2="'+(x0+f*fw)+'" y1="'+sy(5)+'" y2="'+sy(0)+'" stroke="'+(f+lo===0?'var(--ink)':'var(--line)')+'" stroke-width="'+(f+lo===0?3:1)+'"/>';
+  for(let f=lo+1; f<=hi; f++) g += '<text x="'+fx(f)+'" y="'+(H-2)+'" font-size="8" text-anchor="middle" fill="var(--muted)">'+f+'</text>';
+  ["E","A","D","G","B","e"].forEach((n,i) => g += '<text x="4" y="'+(sy(i)+3)+'" font-size="8" fill="var(--muted)">'+n+'</text>');
+  const ch = rdChords(k), pos = rdPos(k);
+  if(RD.pent){ const f = pos[5][1], box = [[f,f+3],[f,f+2],[f,f+2],[f,f+2],[f,f+3],[f,f+3]];
+    box.forEach((fs,si) => fs.forEach(ff => { g += '<circle cx="'+fx(ff)+'" cy="'+sy(si)+'" r="6" fill="color-mix(in srgb,var(--ink) 22%,transparent)"/>'; })); }
+  const col = {maj:"#e05a4f", min:"#3d7fd9", dim:"#2f9e5b"};
+  pos.forEach(([si,f],i) => { const c = ch[i], on = RD.deg===i, w = 34; g += '<g><rect x="'+(fx(f)-w/2)+'" y="'+(sy(si)-8)+'" width="'+w+'" height="16" rx="8" fill="'+col[c.q]+'" stroke="'+(on?'var(--ink)':'none')+'" stroke-width="2"/><text x="'+fx(f)+'" y="'+(sy(si)+3)+'" font-size="8" font-weight="700" text-anchor="middle" fill="#fff"><tspan font-size="6.5" opacity=".85">'+c.r+'</tspan> '+c.n+'</text></g>'; });
+  return g + '</svg>';
+}
+function rdHtml(){
+  if(IS_J || IS_B) return "";
+  const k = RD.key, ch = rdChords(k); if(!RD.prog) RD.prog = rdNew();
+  return '<div class="road">'+
+    '<p class="lbl" style="margin:0">Toonsoort</p><div class="keys">'+Object.keys(RD_KEYS).map(x => '<button type="button" data-rdkey="'+x+'" aria-pressed="'+(x===k)+'">'+x+' majeur</button>').join("")+'</div>'+
+    '<p class="lbl" style="margin:0 0 2px">1. De 7 akkoorden van '+k+' majeur <span class="muted" style="font-weight:500">(majeur-mineurformule, 1:03)</span></p>'+
+    '<div class="degs">'+ch.map((c,i) => '<button type="button" class="deg '+c.q+(i===5?' rel':'')+'" data-rddeg="'+i+'"><small>'+c.deg+' · '+c.r+'</small><b>'+c.name+'</b></button>').join("")+'</div>'+
+    '<p class="small muted" style="margin:-4px 0 10px">Het 6e akkoord ('+ch[5].name+') is de <b>relatieve mineur</b>: '+k+' majeur en '+ch[5].n+' mineur zijn dezelfde toonsoort (3:37). Tik een akkoord om het te horen.</p>'+
+    '<p class="lbl" style="margin:0">2. De routekaart op de hals <span class="muted" style="font-weight:500">(2:07)</span></p>'+rdSvg(k)+
+    '<div class="rleg"><span><i style="background:#e05a4f"></i>majeur</span><span><i style="background:#3d7fd9"></i>mineur</span><span><i style="background:#2f9e5b"></i>verminderd</span>'+(RD.pent?'<span><i style="background:color-mix(in srgb,var(--ink) 22%,transparent)"></i>'+ch[5].n+' mineur pentatonisch, patroon 1</span>':'')+'</div>'+
+    '<p class="small muted" style="margin:0 0 6px">Elke stip is de grondtoon van een barré-akkoord: op de A-snaar een A-vorm, op de lage E-snaar een E-vorm (2:15). Je pentatonische patroon begint op het 6e akkoord (3:21). Kies een andere toonsoort: alles schuift mee (6:18).</p>'+
+    '<label class="small" style="display:flex;gap:6px;align-items:center;margin:0 0 12px"><input type="checkbox" data-rdpent'+(RD.pent?' checked':'')+'> Pentatonisch patroon tonen</label>'+
+    '<p class="lbl" style="margin:0">3. Speel een willekeurige reeks <span class="muted" style="font-weight:500">(5:05)</span></p>'+
+    '<div class="prog4">'+RD.prog.map(i => '<span><small>'+ch[i].r+'</small>'+ch[i].name+'</span>').join("")+'</div>'+
+    '<div class="btnrow" style="margin-top:6px"><button type="button" class="btn small" data-rdnew>Nieuwe reeks</button><button type="button" class="btn small ghost" data-rdplay>Laat horen</button></div>'+
+    '<p class="small muted" style="margin:8px 0 0">Elke volgorde mag, in elk ritme: langzaam, snel, in 4/4 of 6/8. Daarna een loopje uit je pentatonische patroon tussen twee akkoorden, of alleen de grondtonen uit de routekaart (5:52).</p></div>';
+}
+function rdNew(){ const a = []; for(let i=0;i<4;i++){ let d; do{ d = Math.floor(Math.random()*7); }while(i && d===a[i-1]); a.push(d); } return a; }
+function rdChordMidi(k, i){ const r = NN.indexOf(k), steps = [0,2,4,5,7,9,11], root = 48 + (r+steps[i])%12; const third = RD_Q[i]==="maj"?4:3, fifth = RD_Q[i]==="dim"?6:7; return [root-12, root, root+third, root+fifth, root+12]; }
+function rdStrum(k, i, t){ rdChordMidi(k,i).forEach((m,j) => pluck(m, t + j*0.025, 0.35)); }
+function rdRefresh(){ document.querySelectorAll("[data-roadbox]").forEach(el => el.innerHTML = rdHtml()); }
+document.addEventListener("click", e => {
+  const kb = e.target.closest("[data-rdkey]"); if(kb){ RD.key = kb.dataset.rdkey; RD.deg = null; rdRefresh(); return; }
+  const db = e.target.closest("[data-rddeg]"); if(db){ RD.deg = +db.dataset.rddeg; if(ensureAudio()) rdStrum(RD.key, RD.deg, AC.currentTime+0.05); rdRefresh(); return; }
+  if(e.target.closest("[data-rdnew]")){ RD.prog = rdNew(); rdRefresh(); return; }
+  if(e.target.closest("[data-rdplay]")){ if(!ensureAudio()) return; let t = AC.currentTime+0.08; RD.prog.forEach(i => { rdStrum(RD.key, i, t); rdStrum(RD.key, i, t+1); t += 2; }); return; }
+});
+document.addEventListener("change", e => { if(e.target.matches && e.target.matches("[data-rdpent]")){ RD.pent = e.target.checked; rdRefresh(); } });
+
+/* ---------- akkoordwissel-drill (Kevin Nickens jqs-M67fw7I, Lauren Bateman UeSEjyYzSpE) ---------- */
+const CD = { pair:0, bpm:50, run:null, beat:-1 };
+const CD_PAIRS = [["D/F#","G"],["G","A"],["A","D/F#"]];
+const CDKEY = "bluesroad.cd."+PROFILE;
+function cdBest(){ try{ return JSON.parse(localStorage.getItem(CDKEY)||"{}"); }catch(e){ return {}; } }
+function cdHtml(){
+  if(IS_J || IS_B) return "";
+  const P = CD_PAIRS[CD.pair], best = cdBest()[P.join(">")], b = CD.beat, bar = Math.floor(Math.max(0,b)/4), cur = P[bar%2], nxt = P[(bar+1)%2], bi = b<0 ? -1 : b%4;
+  return '<div class="cdrill" data-cdbox><p class="hh" style="margin:0;display:flex;gap:7px;align-items:center"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><b>Akkoordwissels sneller</b></p>'+
+    '<p class="small muted" style="margin:4px 0 6px">Kevin Nickens: op tel 1 speel je het akkoord, helemaal schoon. Tel 2, 3 en 4 zijn om te wisselen; laat het akkoord niet doorklinken. Op de volgende 1 moet het nieuwe akkoord klaar staan.</p>'+
+    '<div class="pairs">'+CD_PAIRS.map((p,i) => '<button type="button" data-cdpair="'+i+'" aria-pressed="'+(i===CD.pair)+'">'+p[0]+' ↔ '+p[1]+'</button>').join("")+'</div>'+
+    '<p class="cdnow">'+(CD.run ? (bi===0 ? 'Speel '+cur : 'Wissel naar '+nxt) : P[0]+' ↔ '+P[1])+'</p>'+
+    '<div class="cdbig">'+[0,1,2,3].map(i => '<span class="'+(i===0?'one ':'')+(CD.run && i===bi?'now':'')+'">'+(i===0?'1 · speel':(i+1)+' · wissel')+'</span>').join("")+'</div>'+
+    '<div class="metro" style="margin:6px 0"><button class="seg1" type="button" data-cdbpm="-5">−5</button><b class="num">'+CD.bpm+' bpm</b><button class="seg1" type="button" data-cdbpm="5">+5</button><button class="btn small'+(CD.run?' ghost':'')+'" type="button" data-cdgo>'+(CD.run?'■ Stop':'▶ Start')+'</button></div>'+
+    '<div class="btnrow" style="margin-top:4px"><button type="button" class="btn small ghost" data-cdlog>Ging schoon op '+CD.bpm+' bpm</button>'+(best?'<span class="small muted" style="align-self:center">Record '+P[0]+' ↔ '+P[1]+': <b>'+best+' bpm</b></span>':'')+'</div>'+
+    '<ul class="todo small" style="margin:10px 0 0"><li>Begin rond 50 bpm (2:07). Zoek het tempo waar het net buiten je comfortzone ligt maar nog lukt, en oefen vooral daar (3:49).</li><li>Eindig je sessie 5 tot 10 bpm boven je schone tempo: een tempo dat net niet lukt, en probeer het echt (4:12).</li><li>Lauren Bateman: zoek een vinger die kan blijven liggen of mee kan schuiven naar het volgende akkoord, een draaipunt (6:17).</li><li>Snelheid oefenen mag slordig klinken, zolang je vingers op de goede snaren landen. Langzaam oefen je het mooi (8:15).</li></ul>'+
+    '<p class="srcrow" style="margin:8px 0 0"><a class="chip yt" href="'+tlink("jqs-M67fw7I","1:11")+'" target="_blank" rel="noopener">▶ Kevin Nickens: de oefening (1:11)</a> <a class="chip yt" href="'+tlink("UeSEjyYzSpE","6:08")+'" target="_blank" rel="noopener">▶ Lauren Bateman: draaipunten en tempo (6:08)</a></p></div>';
+}
+function cdRefresh(){ document.querySelectorAll("[data-cdslot]").forEach(el => el.innerHTML = cdHtml()); }
+function cdStop(){ if(CD.run){ clearInterval(CD.run.id); CD.run.ui.forEach(clearTimeout); } CD.run = null; CD.beat = -1; cdRefresh(); }
+function cdStart(){ if(!ensureAudio()) return; if(metro) metroToggle(); CD.beat = -1;
+  const R = CD.run = {next:AC.currentTime+0.1, n:0, ui:[]};
+  const sched = () => { if(CD.run!==R) return; while(R.next < AC.currentTime+0.15){ const b = R.n%4; tone(b===0?1760:1320, R.next, 0.05, b===0?0.18:0.08, "square"); const at = (R.next-AC.currentTime)*1000, n = R.n; R.ui.push(setTimeout(() => { if(CD.run!==R) return; CD.beat = n; cdRefresh(); }, Math.max(0,at))); if(R.ui.length>40) R.ui.splice(0,20); R.next += 60/CD.bpm; R.n++; } };
+  sched(); R.id = setInterval(sched, 25); cdRefresh(); }
+document.addEventListener("click", e => {
+  const pb = e.target.closest("[data-cdpair]"); if(pb){ CD.pair = +pb.dataset.cdpair; if(CD.run) cdStop(); else cdRefresh(); return; }
+  const bb = e.target.closest("[data-cdbpm]"); if(bb){ CD.bpm = Math.max(30, Math.min(160, CD.bpm + (+bb.dataset.cdbpm))); if(CD.run){ cdStop(); cdStart(); } else cdRefresh(); return; }
+  if(e.target.closest("[data-cdgo]")){ if(CD.run) cdStop(); else cdStart(); return; }
+  if(e.target.closest("[data-cdlog]")){ const P = CD_PAIRS[CD.pair].join(">"), o = cdBest(), prev = o[P]; if(!prev || CD.bpm > prev){ o[P] = CD.bpm; try{ localStorage.setItem(CDKEY, JSON.stringify(o)); }catch(_){} addXp(5, "Nieuw wisselrecord: "+CD.bpm+" bpm! +5 XP"); } else toast("Genoteerd. Je record is "+prev+" bpm."); cdRefresh(); return; }
+});
 
 /* ---------- XP-agenda ---------- */
 let xpSel = null;
@@ -4708,7 +4829,7 @@ const SONG_STEPS = [
 function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B || gmEl(); if(el.hidden) return;
   const was = el.open, n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
   el.innerHTML = '<summary><b>Nummer van nu: Free Fallin\'</b> <span class="muted">· John Mayer · ± 10 min per dag · '+n+'/'+SONG_STEPS.length+'</span></summary>'+
-    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p>'+hardHtml("song:ff","nummer")+'<ol class="todo elsteps">'+
+    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p>'+hardHtml("song:ff","nummer")+'<div data-cdslot>'+cdHtml()+'</div>'+'<ol class="todo elsteps">'+
     SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   el.open = was; }
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
@@ -4845,6 +4966,7 @@ function showTab(name, scroll){
   document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== "p-"+name);
   try{ localStorage.setItem("bluesroad.tab", name); }catch(e){}
   if(name==="xp"){ try{ renderXpCal(); }catch(e){ console.error(e); } }
+  if(name==="jam"){ try{ rdRefresh(); }catch(e){ console.error(e); } }
   if(name==="samen"){ const dot = $("samenDot"); if(dot) dot.hidden = true; try{ loadBoard(); }catch(e){} }
   if(scroll !== false) window.scrollTo({top:0});
 }
