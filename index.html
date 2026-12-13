@@ -944,7 +944,7 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .ampsvg .gptr{stroke:#f2f2f2;stroke-width:2.4;stroke-linecap:round;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
 .ampsvg .albl{font:700 8.5px var(--body);fill:#e6e6e6}
 .ampsvg .glbl{fill:#9a9aa3;font:500 7px var(--body)}
-.ampsvg .aled{fill:#444}.ampsvg .aled.on{fill:#ffb347;filter:drop-shadow(0 0 3px #ffb347)}
+.ampsvg .aled{fill:#444}.ampsvg .aled.on{fill:#3ddc84;filter:drop-shadow(0 0 3px #3ddc84)}
 </style>
 </head>
 <body>
@@ -2359,16 +2359,16 @@ function ampHtml(){
   const row = (name, sub, knobs) => '<div class="amprow"><p class="ampname"><b>'+name+'</b> <span>'+sub+'</span></p><div class="knobs">'+knobs+'</div></div>';
   return '<div class="ampcard"><p class="lbl" style="margin:0 0 2px">Jouw Blackstar ID:Core Stereo 40 en Ibanez GIO</p><p class="small muted" style="margin:0 0 10px">Startpunten, daarna op je oor bijstellen. Sla elke klank op onder zijn Voice-stand: de ID:Core onthoudt per Voice één instelling.</p>'+
     '<div class="amprow"><p class="ampname"><b>Tik aan wat je gaat spelen</b> <span>versterker en gitaar draaien mee</span></p>'+gtrHtml()+'</div>'+
-    '<p class="small muted" style="margin:8px 0 0">Waarom: Clean Bright is volgens de handleiding een \'boutique\'-klank die breekt als je hard aanslaat; de ISF schuift van USA naar Brits (MusicRadar), en Mayer klinkt Amerikaans. Gain en pickups: Blackstars eigen Mayer-les (Studio 10, met een Strat); jouw GIO heeft aan de halskant dezelfde smalle elementen. Draai de gain terug richting de helft als je harder speelt.</p></div>';
+    '<p class="small muted" style="margin:8px 0 0">Reverb aanzetten: druk op REV tot het lampje groen is (groen = aan en geselecteerd), zet TYPE op 3 (Spring) en LEVEL rond 3. Spring, omdat Mayers versterkers een buizen-veergalm hebben (Guitar World). Waarom de rest: Clean Bright is volgens de handleiding een \'boutique\'-klank die breekt als je hard aanslaat; de ISF schuift van USA naar Brits (MusicRadar), en Mayer klinkt Amerikaans. Gain en pickups: Blackstars eigen Mayer-les (Studio 10, met een Strat); jouw GIO heeft aan de halskant dezelfde smalle elementen. Draai de gain terug richting de helft als je harder speelt.</p></div>';
 }
 
 /* ---------- Finns gitaar (Ibanez GIO, HSS) met standen per nummer ---------- */
 /* Bronnen: Ibanez GRX40-productpagina (schakelaar het dichtst bij de hals; volumeknop er direct boven; toonknop dichter bij de jack-aansluiting;
    schakelaar in halsstand = hals-element). Standen en knoppen per nummer: Blackstars Mayer-les (Studio 10, YG0DItQZArw). */
 const GTR = [
-  {k:"belief", n:"Belief", amp:{v:1,g:6.5,vol:2,isf:2,fx:3}, pos:0, vol:8, tone:8, why:"Alleen het hals-element. Volume rond 8 houdt de klank schoon en voorkomt een schelle top; toon rond 8."},
-  {k:"gravity", n:"Gravity", amp:{v:1,g:6.5,vol:2,isf:2,fx:3}, pos:1, vol:8, tone:7, why:"Hals + midden. Blackstar zet de toon van het hals-element op 8 en van het middelste op 6; jij hebt één toonknop, dus ergens rond 7."},
-  {k:"drive", n:"Mayer-drive", amp:{v:2,g:4.5,vol:2,isf:2,fx:3}, pos:0, vol:10, tone:8, why:"Voor overdrive-solo's (Blackstars voorbeeld: Who Did You Think I Was): hals-element, volume helemaal open, toon rond 8. Versterker op Crunch."}
+  {k:"belief", n:"Belief", amp:{v:1,g:6.5,vol:2,isf:2,fx:3,type:3}, pos:0, vol:8, tone:8, why:"Alleen het hals-element. Volume rond 8 houdt de klank schoon en voorkomt een schelle top; toon rond 8."},
+  {k:"gravity", n:"Gravity", amp:{v:1,g:6.5,vol:2,isf:2,fx:3,type:3}, pos:1, vol:8, tone:7, why:"Hals + midden. Blackstar zet de toon van het hals-element op 8 en van het middelste op 6; jij hebt één toonknop, dus ergens rond 7."},
+  {k:"drive", n:"Mayer-drive", amp:{v:2,g:4.5,vol:2,isf:2,fx:3,type:3}, pos:0, vol:10, tone:8, why:"Voor overdrive-solo's (Blackstars voorbeeld: Who Did You Think I Was): hals-element, volume helemaal open, toon rond 8. Versterker op Crunch."}
 ];
 let gtrSel = "gravity";
 function gtrHtml(){
@@ -2391,10 +2391,11 @@ function gtrHtml(){
   const vAng = -120 + A.v*48;
   const amp = '<svg class="ampsvg" viewBox="0 0 330 110" role="img" aria-label="Je Blackstar: '+esc(g.n)+'">'+
     '<rect x="2" y="2" width="326" height="106" rx="10" class="abody"/><text x="14" y="20" class="abrand">Blackstar</text><text x="316" y="20" class="glbl" text-anchor="end">ID:CORE 40</text>'+
-    '<g class="aknob"><circle cx="40" cy="58" r="13"/><line class="gptr" x1="40" y1="58" x2="40" y2="47" style="transform:rotate('+vAng+'deg);transform-origin:40px 58px"/><text x="40" y="86" class="albl" text-anchor="middle">Voice</text><text x="40" y="96" class="asub glbl" text-anchor="middle">'+VN[A.v]+'</text></g>'+
-    kn(95,"Gain",A.g,String(A.g).replace(".5"," ½"))+kn(145,"Volume",A.vol,"laag")+kn(195,"ISF",A.isf,"← USA")+
-    '<g><circle cx="238" cy="44" r="3.2" class="aled"/><circle cx="238" cy="56" r="3.2" class="aled"/><circle cx="238" cy="68" r="3.2" class="aled on"/><text x="244" y="47" class="glbl">MOD</text><text x="244" y="59" class="glbl">DLY</text><text x="244" y="71" class="glbl">REV</text></g>'+
-    kn(296,"Level",A.fx,"reverb ~3")+'</svg>';
+    '<g class="aknob"><circle cx="32" cy="58" r="13"/><line class="gptr" x1="32" y1="58" x2="32" y2="47" style="transform:rotate('+vAng+'deg);transform-origin:32px 58px"/><text x="32" y="86" class="albl" text-anchor="middle">Voice</text><text x="32" y="96" class="asub glbl" text-anchor="middle">'+VN[A.v]+'</text></g>'+
+    kn(78,"Gain",A.g,String(A.g).replace(".5"," ½"))+kn(124,"Volume",A.vol,"laag")+kn(170,"ISF",A.isf,"← USA")+
+    '<g><circle cx="204" cy="44" r="3.2" class="aled"/><circle cx="204" cy="56" r="3.2" class="aled"/><circle cx="204" cy="68" r="3.2" class="aled on"/><text x="210" y="47" class="glbl">MOD</text><text x="210" y="59" class="glbl">DLY</text><text x="210" y="71" class="glbl">REV</text></g>'+
+    '<g class="aknob"><circle cx="258" cy="58" r="13"/><line class="gptr" x1="258" y1="58" x2="258" y2="47" style="transform:rotate('+(-90+(A.type-1)*60)+'deg);transform-origin:258px 58px"/><text x="258" y="86" class="albl" text-anchor="middle">Type</text><text x="258" y="96" class="asub glbl" text-anchor="middle">'+["Room","Hall","Spring","Plate"][A.type-1]+' ('+A.type+')</text></g>'+
+    kn(304,"Level",A.fx,"reverb ~3")+'</svg>';
   return '<div class="gtrbox"><div class="gtrtabs">'+GTR.map(x=>'<button type="button" data-gtr="'+x.k+'" aria-pressed="'+(x.k===g.k)+'">'+esc(x.n)+'</button>').join("")+'</div>'+
     '<p class="lbl" style="margin:4px 0 4px">Versterker</p>'+amp+'<p class="lbl" style="margin:12px 0 4px">Gitaar</p><div class="gtrrow">'+svg+'<div class="gtrinfo"><p><b>Schakelaar:</b> '+(g.pos===0?'helemaal naar de hals':'één stapje terug vanaf de hals')+'</p><p><b>Volume</b> (knop bij de schakelaar): '+g.vol+'</p><p><b>Toon</b> (knop bij de kabel): '+g.tone+'</p><p class="small muted">'+esc(g.why)+'</p></div></div></div>';
 }
