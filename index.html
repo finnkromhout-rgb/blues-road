@@ -1201,6 +1201,7 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
     <h1>Jammen</h1>
     <p>Improviseer over echte backing tracks. Kies een toonsoort, druk op play en speel met de toonladder die eronder op de hals staat.</p>
   </div>
+  <details class="card jamdet" id="toneCard" style="padding:14px"><summary><b>Mijn klank: versterker en gitaar</b> <span class="muted">· per nummer</span></summary><div data-tonebox></div></details>
   <details class="card jamdet" id="roadCard" style="padding:14px"><summary><b>Gewoon spelen: de akkoorden-routekaart</b> <span class="muted">· Andrew Clarke</span></summary>
     <p class="small muted" style="margin:6px 0 8px">Geen backing track nodig: kies een toonsoort, speel een willekeurige reeks akkoorden en strooi er pentatonische loopjes tussen. <a class="chip yt" href="https://www.youtube.com/watch?v=rN8iiBprnnk" target="_blank" rel="noopener">▶ De les (11 min)</a></p>
     <div data-roadbox></div></details>
@@ -2223,7 +2224,7 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
     const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
-    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : '')+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
+    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
       '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
@@ -5096,7 +5097,7 @@ function showTab(name, scroll){
   document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== "p-"+name);
   try{ localStorage.setItem("bluesroad.tab", name); }catch(e){}
   if(name==="xp"){ try{ renderXpCal(); }catch(e){ console.error(e); } }
-  if(name==="jam"){ try{ rdRefresh(); }catch(e){ console.error(e); } }
+  if(name==="jam"){ try{ rdRefresh(); document.querySelectorAll("[data-tonebox]").forEach(el => el.innerHTML = ampHtml()); }catch(e){ console.error(e); } }
   if(name==="samen"){ const dot = $("samenDot"); if(dot) dot.hidden = true; try{ loadBoard(); }catch(e){} }
   if(scroll !== false) window.scrollTo({top:0});
 }
