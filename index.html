@@ -820,6 +820,19 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .phase.side .ph .n,.branch .bhead .bic{background:var(--c-el-s);color:var(--c-el)}
 .sidetag{text-transform:none;letter-spacing:0;font-weight:600}
 .blk.elec .bh .bk{color:var(--c-el)}
+/* clean look, ronde 2 */
+.kicker,.lbl,.tgrp,.bh .bk,.tag,.dl b,.techl,.here,.grp,.wb small,.vno,.vnow,.vdone,.ach .tier,.gslot,.elrib,.sidetag{text-transform:none;letter-spacing:0}
+.kicker,.lbl,.tgrp,.techl,.here,.grp,.gslot,.dl b{font-weight:600;font-size:.8rem}
+.ovk{letter-spacing:0}
+.gmsg{font-weight:500;font-size:.92rem;line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,var(--muted))}
+.goalcard{border-radius:18px;gap:14px}
+.bn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.appbar .wrap{padding-top:12px;padding-bottom:12px}
+.logo{font-size:1.2rem}
+@media (max-width:720px){ .appbar .wrap{gap:8px 10px} .stats{margin-left:auto} .stat{padding:4px 8px;font-size:.8rem} .stat svg{width:15px;height:15px} .prog{font-size:.8rem} }
+.card h2{font-size:1.08rem}
+.tag{font-weight:600}
+.pane-head h1{font-size:clamp(1.6rem,4.2vw,2.1rem)}
 /* XP-agenda */
 .goalcard{cursor:pointer}
 .goalcard:hover{border-color:color-mix(in srgb,var(--ink) 18%,var(--line))}
@@ -860,6 +873,13 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
 .mday:focus-visible{outline:3px solid var(--accent)}
 .xdet{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.92rem}
 .xdet b{font-weight:700}
+.hard{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--sunk)}
+.hard.on{border:1px solid color-mix(in srgb,var(--c,var(--accent)) 40%,var(--line));background:var(--cs,var(--accent-soft))}
+.hard .hh{margin:0;display:flex;align-items:center;gap:7px;color:var(--c,var(--accent))}
+.hard .hh b{color:var(--ink)}
+.hard .hpart{margin:6px 0 0;font-weight:700;font-size:1.02rem}
+.hrow{display:flex;gap:8px;flex-wrap:wrap}
+.hin{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
 </style>
 </head>
 <body>
@@ -914,7 +934,7 @@ h2,h3{font-family:var(--body);font-weight:700;letter-spacing:-.015em}
     <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Leaderboard</span><i class="tdot" id="samenDot" hidden></i></button>
     <button type="button" role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="3"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01"/></svg>Setup</button>
     <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
-    <button type="button" role="tab" data-tab="jam" aria-selected="false" id="tabJam"><svg viewBox="0 0 24 24"><path d="M14 4l6 6"/><path d="M17 7l-7.5 7.5"/><path d="M9.5 14.5a4 4 0 1 1-5 5 3 3 0 0 0 2-3 3 3 0 0 1 3-2z"/></svg>Jam</button>
+    <button type="button" role="tab" data-tab="jam" aria-selected="false" id="tabJam"><svg viewBox="0 0 24 24"><path d="M19.5 2.5l2 2-1.5 1.5-2-2z"/><path d="M18 4.5l-6.2 6.2"/><path d="M11.8 10.7c-1.1-1.1-3-1-4 .4l-.6.8c-.3.4-.8.6-1.3.6-1.5 0-2.9 1.1-3.2 2.6-.4 2 .6 4 2.4 5.2 1.8 1.2 4.2 1.2 5.6-.3.9-.9 1.1-2.1.9-3.2-.1-.5.1-1 .5-1.3l.8-.6c1.3-1 1.4-2.9.3-4z"/><circle cx="8.6" cy="15.4" r="1.3"/></svg>Jam</button>
     <button type="button" role="tab" data-tab="oor" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Oor</button>
     <button type="button" role="tab" data-tab="meer" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Meer</button>
   </div>
@@ -2090,7 +2110,7 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
     const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
-    $("tTech").innerHTML = vwarm+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
+    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div><p class="lead">'+esc(s.goal)+'</p>'+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+
       (s.ex.length ? '<div class="extras">'+s.ex.map(e=>vid(e[0], e[1], "Extra", "mini")).join("")+'</div>' : '')+
       '<div style="margin-top:16px">'+watchList(s)+'</div></div><div>'+keepList(s)+
       '<div class="check"><b>Klaar als:</b> '+esc(s.done)+'</div>'+
@@ -2100,6 +2120,41 @@ function renderToday(S, ci, wn, total){
       '</div></div>';
   }
 }
+
+/* ---------- lastig stukje (Kevin Nickens: oefen alleen wat je nog niet kunt) ---------- */
+const HKEY = "bluesroad.hard."+PROFILE;
+function hardGet(){ try{ return JSON.parse(localStorage.getItem(HKEY)||"{}"); }catch(e){ return {}; } }
+function hardSet(o){ try{ localStorage.setItem(HKEY, JSON.stringify(o)); }catch(e){} }
+const hsrc = () => '<a class="chip yt" href="'+tlink("rEqLSzjCHwM","0:08")+'" target="_blank" rel="noopener">▶ Kevin Nickens: oefen alleen wat je nog niet kunt (0:08)</a>';
+function hardHtml(ctx, where){
+  if(IS_J || IS_B) return "";
+  const H = hardGet()[ctx], ic = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
+  if(!H) return '<div class="hard"><p class="hh">'+ic+' <b>Loop je ergens op vast?</b></p><p class="small muted" style="margin:2px 0 8px">Vaak is het maar één frase, niet het hele '+esc(where)+'. Schrijf op welk stukje, dan oefen je eerst alleen dat.</p>'+
+    '<div class="hrow"><input type="text" class="hin" data-hardin="'+ctx+'" maxlength="80" placeholder="bv. de bend in maat 3, of 1:12–1:20"><button type="button" class="btn small" data-hardset="'+ctx+'">Oefen alleen dit</button></div><p class="srcrow" style="margin:8px 0 0">'+hsrc()+'</p></div>';
+  const n = (H.reps||{})[today()]||0, tot = Object.values(H.reps||{}).reduce((a,b)=>a+b,0), days = Object.keys(H.reps||{}).length;
+  return '<div class="hard on"><p class="hh">'+ic+' <b>Eerst je lastige stukje</b></p><p class="hpart">'+esc(H.txt)+'</p>'+
+    '<p class="small muted" style="margin:4px 0 10px">Speel alleen dit stukje, steeds opnieuw, tot het lukt. Pas daarna de rest. Vandaag: <b class="num">'+n+'×</b>'+(days>1?' · in totaal '+tot+'× op '+days+' dagen':'')+'</p>'+
+    '<div class="btnrow" style="margin-top:0"><button type="button" class="btn small" data-hardrep="'+ctx+'">+1 keer gespeeld</button><button type="button" class="btn small ghost" data-hardok="'+ctx+'">Lukt nu</button><button type="button" class="linkbtn" data-hardclr="'+ctx+'">Ander stukje</button></div><p class="srcrow" style="margin:8px 0 0">'+hsrc()+'</p></div>';
+}
+function hardRefresh(){ try{ renderSong(); renderEl(); render(); }catch(e){ console.error(e); } }
+document.addEventListener("click", e => {
+  const st = e.target.closest("[data-hardset]"); if(st){ const c = st.dataset.hardset, inp = document.querySelector('[data-hardin="'+c+'"]'), v = (inp && inp.value || "").trim(); if(!v){ if(inp) inp.focus(); return; } const o = hardGet(); o[c] = {txt:v, t:Date.now(), reps:{}}; hardSet(o); hardRefresh(); return; }
+  const rp = e.target.closest("[data-hardrep]"); if(rp){ const c = rp.dataset.hardrep, o = hardGet(); if(!o[c]) return; o[c].reps = o[c].reps||{}; o[c].reps[today()] = (o[c].reps[today()]||0)+1; hardSet(o); const n = o[c].reps[today()]; if(n===10) addXp(5, "10× je lastige stukje +5 XP"); hardRefresh(); return; }
+  const ok = e.target.closest("[data-hardok]"); if(ok){ const c = ok.dataset.hardok, o = hardGet(); delete o[c]; hardSet(o); addXp(10, "Lastig stukje gelukt! +10 XP"); celebrate(); hardRefresh(); return; }
+  const cl = e.target.closest("[data-hardclr]"); if(cl){ const o = hardGet(); delete o[cl.dataset.hardclr]; hardSet(o); hardRefresh(); return; }
+});
+document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest("[data-hardin]"); if(i && e.key==="Enter"){ e.preventDefault(); const b = document.querySelector('[data-hardset="'+i.dataset.hardin+'"]'); if(b) b.click(); } });
+
+/* blokiconen in plaats van nummers (clean look) */
+(function(){ const I = {
+  ear:'<path d="M6 8.5a6 6 0 1 1 12 0c0 3.5-3 4.5-3 7.5a3 3 0 0 1-6 0"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/>',
+  iv:'<circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="14" r="2.5"/><path d="M9.5 17V6l10-2v10"/>',
+  fret:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12M3 10h18M3 14h18"/>',
+  tech:'<path d="M7 4v16l13-8z"/>',
+  wis:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  jam:'<path d="M3 12h3l3-7 4 14 3-7h5"/>' };
+  Object.keys(I).forEach(k => { const b = document.querySelector("#b-"+k+" .bn"); if(b){ b.dataset.n = b.textContent; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'; } });
+})();
 
 /* ---------- XP-agenda ---------- */
 let xpSel = null;
@@ -4653,14 +4708,14 @@ const SONG_STEPS = [
 function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B || gmEl(); if(el.hidden) return;
   const was = el.open, n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
   el.innerHTML = '<summary><b>Nummer van nu: Free Fallin\'</b> <span class="muted">· John Mayer · ± 10 min per dag · '+n+'/'+SONG_STEPS.length+'</span></summary>'+
-    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p><ol class="todo elsteps">'+
+    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p>'+hardHtml("song:ff","nummer")+'<ol class="todo elsteps">'+
     SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   el.open = was; }
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
 function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B || !gmEl(); if(el.hidden) return;
   const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
   el.innerHTML = '<summary><b>'+ICO.bolt+' De Belief-solo, stap voor stap</b> <span class="muted">· '+n+'/'+EL_STEPS.length+'</span></summary>'+
-    '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p><ol class="todo elsteps">'+
+    '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p>'+hardHtml("el:belief","solo")+'<ol class="todo elsteps">'+
     EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">Open de jam in D</button></p>');
   el.open = was; }
@@ -4673,9 +4728,9 @@ function vidTx(mode, fn){ return vidDb().then(db => new Promise((ok, no) => { co
 function vidLoad(){ return vidTx("readonly", st => st.getAll()).then(a => { VID.list = (a||[]).sort((x,y) => y.t - x.t); renderVid(); }).catch(e => { console.error(e); renderVid("Filmpjes opslaan lukt niet in deze browser."); }); }
 function vidUrl(c){ return VID.urls[c.id] || (VID.urls[c.id] = URL.createObjectURL(c.blob)); }
 function renderVid(err){
-  const el = $("vidBox"); if(!el) return; if(!IS_B){ el.innerHTML = ""; return; }
-  const L = VID.list, first = L[L.length-1], last = L[0], dt = c => new Date(c.t).toLocaleDateString("nl-NL", {day:"numeric", month:"short", year:"numeric"});
-  let h = '<div class="card"><h2>Voortgangsfilmpjes</h2><p class="muted" style="margin:4px 0 10px">Neem een stukje op van wat je nu speelt: een jam, een riff of je nummer. Zo hoor je later hoeveel je gegroeid bent. De filmpjes blijven alleen op deze telefoon. Eerste filmpje van de dag: +10 XP.</p>';
+  const el = $("vidBox"); if(!el) return; if(IS_J){ el.innerHTML = ""; return; }
+  const L = VID.list.filter(c => (c.p||"bram") === PROFILE), first = L[L.length-1], last = L[0], dt = c => new Date(c.t).toLocaleDateString("nl-NL", {day:"numeric", month:"short", year:"numeric"});
+  let h = '<div class="card"><h2>'+(IS_B?'Voortgangsfilmpjes':'Neem jezelf op')+'</h2><p class="muted" style="margin:4px 0 10px">'+(IS_B ? 'Neem een stukje op van wat je nu speelt: een jam, een riff of je nummer. Zo hoor je later hoeveel je gegroeid bent.' : 'Neem op wat je nu oefent: je lastige stukje, je nummer of een jam. Terugkijken is de beste feedback als er geen leraar naast je zit; Kevin Nickens zegt: always be recording.')+' De filmpjes blijven alleen op deze telefoon. Eerste filmpje van de dag: +10 XP.</p>'+(IS_B?'':'<p class="srcrow" style="margin:0 0 10px"><a class="chip yt" href="'+tlink("rEqLSzjCHwM","3:19")+'" target="_blank" rel="noopener">▶ Kevin Nickens: record yourself (3:19)</a></p>');
   h += '<label class="btn" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg> Filmpje opnemen<input type="file" accept="video/*" capture="user" id="vidIn" hidden></label>';
   if(err) h += '<p class="hint">'+esc(err)+'</p>';
   if(L.length >= 2) h += '<details style="margin-top:12px"><summary><b>Toen en nu</b> <span class="muted small">eerste vs. laatste</span></summary><div class="vidcmp" style="margin-top:8px"><div><video src="'+vidUrl(first)+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video><p class="small muted" style="margin:4px 0 0">'+dt(first)+'</p></div><div><video src="'+vidUrl(last)+'" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000"></video><p class="small muted" style="margin:4px 0 0">'+dt(last)+'</p></div></div></details>';
@@ -4683,9 +4738,9 @@ function renderVid(err){
   else h += '<p class="muted small" style="margin:10px 0 0">Nog geen filmpjes.</p>';
   el.innerHTML = h + '</div>';
 }
-if(IS_B){
+if(!IS_J){
   document.addEventListener("change", e => { if(e.target.id !== "vidIn") return; const f = e.target.files && e.target.files[0]; e.target.value = ""; if(!f) return;
-    const cur = ALL[curIdx()], c = {id:"v"+Date.now(), t:Date.now(), blob:f, type:f.type, les: cur ? short(cur.title) : ""};
+    const cur = gmEl() ? ELEC.find(x => !isDone(x.id)) : ALL[curIdx()], c = {id:"v"+Date.now(), t:Date.now(), p:PROFILE, blob:f, type:f.type, les: cur ? short(cur.title) : ""};
     vidTx("readwrite", st => st.put(c)).then(() => { const first = !results("vid:").some(r => dkey(new Date(r.t))===today()); saveResult("vid", today(), 1); if(first) addXp(10, "Voortgangsfilmpje +10 XP"); else toast("Filmpje bewaard."); if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); return vidLoad(); })
       .catch(err => { console.error(err); toast("Opslaan lukte niet. Is je telefoon vol?"); }); });
   document.addEventListener("click", e => { const d = e.target.closest("[data-viddel]"); if(!d) return; const id = d.dataset.viddel;
@@ -4706,7 +4761,7 @@ function profilePicker(){
     document.querySelectorAll('[data-jump="b-ear"],[data-jump="b-iv"],[data-jump="b-fret"]').forEach(b => b.hidden = true);
     const w = $("b-wis"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-wis"]'); if(jw) jw.hidden = false;
     const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
-    const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
+    const bn = document.querySelector("#b-tech .bn"); if(bn && !bn.querySelector("svg")) bn.textContent = "2";
     const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true; const jt = $("tabJam"); if(jt) jt.hidden = true;
     const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken, samen ongeveer 20 minuten: eerst je akkoordwissels, dan het nummer of de techniek van deze week. Speel 5 dagen per week, dan is je week binnen.";
     const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Jouw plan in zeven fases, van je eerste drie akkoorden tot je eigen setlist. Elke dag: akkoordwissels (blok 1) en je les (blok 2).";
@@ -4718,7 +4773,7 @@ function profilePicker(){
     document.querySelectorAll('[data-jump="b-ear"],[data-jump="b-iv"],[data-jump="b-fret"]').forEach(b => b.hidden = true);
     const w = $("b-jam"); if(w) w.hidden = false; const jw = document.querySelector('[data-jump="b-jam"]'); if(jw) jw.hidden = false;
     const tj = document.querySelector('[data-jump="b-tech"]'); if(tj) tj.innerHTML = '<b>2</b>Les';
-    const bn = document.querySelector("#b-tech .bn"); if(bn) bn.textContent = "2";
+    const bn = document.querySelector("#b-tech .bn"); if(bn && !bn.querySelector("svg")) bn.textContent = "2";
     const ot = document.querySelector('[data-tab="oor"]'); if(ot) ot.hidden = true; const jt = $("tabJam"); if(jt) jt.hidden = true;
     const intro = document.querySelector("#p-vandaag .pane-head > p:not(.kicker)"); if(intro) intro.textContent = "Twee blokken: eerst jammen over de backing track, dan je les van deze week. Neem af en toe een filmpje op om je groei te horen.";
     const ph = document.querySelector("#p-plan .pane-head p"); if(ph) ph.textContent = "Your plan in nine phases: groove, shell chords, chords outside the key, your songs and playing by ear. Every day: jam (block 1) and your lesson (block 2).";
