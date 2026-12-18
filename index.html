@@ -970,6 +970,7 @@ details.tip > p{margin-top:6px}
 .fcard:not(.folded) > .fhd::after{transform:translateY(-30%) rotate(-135deg)}
 .fcard.folded > :not(.fhd){display:none!important}
 .fcard.folded{padding-bottom:12px}
+.dnnote{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.dnnote b{font-size:44px;line-height:1}.dnnote small{color:var(--muted)}.dnnote .num{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -2219,7 +2220,7 @@ function renderToday(S, ci, wn, total){
   /* 3 fretboard (+ theorie) */
   const fc = trCur("fret");
   $("fretTitle").innerHTML = fc ? "Leer de hals: "+esc(fc.t) : "Leer de hals: klaar!";
-  let fh = trHtml("fret", true);
+  let fh = dnHtml() + trHtml("fret", true);
   const ti = laneIdx(THEORY, wn);
   if(ti >= 0){ const Th = THEORY[ti];
     fh += '<details class="tool"><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 1.5zM4 19.5A2 2 0 0 0 6 21h14"/></svg></span><span>Eén keer deze week: theorie <small>· ± 10 min</small></span><span class="chev">▶</span></summary><div class="toolb">'+
@@ -4503,6 +4504,40 @@ function trToolHtml(step){
   if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
   return h;
 }
+/* Brandon D'Eon: willekeurige noot + stopwatch, beide plekken op één snaar (7PMZWb6ZNJc) */
+const DN_STR = [["E",4],["A",9],["D",2],["G",7],["B",11],["e",4]];
+const DN_NAMES = [["C"],["C♯","D♭"],["D"],["D♯","E♭"],["E"],["F"],["F♯","G♭"],["G"],["G♯","A♭"],["A"],["A♯","B♭"],["B"]];
+let dn = {s:2, on:false, n:null, nm:"", t0:0, times:[], show:false, iv:null};
+function dnNew(){ let n; do { n = Math.floor(Math.random()*12); } while(n===dn.n); const o = DN_NAMES[n]; dn.n = n; dn.nm = o[Math.floor(Math.random()*o.length)]; dn.t0 = Date.now(); dn.show = false; }
+function dnFrets(){ const f = (dn.n - DN_STR[dn.s][1] + 12) % 12; return [f, f+12]; }
+function dnHtml(){
+  const avg = dn.times.length ? (dn.times.reduce((a,b)=>a+b,0)/dn.times.length/1000).toFixed(1) : null;
+  let h = '<details class="tool" open id="dnBox"><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span>Hals-sprint: willekeurige noot, stopwatch <small>· Brandon D\'Eon</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<p class="lead">Kies één snaar. De app noemt een willekeurige noot en de klok loopt: vind hem op die snaar op <b>beide plekken</b> (onder en boven fret 12). Dan de volgende.</p>'+
+    '<details class="fold more"><summary>Waarom dit beter werkt</summary><p>Brandon D\'Eon: de noten per snaar op volgorde opzeggen (E F G A …) is prima als absolute beginner, maar dan leer je de <i>volgorde</i>, niet de <i>plek</i>. Om een C te vinden tel je dan vanaf de F omhoog, en dat is te traag om mee te improviseren. Met willekeurige noten en een stopwatch train je dat je elke noot op elke snaar meteen ziet. Zijn leerlingen werden pas echt snel na heel veel herhalingen. Wat het je oplevert: akkoordvormen overal op de hals vinden (een G-akkoord is G, B en D, die zoek je dan zelf) en solo\'s waarin je gericht noten kiest.</p><p class="small muted">Hij gebruikt een gitaar met 24 fretten, zodat elke noot twee keer op een snaar zit.</p></details>'+
+    '<div class="metro"><span class="lbl" style="margin:0">Snaar</span>'+DN_STR.map((x,i)=>'<button class="seg1'+(dn.s===i?' on':'')+'" type="button" data-dns="'+i+'">'+x[0]+'</button>').join("")+'</div>';
+  if(dn.on){ const fr = dnFrets();
+    h += '<div class="dnnote"><b>'+dn.nm+'</b><small>op de '+DN_STR[dn.s][0]+'-snaar</small><span class="num" id="dnClock">0.0 s</span></div>'+
+      '<div class="btnrow"><button class="btn" type="button" data-dn="ok">Gevonden, beide plekken</button><button class="btn ghost small" type="button" data-dn="show">'+(dn.show?'Fret '+(fr[0]===0?'0 (open)':fr[0])+' en '+fr[1]:'Laat zien waar')+'</button><button class="btn ghost small" type="button" data-dn="stop">■ Stop</button></div>';
+  } else h += '<div class="btnrow"><button class="btn" type="button" data-dn="go">▶ Start</button></div>';
+  if(dn.times.length) h += '<p class="small muted" style="margin:6px 0 0">'+dn.times.length+' noten · gemiddeld '+avg+' s per noot'+(dn.best?' · beste ronde tot nu: '+dn.best+' s':'')+'</p>';
+  h += '<p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip yt" href="'+YT("7PMZWb6ZNJc")+'" target="_blank" rel="noopener">'+PLAY+' Brandon D\'Eon: Wrong way vs right way to memorize the fretboard</a></p></div></details>';
+  return h;
+}
+function dnTick(){ const el = $("dnClock"); if(el && dn.on) el.textContent = ((Date.now()-dn.t0)/1000).toFixed(1)+" s"; }
+function dnRedraw(){ const b = $("dnBox"); if(!b) return; const t = document.createElement("div"); t.innerHTML = dnHtml(); b.replaceWith(t.firstChild); }
+function dnEnd(){ clearInterval(dn.iv); dn.iv = null; dn.on = false;
+  if(dn.times.length >= 10){ const avg = +(dn.times.reduce((a,b)=>a+b,0)/dn.times.length/1000).toFixed(1); saveResult("dn", DN_STR[dn.s][0], avg);
+    if(!results("dn:").some(x => x.t < Date.now()-1000 && new Date(x.t).toDateString()===new Date().toDateString())) addXp(5, "Hals-sprint");
+    toast("Ronde op de "+DN_STR[dn.s][0]+"-snaar: gemiddeld "+avg+" s per noot"); } }
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-dns]"); if(s){ if(dn.on) dnEnd(); dn.s = +s.dataset.dns; dn.times = []; const r = results("dn:"+DN_STR[dn.s][0]+":"); dn.best = r.length ? Math.min(...r.map(x=>x.v)) : null; sfx("tap"); dnRedraw(); return; }
+  const b = e.target.closest("[data-dn]"); if(!b) return; const a = b.dataset.dn;
+  if(a==="go"){ dn.on = true; dn.times = []; const r = results("dn:"+DN_STR[dn.s][0]+":"); dn.best = r.length ? Math.min(...r.map(x=>x.v)) : null; dnNew(); dn.iv = setInterval(dnTick, 100); }
+  else if(a==="ok"){ dn.times.push(Date.now()-dn.t0); sfx("good"); dnNew(); }
+  else if(a==="show"){ dn.show = true; }
+  else if(a==="stop"){ dnEnd(); }
+  dnRedraw(); });
 let trTimer = null, timerFret = {};
 function timerLowest(step){ const r = results("trt:"+step.id+":").filter(x=>x.v>0 && x.v<50); return r.length ? Math.min(...r.map(x=>x.v)) : null; }
 function trTimerTick(){ if(!trTimer) return; const left = Math.max(0, Math.ceil((trTimer.end-Date.now())/1000)), el = $("tmr-"+trTimer.id); if(el) el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
