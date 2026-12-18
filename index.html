@@ -5180,6 +5180,7 @@ document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh
   if(b.classList.contains("locked")){ const C = catchUpInfo(); toast("Eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1))+". Of tik bovenaan op 'Toch alles openzetten'."); return; }
   blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
 function render(){
+  try{ if(!IS_J && !IS_B && !isDone("a0") && ["w1","w2","w3","w4","w5"].every(id => trDone(id))){ state.done["a0"] = {on:true, t:Date.now()}; save(); } }catch(e){ console.error(e); }
   try{ renderOefen(); }catch(e){ console.error(e); }
   setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); }catch(e){ console.error(e); } }, 0);
   try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
