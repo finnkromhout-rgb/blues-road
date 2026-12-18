@@ -971,6 +971,7 @@ details.tip > p{margin-top:6px}
 .fcard.folded > :not(.fhd){display:none!important}
 .fcard.folded{padding-bottom:12px}
 .dnnote{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.dnnote b{font-size:44px;line-height:1}.dnnote small{color:var(--muted)}.dnnote .num{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
+.vwtab{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}.vwtab th{text-align:left;width:34px;padding:5px 6px;color:var(--muted);font-weight:600}.vwtab td{padding:5px 6px}.vwtab tr.on{background:var(--surface-2,rgba(0,0,0,.05))}.vwtab tr.on th{color:inherit}
 </style>
 </head>
 <body>
@@ -2247,9 +2248,9 @@ function renderToday(S, ci, wn, total){
     $("techKicker").textContent = EL ? "Les "+(ci+1)+" van "+ELEC.length+" op je zijpad" : "Les "+(ci+1)+" van "+ALL.length+" · "+wl(S[s.id])+" · fase "+s.phase;
     $("techTitle").innerHTML = (EL ? '<span class="elrib">'+ICO.bolt+' Zijpad elektrisch</span><br>' : '')+T(s.title);
     if(s.id==="a0"){ const v2 = TRAINERS.vingers.steps.slice(0,2), ready = v2.every(x => trDone(x.id) || new Set(tpoRuns(x).map(r=>dkey(new Date(r.t)))).size >= 2);
-      $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. De oefeningen blijven daarna elke dag bovenaan dit blok staan als opwarmer, tot je alle doelen hebt.</p>'+trHtml("vingers", true)+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
+      $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je oefening 1 en 2 op 2 dagen een tempo genoteerd, dan kun je deze les afronden. Daarna staan er elke dag 3 oefeningen bovenaan dit blok als opwarmer: de pentatonische en de majeur-toonladder plus één wisselende. De spider walk loopt als zijspoor mee.</p>'+vwHtml()+'<div class="btnrow">'+(ready ? '<button class="btn" type="button" data-finish="'+s.id+'">Les afronden, volgende les</button>' : '<span class="pill">Les afronden kan na 2 dagen tempo noteren op oefening 1 en 2</span>')+'</div>';
       if(tq) tqRender(); return; }
-    const vcs = (IS_J || IS_B) ? [] : trCurs("vingers"), vwarm = vcs.length ? '<details class="tool vwarm"'+(vcs.some(x=>isDone("trp:"+x.id+":"+today()))?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: snelle vingers <small>· 5–10 min · '+vcs.map(x=>esc(x.t.replace(/^\d+\.\s*/,''))).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+trHtml("vingers", true)+'</div></details>' : '';
+    const vwarm = (IS_J || IS_B) ? '' : vwHtml();
     $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
       extrasFold(s)+
       '<div style="margin-top:12px">'+watchList(s)+'</div></div><div>'+keepList(s)+
@@ -4538,6 +4539,23 @@ document.addEventListener("click", e => {
   else if(a==="show"){ dn.show = true; }
   else if(a==="stop"){ dnEnd(); }
   dnRedraw(); });
+/* Opwarmen: elke dag 3 oefeningen uit Talent House top 5 (jqw-BOxzRzE); spider walk (Lauren Bateman) als zijspoor */
+const VW_DAY = [ /* 0=zo ... 6=za: pentatonisch en majeur elke dag, de derde wisselt */
+  ["w2","w3","w5"], ["w2","w3","w4"], ["w2","w3","w5"], ["w2","w3","w4"], ["w2","w3","w5"], ["w2","w3","w4"], ["w2","w3","w5"] ];
+const VW_DN = ["zo","ma","di","wo","do","vr","za"];
+function vwHtml(){
+  const T = TRAINERS.vingers, st = id => T.steps.find(x=>x.id===id), dw = new Date().getDay(), ids = VW_DAY[dw], cs = ids.map(st);
+  const nm = x => x.t.replace(/^\d+\.\s*/,""), sel = cs.find(x=>x.id===trSel.vingers) || cs[0], doneToday = cs.filter(x=>isDone("trp:"+x.id+":"+today())).length;
+  const w0 = st("w0"), w0days = typeof timerDays==="function" ? timerDays(w0).size : 0, w0done = trDone("w0");
+  let h = '<details class="tool vwarm"'+(doneToday>=3?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Eerst opwarmen: 3 oefeningen <small>· '+doneToday+' van 3 vandaag · '+cs.map(nm).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<p class="hint" style="margin:0 0 6px">Elke dag de pentatonische en de majeur-toonladder, plus om de dag G majeur (3 noten per snaar) of reeksen van vier. Allemaal uit de Top 5 van The Talent House. Tik een oefening aan, speel hem met de metronoom en noteer je tempo.</p>'+
+    '<div class="seg trpair">'+cs.map(x=>'<button type="button" aria-pressed="'+(x===sel)+'" data-trsel="vingers:'+x.id+'">'+esc(nm(x))+(isDone("trp:"+x.id+":"+today())?' ✓':'')+'</button>').join("")+'</div>'+
+    trStepHtml(sel, "vingers", "cur")+
+    '<details class="fold"><summary>Weekrooster: welke oefening op welke dag</summary><p class="hint" style="margin:6px 0 2px"><b>Elke dag:</b> '+esc(nm(st("w2")))+' en '+esc(nm(st("w3")))+'. <b>De derde:</b></p><table class="vwtab">'+VW_DAY.map((r,i)=>[i,r]).slice(1).concat([[0,VW_DAY[0]]]).map(([i,r])=>'<tr'+(i===dw?' class="on"':'')+'><th>'+VW_DN[i]+'</th><td>'+esc(nm(st(r[2])))+'</td></tr>').join("")+'</table></details>'+
+    '<details class="fold"><summary>Zijspoor: spider walks <span class="cnt">'+(w0done?'klaar':w0days+' van 60 dagen')+'</span></summary><p class="hint" style="margin:6px 0">De twee spider walks zijn een lange klus (Lauren Bateman: 60 à 90 dagen, 5 minuten per dag). Ze lopen hier rustig aan de zijkant mee en houden je lessen niet op. Doe ze als je tijd hebt.</p>'+trStepHtml(w0, "vingers", "cur")+trStepHtml(st("w1"), "vingers", "cur")+'</details>'+
+    '</div></details>';
+  return h;
+}
 let trTimer = null, timerFret = {};
 function timerLowest(step){ const r = results("trt:"+step.id+":").filter(x=>x.v>0 && x.v<50); return r.length ? Math.min(...r.map(x=>x.v)) : null; }
 function trTimerTick(){ if(!trTimer) return; const left = Math.max(0, Math.ceil((trTimer.end-Date.now())/1000)), el = $("tmr-"+trTimer.id); if(el) el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
