@@ -1100,6 +1100,7 @@ details.tip > p{margin-top:6px}
               <button type="button" data-ncount="1" aria-pressed="true">1 noot</button>
               <button type="button" data-ncount="2" aria-pressed="false">2 noten</button>
               <button type="button" data-ncount="3" aria-pressed="false">3 noten</button>
+              <button type="button" data-ncount="4" aria-pressed="false">4 noten</button>
               <button type="button" data-ncount="5" aria-pressed="false">5 noten</button>
             </div>
             <label class="tog"><input type="checkbox" id="nRef" checked> Eerst de startnoot spelen</label>
@@ -1114,7 +1115,7 @@ details.tip > p{margin-top:6px}
               <p class="lbl" style="margin:0 0 6px">Teller · sets van 10 rondes</p>
               <p class="hint" id="tallyHint" style="margin:0 0 8px">Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.</p>
               <p class="tgrp">Gelukt, telt als goed</p>
-              <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1p" disabled>Gevonden in 1 poging</button><button class="btn small done" type="button" data-tally="1" disabled>Gevonden, max. 3 pogingen per noot</button><button class="btn small done" type="button" data-tally="1s" disabled>Gevonden, maar eerst op een andere snaar gezocht</button><button class="btn small done" type="button" data-tally="1o" disabled>Goede noot, maar een octaaf te hoog/laag</button><button class="btn small done" type="button" data-tally="1a" disabled>Gevonden, maar vaak opnieuw afgespeeld</button></div>
+              <div class="btnrow" style="margin-top:0"><button class="btn small done" type="button" data-tally="1p" disabled>Gevonden in 1 poging</button><button class="btn small done" type="button" data-tally="1" disabled id="tally1">Gevonden, max. 3 pogingen per noot</button><button class="btn small done" type="button" data-tally="1s" disabled>Gevonden, maar eerst op een andere snaar gezocht</button><button class="btn small done" type="button" data-tally="1o" disabled>Goede noot, maar een octaaf te hoog/laag</button><button class="btn small done" type="button" data-tally="1a" disabled>Gevonden, maar vaak opnieuw afgespeeld</button></div>
               <p class="tgrp">Nog niet gelukt</p>
               <div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" data-tally="0h" data-multi disabled>Eén noot goed, de rest niet</button><button class="btn small ghost" type="button" data-tally="0" disabled>Meer pogingen nodig</button><button class="btn small ghost" type="button" data-tally="0x" disabled>Niet gevonden, antwoord bekeken</button></div>
               <div class="whybox" id="whyBox" hidden><p class="hint" style="margin:8px 0 6px">Wat ging er mis? (helpt de coach)</p><div class="btnrow" style="margin-top:0"><button class="btn small ghost" type="button" data-why="richting">Verkeerde kant op</button><button class="btn small ghost" type="button" data-why="afstand">Goede kant, verkeerde afstand</button><button class="btn small ghost" type="button" data-why="neurien">Lastig te neuriën</button><button class="btn small ghost" type="button" data-why="onthouden">Melodie niet onthouden</button><button class="btn small ghost" type="button" data-why="snaar">Bleef op de verkeerde snaar zoeken</button></div></div>
@@ -2019,8 +2020,8 @@ const EARBLOCKS = [
   pass:"een set van 10 rondes met 1 noot, 8 of meer goed (binnen 3 pogingen), 3 keer, op minstens 2 dagen. Zoeken mag gewoon.", tries:3, count:1},
  {title:"Twee en drie noten", how:"Zet de noten-speler op 2 noten, en als dat lukt op 3. Zoek ze één voor één: eerst de eerste, dan vanaf daar de volgende (hoger of lager, en hoeveel?).", days:1,
   pass:"een set van 10 rondes met 3 noten, 8 of meer goed, 3 keer, op minstens 2 dagen.", tries:3, count:3},
- {title:"Test: vijf noten", how:"Noten-speler op 5 noten. Elke noot die je uitprobeert telt als een poging. Probeer per noot in te schatten hoe ver hij ligt.", days:1,
-  pass:"een set van 10 rondes met 5 noten, 7 of meer goed, 3 keer, op minstens 2 dagen. Dan ben je klaar voor melodieën.", tries:3, count:5}
+ {title:"Vier, dan vijf noten", how:"Begin met de noten-speler op 4 noten; gaat dat goed, dan 5. Je mag de melodie zo vaak afspelen als je wilt (kies dan 'Gevonden, maar vaak afgespeeld', dat telt ook als goed), en per noot 5 keer proberen. Lukt het onthouden niet: zing hem eerst mee, zoek alleen de eerste 2 noten, en luister dan opnieuw voor de rest.", days:1,
+  pass:"een set van 10 rondes met 5 noten, 7 of meer goed (max. 5 pogingen per noot, afspelen zo vaak je wilt), 3 keer, op minstens 2 dagen. Dan ben je klaar voor melodieën.", tries:5, count:5}
 ];
 const MEL = {
  "Happy Birthday":[[62,.75],[62,.25],[64,1],[62,1],[67,1],[66,2],[62,.75],[62,.25],[64,1],[62,1],[69,1],[67,2]],
@@ -2800,7 +2801,7 @@ const PASS = {
   lv1:{k:"iq", l:1, goal:12, of:15}, lv2:{k:"iq", l:3, goal:12, of:15}, lv3:{k:"iq", l:4, goal:12, of:15},
   lv4:{k:"iq", l:6, goal:12, of:15}, lv5:{k:"iq", l:9, goal:12, of:15}, lv6:{k:"iq", l:10, goal:12, of:15}
 };
-const nsGoal = n => n===5 ? 7 : 8;
+const nsGoal = n => n>=4 ? 7 : 8;
 function results(prefix){ const out = []; for(const k in state.done){ const r = state.done[k]; if(r && r.on && k.startsWith(prefix)) out.push({t:r.t, v:r.v||0, g:r.g}); } return out.sort((a,b)=>a.t-b.t); }
 function statsFor(prefix, goal){
   const rs = results(prefix), hits = rs.filter(r=>r.v>=goal), days = new Set(hits.map(r=>dkey(new Date(r.t))));
@@ -5421,7 +5422,7 @@ let nCount = 1, nCur = [], nRange = 0; const REF = 52;
 function where(m){ return OPEN.filter(([o])=>m-o>=0 && m-o<=12).map(([o,n])=>n+"-snaar "+(m-o===0?"open":(m-o)+"e fret")).slice(0,3).join(", "); }
 document.addEventListener("click", e => {
   const r = e.target.closest("[data-nrange]"); if(r){ nRange = +r.dataset.nrange; document.querySelectorAll("[data-nrange]").forEach(b=>b.setAttribute("aria-pressed", String(b===r))); return; }
-  const c = e.target.closest("[data-ncount]"); if(c){ nCount = +c.dataset.ncount; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(b===c))); return; }
+  const c = e.target.closest("[data-ncount]"); if(c){ setCount(+c.dataset.ncount); return; }
   const iv = e.target.closest("[data-ivs]"); if(iv){ e.preventDefault(); const s=+iv.dataset.ivs; if(!ensureAudio()){toast("Geluid afspelen lukt niet in deze browser.");return;} const t=AC.currentTime+0.08; pluck(50,t); pluck(50+s,t+0.6); pluck(50,t+1.4,0.4); pluck(50+s,t+1.4,0.4); return; }
   const bx = e.target.closest(".dgbox"); if(bx){ bx.classList.toggle("rev"); return; }
   const m = e.target.closest("[data-mel]"); if(m){ e.preventDefault(); playSeq(MEL[m.dataset.mel], 0.42); return; }
@@ -5541,7 +5542,7 @@ $("nNew").addEventListener("click", () => {
   $("nAns").textContent = ""; tallyBtns(false); $("whyBox").hidden = true; nPlay();
 });
 let sets = {}; try{ sets = JSON.parse(localStorage.getItem("bluesroad.sets")||"{}"); }catch(e){}
-function setCount(n){ nCount = n; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); document.querySelectorAll("[data-multi]").forEach(b => b.hidden = n < 2); renderTally(); }
+function setCount(n){ nCount = n; const t1 = $("tally1"); if(t1) t1.textContent = "Gevonden, max. "+(n>=4?5:3)+" pogingen per noot"; document.querySelectorAll("[data-ncount]").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.ncount===n))); document.querySelectorAll("[data-multi]").forEach(b => b.hidden = n < 2); renderTally(); }
 function tallyBtns(on){ document.querySelectorAll("[data-tally]").forEach(b => { b.disabled = !on; if(b.hasAttribute("data-multi")) b.hidden = nCount < 2; }); $("tallyHint").textContent = on ? "Kies wat het beste past. Zat je oor goed, maar zocht je op een andere snaar of in een andere octaaf? Dan telt hij ook als goed." : 'Speel een ronde en druk op "Toon antwoord". Geef dan hier aan of het lukte.'; }
 function renderTally(){
   const cur = sets[nCount] || [], ok = cur.filter(Boolean).length, goal = nsGoal(nCount), st = statsFor("ns:"+nCount+":", goal);
