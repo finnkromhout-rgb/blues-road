@@ -4650,16 +4650,16 @@ const VW_DN = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","za
 const VW_PENT = ["b1","b2","b3","b4","b6","b7","b8","c3","d1","d2"], VW_SHAPE = ["b1","b7","b8","c3","d1","d2"], VW_MAJ = ["d0","d7","d6","d4"];
 function vwPlan(){
   const dw = new Date().getDay(), alt = (a,b) => dw % 2 ? a : b, cur = ALL[curIdx()], id = cur && !gmEl() ? cur.id : "";
-  if(VW_PENT.includes(id)) return {ids:["w2","w5",alt("w3","w4")], why:"Je zit in de reis bij de pentatonische ladder ("+short(cur.title)+"). Daarom elke dag de pentatonische ladder en de reeksen van vier, die Talent House noemt als handig voor solo's.", shape:VW_SHAPE.includes(id) ? cur : null};
-  if(VW_MAJ.includes(id)) return {ids:["w3","w4",alt("w2","w5")], why:"Je zit in de reis bij akkoordvormen en de majeur-toonladder over de hals ("+short(cur.title)+"). Daarom elke dag de twee majeur-oefeningen."};
-  return {ids:["w2","w3",alt("w4","w5")], why:"Elke dag de pentatonische en de majeur-toonladder; de derde wisselt per dag."};
+  if(VW_PENT.includes(id)) return {ids:["w2",alt("w5","w4")], why:"Je zit in de reis bij de pentatonische ladder ("+short(cur.title)+"), dus elke dag de pentatonische ladder. Daarna om de dag de reeksen van vier (handig voor solo's, zegt Talent House) of G majeur met 3 noten per snaar.", shape:VW_SHAPE.includes(id) ? cur : null};
+  if(VW_MAJ.includes(id)) return {ids:["w4",alt("w2","w5")], why:"Je zit in de reis bij akkoordvormen en de majeur-toonladder over de hals ("+short(cur.title)+"), dus elke dag G majeur met 3 noten per snaar, en om de dag de pentatonische ladder of de reeksen van vier."};
+  return {ids:["w2",["w3","w4","w5"][dw % 3]], why:"Elke dag de pentatonische ladder, en één oefening die per dag wisselt."};
 }
 function vwHtml(){
   const T = TRAINERS.vingers, st = id => T.steps.find(x=>x.id===id), P = vwPlan(), cs = [st("w6")].concat(P.ids.map(st));
   const nm = x => x.t.replace(/^\d+\.\s*/,""), dt = x => x.tool && x.tool.type==="timer" ? timerDays(x).has(today()) : isDone("trp:"+x.id+":"+today()), doneToday = cs.filter(dt).length, first = cs.find(x=>!dt(x));
   const w0 = st("w0"), w0days = timerDays(w0).size, w0done = trDone("w0");
   let h = '<details class="tool vwarm"'+(doneToday>=cs.length?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Opwarmen voor '+VW_DN[new Date().getDay()]+' <small>· '+doneToday+' van '+cs.length+' gedaan · '+cs.map(nm).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+
-    '<p class="hint" style="margin:0 0 8px">Eerst 5 minuten minimale beweging (Justin), zodat je vingers leren dicht bij de snaren te blijven. '+esc(P.why)+' Speel ze van boven naar beneden en noteer bij elke oefening je tempo; dan gaat de volgende open.</p>'+
+    '<p class="hint" style="margin:0 0 8px"><b>Samen zo\'n 10 minuten.</b> Eerst 5 minuten minimale beweging (Justin): dat is meteen je majeur-toonladder van de dag. '+esc(P.why)+' Speel ze van boven naar beneden en noteer bij elke oefening je tempo; dan gaat de volgende open.</p>'+
     (doneToday>=cs.length ? '<div class="check goal1"><b>Opwarmen klaar voor vandaag.</b> Door naar je les.</div>' : '');
   cs.forEach((x,i) => { const done = dt(x), open = x===first;
     h += '<details class="fold vwex"'+(open?' open':'')+'><summary>'+(done?'✓ ':(i+1)+'. ')+esc(nm(x))+(done?' <span class="cnt">gedaan</span>':'')+'</summary>'+
