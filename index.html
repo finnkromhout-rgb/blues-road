@@ -972,6 +972,24 @@ details.tip > p{margin-top:6px}
 .fcard.folded{padding-bottom:12px}
 .dnnote{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}.dnnote b{font-size:44px;line-height:1}.dnnote small{color:var(--muted)}.dnnote .num{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
 .vwtab{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}.vwtab th{text-align:left;width:34px;padding:5px 6px;color:var(--muted);font-weight:600}.vwtab td{padding:5px 6px}.vwtab tr.on{background:var(--surface-2,rgba(0,0,0,.05))}.vwtab tr.on th{color:inherit}
+.ocfb{width:100%;height:auto;display:block;margin:8px auto;overflow:visible}
+.ocfb .str{stroke:var(--muted);opacity:.7}.ocfb .fr{stroke:var(--line);stroke-width:1.2}.ocfb .nut{stroke:var(--ink);stroke-width:3.5}
+.ocfb .inl{fill:var(--line);opacity:.9}.ocfb .sn,.ocfb .fn{font-size:14px;fill:var(--muted);font-family:inherit}
+.ocfb .mk circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.ocfb .mk text{font-size:13px;font-weight:700;fill:var(--ink);font-family:inherit}
+.ocfb .mk{animation:mkIn .35s ease both}.ocfb .mk.dot circle{fill:var(--c-fret);stroke:var(--c-fret)}.ocfb .mk.dot text{fill:#fff}
+.ocfb .mk.gap circle{fill:var(--c-fret-s);stroke:var(--c-fret)}.ocfb .mk.root circle{fill:var(--ink);stroke:var(--ink)}.ocfb .mk.root text{fill:var(--surface)}
+.ocfb .mk.c1 circle{fill:var(--accent);stroke:var(--accent)}.ocfb .mk.c1 text,.ocfb .mk.c2 text{fill:#fff}.ocfb .mk.c2 circle{fill:var(--c-iv);stroke:var(--c-iv)}
+.ocfb .mk.ghost circle{fill:var(--muted);stroke:none;opacity:.35}
+.ocfb .oct{stroke-width:4;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:ocDraw .5s ease forwards}.ocfb .oct.c1{stroke:var(--accent)}.ocfb .oct.c2{stroke:var(--c-iv)}
+@keyframes ocDraw{to{stroke-dashoffset:0}}@keyframes mkIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}.ocfb .mk{transform-box:fill-box;transform-origin:center}
+.oclegend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin:2px 0 8px}.oclegend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.oclegend i.dot{background:var(--c-fret)}.oclegend i.gap{background:var(--c-fret-s);border:1.5px solid var(--c-fret)}.oclegend i.root{background:var(--ink)}
+.ocrule{background:var(--sunk);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.45}.ocrule.big{font-size:15px}.ocrule small{color:var(--muted)}
+.ocshape{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ocshape .ocrule{margin:0}
+.ocseg button{font-size:13px}.t1{color:var(--accent)}.t2{color:var(--c-iv)}
+.ocnotes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.ocnotes button{min-width:40px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700;color:var(--ink)}
+.ocnotes button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.ocnotes label{margin-left:6px;color:var(--muted)}
+.dnshow{background:var(--sunk);border-radius:12px;padding:4px 10px 2px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -2221,7 +2239,7 @@ function renderToday(S, ci, wn, total){
   /* 3 fretboard (+ theorie) */
   const fc = trCur("fret");
   $("fretTitle").innerHTML = fc ? "Leer de hals: "+esc(fc.t) : "Leer de hals: klaar!";
-  let fh = dnHtml() + trHtml("fret", true);
+  let fh = ocHtml() + dnHtml() + trHtml("fret", true);
   const ti = laneIdx(THEORY, wn);
   if(ti >= 0){ const Th = THEORY[ti];
     fh += '<details class="tool"><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 1.5zM4 19.5A2 2 0 0 0 6 21h14"/></svg></span><span>Eén keer deze week: theorie <small>· ± 10 min</small></span><span class="chev">▶</span></summary><div class="toolb">'+
@@ -4508,39 +4526,120 @@ function trToolHtml(step){
   if(q.type==="notes") h += '<div class="notesgen"><button class="btn small" type="button" data-notes="'+q.n+'">Kies '+(q.n===1?'een startnoot':q.n+' noten')+'</button><div class="bignotes" id="notesOut"></div></div>';
   return h;
 }
-/* Brandon D'Eon: willekeurige noot + stopwatch, beide plekken op één snaar (7PMZWb6ZNJc) */
+/* ===== Octaafkaart (The Talent House GcKTlK-5wOA, Daniel Seriff s6lqWYXvEds) ===== */
+const FB_OPEN = [4,9,2,7,11,4];          // E A D G B e (0 = lage E)
+const FB_SN = ["E","A","D","G","B","e"];
+const PCN12 = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const FB_MAX = 17;
+function ocSvg(marks, lines, opt){
+  // staande hals zoals een akkoordschema: lage E links, hoge e rechts, fret 0 (de kam) bovenaan
+  opt = opt || {}; const W = 30, SP = 44, X0 = 40, Y0 = 52, max = opt.max || FB_MAX, w = X0 + 5*SP + 26, hgt = Y0 + max*W + 12;
+  const x = st => X0 + st*SP, y = f => f===0 ? Y0-15 : Y0 + (f-0.5)*W;
+  let g = '<svg class="ocfb" viewBox="0 0 '+w+' '+hgt+'" style="max-width:'+w+'px" role="img" aria-label="'+(opt.label||"gitaarhals")+'">';
+  [3,5,7,9,15,17].filter(f=>f<=max).forEach(f => g += '<circle class="inl" cx="'+(X0+2.5*SP)+'" cy="'+(Y0+(f-0.5)*W)+'" r="7"/>');
+  if(max>=12) g += '<circle class="inl" cx="'+(X0+1.5*SP)+'" cy="'+(Y0+11.5*W)+'" r="7"/><circle class="inl" cx="'+(X0+3.5*SP)+'" cy="'+(Y0+11.5*W)+'" r="7"/>';
+  for(let f=0; f<=max; f++) g += '<line class="'+(f===0?'nut':'fr')+'" x1="'+X0+'" y1="'+(Y0+f*W)+'" x2="'+(X0+5*SP)+'" y2="'+(Y0+f*W)+'"/>';
+  for(let st=0; st<6; st++) g += '<line class="str" x1="'+x(st)+'" y1="'+Y0+'" x2="'+x(st)+'" y2="'+(Y0+max*W)+'" style="stroke-width:'+(2.4-st*0.3)+'"/><text class="sn" x="'+x(st)+'" y="12" text-anchor="middle">'+FB_SN[st]+'</text>';
+  [1,3,5,7,9,12,15,17].filter(f=>f<=max).forEach(f => g += '<text class="fn" x="14" y="'+(Y0+(f-0.5)*W+5)+'" text-anchor="middle">'+f+'</text>');
+  (lines||[]).forEach((l,k) => g += '<line class="oct '+(l.c||'')+'" style="animation-delay:'+(k*0.35)+'s" x1="'+x(l.a[0])+'" y1="'+y(l.a[1])+'" x2="'+x(l.b[0])+'" y2="'+y(l.b[1])+'"/>');
+  (marks||[]).forEach((m,k) => g += '<g class="mk '+(m.c||'')+'" style="animation-delay:'+(m.d!=null?m.d:k*0.05)+'s"><circle cx="'+x(m.s)+'" cy="'+y(m.f)+'" r="'+(m.r||12)+'"/>'+(m.t?'<text x="'+x(m.s)+'" y="'+(y(m.f)+4.6)+'" text-anchor="middle">'+m.t+'</text>':'')+'</g>');
+  return g + '</svg>';
+}
+let oc = {mode:0, n:7, sharps:false};
+function ocChains(n){
+  const out = [];
+  [[0,2,4],[1,3,5]].forEach((path,pi) => { const f0 = (n - FB_OPEN[path[0]] + 12) % 12; out.push({c: pi?"c2":"c1", pts: [[path[0],f0],[path[1],f0+2],[path[2],f0+5]]}); });
+  return out;
+}
+function ocHtml(){
+  const isNat = n => PCN12[n].length===1;
+  let h = '<details class="tool" id="ocBox"'+(state.done["oc:seen"]?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/><circle cx="8" cy="7" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg></span><span>Octaafkaart: vind elke noot zonder tellen <small>· The Talent House</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<p class="lead">Ken de noten op de lage E- en A-snaar, en spring met twee vaste vormen naar de rest van de hals.</p>'+
+    '<div class="seg ocseg"><button type="button" aria-pressed="'+(oc.mode===0)+'" data-ocm="0">1. Stippen en gaten</button><button type="button" aria-pressed="'+(oc.mode===1)+'" data-ocm="1">2. De twee octaafvormen</button><button type="button" aria-pressed="'+(oc.mode===2)+'" data-ocm="2">3. Kies een noot</button></div>';
+  if(oc.mode===0){
+    const mk = []; [0,1].forEach(st => { for(let f=0; f<=12; f++){ const n = (FB_OPEN[st]+f)%12; if(isNat(n)) mk.push({s:st, f, t:PCN12[n], c:[3,5,7].includes(f)?'dot':([8,10].includes(f)?'gap':(f===12||f===0?'root':'plain')), d:f*0.04}); } });
+    h += ocSvg(mk, [], {max:12, label:"Noten op de lage E- en A-snaar"})+
+      '<div class="oclegend"><span><i class="dot"></i>op de stippen (3, 5, 7)</span><span><i class="gap"></i>in de gaten (8, 10)</span><span><i class="root"></i>open = fret 12</span></div>'+
+      '<div class="ocrule"><b>Lage E:</b> E open, F op 1 · <b>G A B</b> op de stippen 3-5-7 · <b>C D</b> in de gaten 8-10 · E weer op 12</div>'+
+      '<div class="ocrule"><b>A-snaar:</b> A open, B op 2 · <b>C D E</b> op de stippen 3-5-7 · <b>F G</b> in de gaten 8-10 · A weer op 12</div>'+
+      '<p class="hint">Boven fret 12 begint alles opnieuw: 13 is fret 1, 15 is fret 3. Zeg de namen hardop terwijl je ze speelt, eerst op volgorde en dan door elkaar. Leer het in kleine stukjes. De hoge e-snaar heeft precies dezelfde noten als de lage E.</p>'+
+      '<p class="srcrow"><span class="lbl" style="margin:0">Kijk</span><a class="chip yt" href="'+tlink("GcKTlK-5wOA","5:19")+'" target="_blank" rel="noopener">'+PLAY+' 5:19 A-snaar</a><a class="chip yt" href="'+tlink("GcKTlK-5wOA","8:17")+'" target="_blank" rel="noopener">'+PLAY+' 8:17 E-snaar</a><a class="chip yt" href="'+tlink("GcKTlK-5wOA","9:59")+'" target="_blank" rel="noopener">'+PLAY+' 9:59 kruizen en mollen</a></p>';
+  } else if(oc.mode===1){
+    const ex1 = [{s:0,f:3,t:"G",c:"c1"},{s:2,f:5,t:"G",c:"c1",d:.4},{s:4,f:8,t:"G",c:"c1",d:.8}], ex2 = [{s:1,f:3,t:"C",c:"c2"},{s:3,f:5,t:"C",c:"c2",d:.4},{s:5,f:8,t:"C",c:"c2",d:.8}];
+    h += '<div class="ocshape"><div class="ocrule big"><b>Vorm 1:</b> 2 snaren verder, <b>2 fretten</b> op<br><small>vanaf de lage E en de A-snaar</small></div><div class="ocrule big"><b>Vorm 2:</b> 2 snaren verder, <b>3 fretten</b> op<br><small>vanaf de D- en G-snaar (je springt over de B-snaar)</small></div></div>'+
+      ocSvg(ex1.concat(ex2), [{a:[0,3],b:[2,5],c:"c1"},{a:[2,5],b:[4,8],c:"c1"},{a:[1,3],b:[3,5],c:"c2"},{a:[3,5],b:[5,8],c:"c2"}], {max:9, label:"Octaafvormen vanaf G en C"})+
+      '<p class="hint"><b class="t1">G</b> op de lage E (fret 3) → D-snaar fret 5 → B-snaar fret 8. <b class="t2">C</b> op de A-snaar (fret 3) → G-snaar fret 5 → hoge e fret 8. Drie keer dezelfde noot, steeds een octaaf hoger.</p>'+
+      '<p class="hint">Andersom werkt het ook: zie je een noot op de D-, G- of B-snaar en weet je niet welke het is? Spring terug naar de lage E of A, daar ken je hem wel.</p>'+
+      '<details class="fold"><summary>Waar het niet werkt</summary><p class="hint">Op fret 1 en 2 van de D-snaar en fret 1 tot 3 van de B-snaar kun je niet terugspringen. Tel daar vanaf de open snaar: D, D♯ op 1, E op 2. B, C op 1, C♯ op 2, D op 3.</p></details>'+
+      '<p class="srcrow"><span class="lbl" style="margin:0">Kijk</span><a class="chip yt" href="'+tlink("GcKTlK-5wOA","11:38")+'" target="_blank" rel="noopener">'+PLAY+' 11:38 de truc</a><a class="chip yt" href="'+tlink("GcKTlK-5wOA","15:06")+'" target="_blank" rel="noopener">'+PLAY+' 15:06 uitzonderingen</a><a class="chip yt" href="'+tlink("s6lqWYXvEds","3:58")+'" target="_blank" rel="noopener">'+PLAY+' Daniel Seriff 3:58</a></p>';
+  } else {
+    const ch = ocChains(oc.n), mk = [], ln = [];
+    for(let st=0; st<6; st++) for(let f=0; f<=FB_MAX; f++) if((FB_OPEN[st]+f)%12===oc.n && !ch.some(c=>c.pts.some(p=>p[0]===st&&p[1]===f))) mk.push({s:st, f, t:"", c:"ghost", r:6, d:0});
+    ch.forEach((c,ci) => c.pts.forEach((p,k) => { mk.push({s:p[0], f:p[1], t:PCN12[oc.n].replace("♯","#"), c:c.c, d:ci*0.9+k*0.4}); if(k) ln.push({a:c.pts[k-1], b:p, c:c.c}); }));
+    const opts = (oc.sharps ? [...Array(12).keys()] : [0,2,4,5,7,9,11]);
+    h += '<div class="ocnotes">'+opts.map(n=>'<button type="button" class="'+(n===oc.n?'on':'')+'" data-ocn="'+n+'">'+PCN12[n]+'</button>').join("")+'<label class="small"><input type="checkbox" data-ocsh'+(oc.sharps?' checked':'')+'> ook kruizen</label></div>'+
+      ocSvg(mk.filter(m=>m.f<=Math.max(12,...ch.flatMap(c=>c.pts.map(p=>p[1])))), ln, {max:Math.max(12,...ch.flatMap(c=>c.pts.map(p=>p[1]))), label:"Alle plekken van "+PCN12[oc.n]})+
+      '<p class="hint">'+ch.map(c=>'<b class="'+(c.c==="c1"?'t1':'t2')+'">'+c.pts.map(p=>FB_SN[p[0]]+'-snaar '+(p[1]||'open')).join(' → ')+'</b>').join('<br>')+'<br><span class="muted">Lichte stipjes: dezelfde noot op andere plekken.</span></p>'+
+      '<p class="hint">Pak je gitaar en speel ze mee: eerst de E-ketting, dan de A-ketting. Zeg de noot hardop.</p>';
+  }
+  return h + '</div></details>';
+}
+function ocRedraw(){ const b = $("ocBox"); if(!b) return; const t = document.createElement("div"); t.innerHTML = ocHtml(); const n = t.firstChild; n.open = true; b.replaceWith(n); }
+document.addEventListener("click", e => {
+  const m = e.target.closest("[data-ocm]"); if(m){ oc.mode = +m.dataset.ocm; if(!state.done["oc:seen"] && oc.mode===2){ state.done["oc:seen"] = {on:true,t:Date.now()}; save(); } sfx("tap"); ocRedraw(); return; }
+  const n = e.target.closest("[data-ocn]"); if(n){ oc.n = +n.dataset.ocn; sfx("tap"); ocRedraw(); return; }
+});
+document.addEventListener("change", e => { if(e.target.matches("[data-ocsh]")){ oc.sharps = e.target.checked; ocRedraw(); } });
+
+/* ===== Hals-sprint (Brandon D'Eon 7PMZWb6ZNJc + therandomscalemachine.com) =====
+   Zoals in de video: kies één snaar, start de stopwatch, en laat willekeurige noten komen.
+   Zoals de Random Scale Machine: elke noot komt één keer voor tot ze allemaal geweest zijn. */
 const DN_STR = [["E",4],["A",9],["D",2],["G",7],["B",11],["e",4]];
 const DN_NAMES = [["C"],["C♯","D♭"],["D"],["D♯","E♭"],["E"],["F"],["F♯","G♭"],["G"],["G♯","A♭"],["A"],["A♯","B♭"],["B"]];
-let dn = {s:2, on:false, n:null, nm:"", t0:0, times:[], show:false, iv:null};
-function dnNew(){ let n; do { n = Math.floor(Math.random()*12); } while(n===dn.n); const o = DN_NAMES[n]; dn.n = n; dn.nm = o[Math.floor(Math.random()*o.length)]; dn.t0 = Date.now(); dn.show = false; }
+let dn = {s:2, on:false, nat:true, bag:[], n:null, nm:"", t0:0, done:0, total:0, show:false, iv:null, best:null, last:null};
+function dnPool(){ return dn.nat ? [0,2,4,5,7,9,11] : [...Array(12).keys()]; }
+function dnNew(){ if(!dn.bag.length) return false; const n = dn.bag.pop(), o = DN_NAMES[n]; dn.n = n; dn.nm = o[Math.floor(Math.random()*o.length)]; dn.show = false; return true; }
 function dnFrets(){ const f = (dn.n - DN_STR[dn.s][1] + 12) % 12; return [f, f+12]; }
+function dnHint(){ const f = dnFrets()[0], s = dn.s;
+  if(s===0 || s===5) return "Dezelfde noten als de lage E: "+(f||"open")+" en "+(f+12)+".";
+  if(s===1) return "A-snaar: stippen 3-5-7 zijn C D E, de gaten 8-10 zijn F G.";
+  const from = {2:[0,2],3:[1,2],4:[2,3]}[s]; // vanaf welke snaar, hoeveel fretten terug
+  if(s===4){ const fd = f-3, fe = f-5; return fe>=0 ? "Spring terug: lage E fret "+(fe||"open")+" → D-snaar "+(fe+2)+" → B-snaar "+f+"." : "Fret 1 tot 3 van de B-snaar: tel vanaf de open B."; }
+  const fb = f-from[1]; return fb>=0 ? "Spring terug naar de "+FB_SN[from[0]]+"-snaar: fret "+(fb||"open")+", dan 2 snaren verder en 2 fretten op." : "Laag op de D-snaar: tel vanaf de open D.";
+}
 function dnHtml(){
-  const avg = dn.times.length ? (dn.times.reduce((a,b)=>a+b,0)/dn.times.length/1000).toFixed(1) : null;
-  let h = '<details class="tool" open id="dnBox"><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span>Hals-sprint: willekeurige noot, stopwatch <small>· Brandon D\'Eon</small></span><span class="chev">▶</span></summary><div class="toolb">'+
-    '<p class="lead">Kies één snaar. De app noemt een willekeurige noot en de klok loopt: vind hem op die snaar op <b>beide plekken</b> (onder en boven fret 12). Dan de volgende.</p>'+
-    '<details class="fold more"><summary>Waarom dit beter werkt</summary><p>Brandon D\'Eon: de noten per snaar op volgorde opzeggen (E F G A …) is prima als absolute beginner, maar dan leer je de <i>volgorde</i>, niet de <i>plek</i>. Om een C te vinden tel je dan vanaf de F omhoog, en dat is te traag om mee te improviseren. Met willekeurige noten en een stopwatch train je dat je elke noot op elke snaar meteen ziet. Zijn leerlingen werden pas echt snel na heel veel herhalingen. Wat het je oplevert: akkoordvormen overal op de hals vinden (een G-akkoord is G, B en D, die zoek je dan zelf) en solo\'s waarin je gericht noten kiest.</p><p class="small muted">Hij gebruikt een gitaar met 24 fretten, zodat elke noot twee keer op een snaar zit.</p></details>'+
-    '<div class="metro"><span class="lbl" style="margin:0">Snaar</span>'+DN_STR.map((x,i)=>'<button class="seg1'+(dn.s===i?' on':'')+'" type="button" data-dns="'+i+'">'+x[0]+'</button>').join("")+'</div>';
+  const pool = dnPool().length, key = "dn:"+DN_STR[dn.s][0]+(dn.nat?"n":"")+":";
+  let h = '<details class="tool" open id="dnBox"><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span>Hals-sprint: noten op tijd vinden <small>· Brandon D\'Eon</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+    '<p class="lead">Kies één snaar en start. De app noemt de noten in willekeurige volgorde, elke noot één keer. Vind hem op die snaar op <b>beide plekken</b> (onder en boven fret 12). De stopwatch meet de hele ronde.</p>'+
+    '<details class="fold more"><summary>Waarom dit werkt, en hoe je sneller wordt</summary><p>Brandon D\'Eon: als je de noten op volgorde leert (E F G A …), leer je de <i>volgorde</i> en niet de <i>plek</i>. Om een C te vinden tel je dan vanaf de F, en dat is te traag om mee te improviseren. Met willekeurige noten en een stopwatch train je dat je elke noot meteen ziet. Zijn leerlingen werden pas snel na heel veel herhalingen.</p><p><b>Niet tellen, maar springen:</b> gebruik de Octaafkaart hierboven. Ken je de noot op de lage E of A, dan spring je met de octaafvorm naar de andere snaren. Op "Hint" zie je die sprong per noot.</p><p class="small muted">Hij gebruikt een gitaar met 24 fretten, zodat elke noot twee keer op een snaar zit. Heb je minder fretten, zoek dan de hoogste die je hebt. De willekeurige noten haalt hij van therandomscalemachine.com; die geeft elke noot één keer tot ze allemaal geweest zijn, en zo doet de app het ook.</p></details>'+
+    '<div class="metro"><span class="lbl" style="margin:0">Snaar</span>'+DN_STR.map((x,i)=>'<button class="seg1'+(dn.s===i?' on':'')+'" type="button" data-dns="'+i+'">'+x[0]+'</button>').join("")+'</div>'+
+    '<div class="metro"><span class="lbl" style="margin:0">Noten</span><button class="seg1'+(dn.nat?' on':'')+'" type="button" data-dnn="1">A t/m G (7)</button><button class="seg1'+(!dn.nat?' on':'')+'" type="button" data-dnn="0">Alle 12</button></div>';
   if(dn.on){ const fr = dnFrets();
-    h += '<div class="dnnote"><b>'+dn.nm+'</b><small>op de '+DN_STR[dn.s][0]+'-snaar</small><span class="num" id="dnClock">0.0 s</span></div>'+
-      '<div class="btnrow"><button class="btn" type="button" data-dn="ok">Gevonden, beide plekken</button><button class="btn ghost small" type="button" data-dn="show">'+(dn.show?'Fret '+(fr[0]===0?'0 (open)':fr[0])+' en '+fr[1]:'Laat zien waar')+'</button><button class="btn ghost small" type="button" data-dn="stop">■ Stop</button></div>';
-  } else h += '<div class="btnrow"><button class="btn" type="button" data-dn="go">▶ Start</button></div>';
-  if(dn.times.length) h += '<p class="small muted" style="margin:6px 0 0">'+dn.times.length+' noten · gemiddeld '+avg+' s per noot'+(dn.best?' · beste ronde tot nu: '+dn.best+' s':'')+'</p>';
-  h += '<p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip yt" href="'+YT("7PMZWb6ZNJc")+'" target="_blank" rel="noopener">'+PLAY+' Brandon D\'Eon: Wrong way vs right way to memorize the fretboard</a></p></div></details>';
+    h += '<div class="dnnote"><b>'+dn.nm+'</b><small>op de '+DN_STR[dn.s][0]+'-snaar · noot '+(dn.done+1)+' van '+pool+'</small><span class="num" id="dnClock">0.0 s</span></div>'+
+      (dn.show ? '<div class="dnshow">'+ocSvg([{s:dn.s,f:fr[0],t:dn.nm.replace("♯","#").replace("♭","b"),c:"c1"}], [], {max:12, label:"Plek onder fret 12"})+'<p class="hint">Fret '+(fr[0]||'0 (open)')+', en 12 hoger: fret '+fr[1]+'. '+esc(dnHint())+'</p></div>' : '')+
+      '<div class="btnrow"><button class="btn" type="button" data-dn="ok">Gevonden, beide plekken</button><button class="btn ghost small" type="button" data-dn="show">Hint</button><button class="btn ghost small" type="button" data-dn="stop">■ Stop</button></div>';
+  } else h += '<div class="btnrow"><button class="btn" type="button" data-dn="go">▶ Start ronde</button></div>';
+  if(dn.last) h += '<p class="small" style="margin:6px 0 0"><b>Laatste ronde: '+dn.last+' s</b>'+(dn.best?' · beste op deze snaar: '+dn.best+' s':'')+'</p>';
+  else if(dn.best) h += '<p class="small muted" style="margin:6px 0 0">Beste ronde op deze snaar: '+dn.best+' s</p>';
+  h += '<p class="srcrow"><span class="lbl" style="margin:0">Bron</span><a class="chip yt" href="'+tlink("7PMZWb6ZNJc","1:15")+'" target="_blank" rel="noopener">'+PLAY+' Brandon D\'Eon 1:15: de oefening</a><a class="chip yt" href="'+tlink("7PMZWb6ZNJc","1:53")+'" target="_blank" rel="noopener">'+PLAY+' 1:53 leerlingen doen hem voor</a></p></div></details>';
   return h;
 }
+function dnKey(){ return DN_STR[dn.s][0]+(dn.nat?"n":""); }
+function dnBest(){ const r = results("dn:"+dnKey()+":"); dn.best = r.length ? Math.min(...r.map(x=>x.v)) : null; }
 function dnTick(){ const el = $("dnClock"); if(el && dn.on) el.textContent = ((Date.now()-dn.t0)/1000).toFixed(1)+" s"; }
 function dnRedraw(){ const b = $("dnBox"); if(!b) return; const t = document.createElement("div"); t.innerHTML = dnHtml(); b.replaceWith(t.firstChild); }
-function dnEnd(){ clearInterval(dn.iv); dn.iv = null; dn.on = false;
-  if(dn.times.length >= 10){ const avg = +(dn.times.reduce((a,b)=>a+b,0)/dn.times.length/1000).toFixed(1); saveResult("dn", DN_STR[dn.s][0], avg);
-    if(!results("dn:").some(x => x.t < Date.now()-1000 && new Date(x.t).toDateString()===new Date().toDateString())) addXp(5, "Hals-sprint");
-    toast("Ronde op de "+DN_STR[dn.s][0]+"-snaar: gemiddeld "+avg+" s per noot"); } }
+function dnFinish(){ clearInterval(dn.iv); dn.iv = null; dn.on = false; const tot = +((Date.now()-dn.t0)/1000).toFixed(1); dn.last = tot;
+  saveResult("dn", dnKey(), tot);
+  if(!results("dn:").some(x => x.t < Date.now()-1000 && new Date(x.t).toDateString()===new Date().toDateString())) addXp(5, "Hals-sprint");
+  const pb = dn.best == null || tot < dn.best; toast((pb?"Nieuw record! ":"")+"Ronde op de "+DN_STR[dn.s][0]+"-snaar: "+tot+" s"); dnBest(); }
 document.addEventListener("click", e => {
-  const s = e.target.closest("[data-dns]"); if(s){ if(dn.on) dnEnd(); dn.s = +s.dataset.dns; dn.times = []; const r = results("dn:"+DN_STR[dn.s][0]+":"); dn.best = r.length ? Math.min(...r.map(x=>x.v)) : null; sfx("tap"); dnRedraw(); return; }
+  const s = e.target.closest("[data-dns]"); if(s){ if(dn.on){ clearInterval(dn.iv); dn.on = false; } dn.s = +s.dataset.dns; dn.last = null; dnBest(); sfx("tap"); dnRedraw(); return; }
+  const nn = e.target.closest("[data-dnn]"); if(nn){ if(dn.on){ clearInterval(dn.iv); dn.on = false; } dn.nat = nn.dataset.dnn==="1"; dn.last = null; dnBest(); sfx("tap"); dnRedraw(); return; }
   const b = e.target.closest("[data-dn]"); if(!b) return; const a = b.dataset.dn;
-  if(a==="go"){ dn.on = true; dn.times = []; const r = results("dn:"+DN_STR[dn.s][0]+":"); dn.best = r.length ? Math.min(...r.map(x=>x.v)) : null; dnNew(); dn.iv = setInterval(dnTick, 100); }
-  else if(a==="ok"){ dn.times.push(Date.now()-dn.t0); sfx("good"); dnNew(); }
-  else if(a==="show"){ dn.show = true; }
-  else if(a==="stop"){ dnEnd(); }
+  if(a==="go"){ dnBest(); dn.bag = dnPool().sort(()=>Math.random()-.5); dn.done = 0; dn.on = true; dn.last = null; dnNew(); dn.t0 = Date.now(); dn.iv = setInterval(dnTick, 100); }
+  else if(a==="ok"){ dn.done++; sfx("good"); if(!dnNew()) dnFinish(); }
+  else if(a==="show"){ dn.show = !dn.show; }
+  else if(a==="stop"){ clearInterval(dn.iv); dn.iv = null; dn.on = false; }
   dnRedraw(); });
 /* Opwarmen: elke dag 3 oefeningen uit Talent House top 5 (jqw-BOxzRzE), afgestemd op de dag en op waar je in de reis bent; spider walk (Lauren Bateman) als zijspoor */
 const VW_DN = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
