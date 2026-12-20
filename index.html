@@ -14,7 +14,7 @@
 <title>Blues Road</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Blues Road: app-indeling met een dagroutine van 4 blokken; elk blok een eigen kleur. */
 :root{
@@ -992,50 +992,50 @@ details.tip > p{margin-top:6px}
 .dnshow{background:var(--sunk);border-radius:12px;padding:4px 10px 2px;margin-bottom:8px}
 
 /* =====================================================================
-   Blues Road ontwerpsysteem (dec 2026)
-   Idee: een liedjesboek, geen dashboard. Papier en inkt, één warme
-   accentkleur (sunburst), een serif voor koppen, Inter voor alles wat je
-   aanraakt. Weinig doosjes: lijnen in plaats van kaarten waar het kan.
-   Terug naar het vorige uiterlijk: git checkout voor-redesign -- index.html
+   Blues Road ontwerpsysteem v2 (dec 2026)
+   Modern en minimalistisch: neutraal grafiet en wit, één accent
+   (amber, als het lampje van een versterker), één letterfamilie.
+   Weinig doosjes; lijnen en witruimte doen het werk.
+   Terug naar het uiterlijk van vóór de redesign: git checkout voor-redesign -- index.html
    ===================================================================== */
 :root{
-  --bg:#f3efe6; --surface:#fbf9f4; --sunk:#ece7dc; --ink:#1c1a17; --muted:#6e685e; --line:#dcd5c7; --line-2:#e8e2d6;
-  --accent:#b4521e; --accent-soft:#f4e4d6;
-  --c-ear:#3e5a8c; --c-ear-s:#e3e8f1; --c-iv:#7a5a92; --c-iv-s:#ece6f1; --c-fret:#2f7a68; --c-fret-s:#e1eee9;
-  --c-tech:#b4521e; --c-tech-s:#f4e4d6; --c-el:#3c6fb0; --c-el-s:#e2eaf5;
-  --good:#3c7a4a; --good-soft:#e2ecdf; --bad:#b23a2b; --yt:#c8322b;
+  --bg:#f6f6f4; --surface:#ffffff; --sunk:#efefec; --ink:#111113; --muted:#6b6b72; --line:#e4e4e1; --line-2:#ececea;
+  --accent:#c4861a; --accent-ink:#8a5c0c; --accent-soft:#fbf1df;
+  --c-ear:#5c7cc4; --c-ear-s:#eef2fa; --c-iv:#8e72c0; --c-iv-s:#f3effa; --c-fret:#3f9a83; --c-fret-s:#eaf5f1;
+  --c-tech:#c4861a; --c-tech-s:#fbf1df; --c-el:#5c8fd6; --c-el-s:#ecf2fb;
+  --good:#2f9a5f; --good-soft:#e7f4ec; --bad:#c9483a; --yt:#e0352b;
   --shadow:none;
   --r-sm:6px; --r:10px; --r-lg:14px;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
-  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --display:"Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
   --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --t-meta:.8125rem; --t-small:.9375rem; --t-body:1rem; --t-title:1.1875rem; --t-h2:1.5rem; --t-h1:2rem;
+  --t-meta:.8125rem; --t-small:.9375rem; --t-body:1rem; --t-title:1.125rem; --t-h2:1.375rem; --t-h1:1.875rem;
 }
 @media (prefers-color-scheme: dark){ :root{
-  --bg:#15130f; --surface:#1d1a15; --sunk:#25211b; --ink:#eee8dc; --muted:#a59d8e; --line:#38322a; --line-2:#2c2721;
-  --accent:#e08a52; --accent-soft:#3a2617;
-  --c-ear:#8fa8d6; --c-ear-s:#1f2633; --c-iv:#bfa0d6; --c-iv-s:#2a2230; --c-fret:#6cc0aa; --c-fret-s:#1a2c27;
-  --c-tech:#e08a52; --c-tech-s:#3a2617; --c-el:#86aee6; --c-el-s:#1c2637;
-  --good:#7dbb88; --good-soft:#1e2b20; --bad:#ec7a6a; --yt:#ff5a52; } }
+  --bg:#0e0e10; --surface:#161618; --sunk:#1d1d20; --ink:#f2f2f0; --muted:#9a9aa1; --line:#27272b; --line-2:#202024;
+  --accent:#e2a84b; --accent-ink:#e2a84b; --accent-soft:#2a2114;
+  --c-ear:#8ea6e0; --c-ear-s:#1a1f2b; --c-iv:#b49ae0; --c-iv-s:#211c2b; --c-fret:#6cc5ad; --c-fret-s:#15241f;
+  --c-tech:#e2a84b; --c-tech-s:#2a2114; --c-el:#86aee6; --c-el-s:#18202c;
+  --good:#5cc98c; --good-soft:#14261b; --bad:#ef7565; --yt:#ff5a52; } }
 
 /* typografie: koppen in serif, maar drie gewichten (400/500/600) */
 body{font-size:var(--t-body);line-height:1.55;letter-spacing:-.005em}
 b,strong{font-weight:600}
 h1,h2,h3{font-weight:600}
-.pane-head h1{font-family:var(--display);font-size:var(--t-h1);font-weight:500;letter-spacing:-.015em;line-height:1.1}
+.pane-head h1{font-family:var(--display);font-size:var(--t-h1);font-weight:600;letter-spacing:-.025em;line-height:1.15}
 .pane-head p{font-size:var(--t-small);color:var(--muted);max-width:56ch}
 .card h2,.bh h2,.phase h2,.ph h2,.coach b,details.tool>summary{font-family:var(--body)}
 .bh h2{font-size:var(--t-title);font-weight:600;letter-spacing:-.01em}
-.card>h2,.stack>.card>h2{font-family:var(--display);font-size:1.3rem;font-weight:500;letter-spacing:-.01em}
-#techTitle,.lessontitle{font-family:var(--display);font-weight:500;letter-spacing:-.01em}
+.card>h2,.stack>.card>h2{font-family:var(--display);font-size:var(--t-title);font-weight:600;letter-spacing:-.015em}
+#techTitle,.lessontitle{font-family:var(--display);font-weight:600;letter-spacing:-.02em}
 .kicker,.lbl,.tgrp,.techl,.here,.grp,.gslot,.dl b{font-size:var(--t-meta);font-weight:500;color:var(--muted)}
 .muted,small{color:var(--muted)}
 .lead{font-size:var(--t-body);color:var(--ink)}
 .lead b{font-weight:600}
 .hint{font-size:var(--t-small)}
-.logo{font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.01em}
-.logo i{background:var(--accent);border-radius:var(--r-sm);width:26px;height:26px}
-.logo i svg{fill:#fff}
+.logo{font-family:var(--display);font-weight:600;font-size:1.125rem;letter-spacing:-.02em}
+.logo i{background:var(--ink);border-radius:var(--r-sm);width:24px;height:24px}
+.logo i svg{fill:var(--accent)}
 .num,.stat b,.xsum b{font-variant-numeric:tabular-nums}
 
 /* oppervlakken: plat, haarlijnen, kleine radius, geen schaduw, geen verlopen */
@@ -1072,7 +1072,7 @@ details.fold.more > summary{padding:2px 0;font-weight:500;color:var(--accent)}
 .btn.small{padding:7px 12px}
 .btn.ghost{border:1px solid var(--line);background:transparent;color:var(--ink)}
 .btn.ghost:hover{background:var(--sunk);border-color:var(--muted)}
-.btn:not(.ghost):not(.done):hover{background:color-mix(in srgb,var(--ink) 86%,var(--accent))}
+.btn:not(.ghost):not(.done):hover{background:color-mix(in srgb,var(--ink) 88%,var(--muted))}
 .chip{border-radius:var(--r-sm);border:0;background:var(--sunk);font-weight:500;padding:5px 10px}
 .chip:hover{background:color-mix(in srgb,var(--sunk) 70%,var(--line));color:var(--ink)}
 .seg button{border-radius:var(--r-sm);font-weight:500;border:1px solid var(--line);background:var(--surface)}
@@ -1138,7 +1138,7 @@ details[open]>summary .chev,details.s[open] .chev,details.tool[open]>summary .ch
 .ph .n,.phase .n{border-radius:var(--r-sm)}
 
 /* jaarplan: grote serif-cijfers, lessen als lijst */
-.ph .n{background:none!important;color:var(--ink);font-family:var(--display);font-weight:500;font-size:2rem;width:auto;min-width:28px;height:auto;border-radius:0;line-height:1}
+.ph .n{background:none!important;color:var(--muted);font-family:var(--display);font-weight:500;font-size:1.75rem;width:auto;min-width:28px;height:auto;border-radius:0;line-height:1}
 .phase.past .ph .n{color:var(--good)}
 .ph h2{font-weight:600;font-size:var(--t-title)}
 .ph .w{font-family:var(--body)}
@@ -1163,18 +1163,63 @@ details.s{background:none;border:0;border-top:1px solid var(--line-2);border-rad
 .shop .price,.pricebtn,.buy{border-radius:var(--r-sm)}
 
 /* openingsscherm: inkt en papier, citaat in serif */
-#splash{background:#15130f;color:#eee8dc}
+#splash{background:#0e0e10;color:#f2f2f0}
 #splash img{border-radius:var(--r-lg);box-shadow:none}
-#splash .sname{font-family:var(--display);font-weight:500;font-size:1.5rem;letter-spacing:-.01em}
-#splash blockquote{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.35;font-style:italic}
-#splash cite{color:#a59d8e;font-weight:500;font-family:var(--body)}
+#splash .sname{font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.02em}
+#splash blockquote{font-family:var(--display);font-weight:500;font-size:1.3rem;line-height:1.35;letter-spacing:-.015em}
+#splash cite{color:#9a9aa1;font-weight:500;font-family:var(--body)}
 .bopop{border-radius:var(--r-lg);box-shadow:none;border:1px solid var(--line)}
-.bopop h2{font-family:var(--display);font-weight:500;font-size:1.5rem}
+.bopop h2{font-family:var(--display);font-weight:600;font-size:1.375rem;letter-spacing:-.02em}
 
 .golist button{display:grid;grid-template-columns:1fr auto;row-gap:2px;align-items:center}
 .golist button b{grid-column:1}
 .golist button span{grid-column:1}
 .golist button::after{grid-column:2;grid-row:1 / span 2}
+
+/* ===== Vandaag: rustiger kop ===== */
+#p-vandaag .pane-head > p:not(.kicker){font-size:var(--t-small);color:var(--muted);margin-top:4px}
+.goalcard{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"ring txt streak" "week week week" "open open open";gap:14px 14px;align-items:center;padding:16px;position:relative}
+.goalcard .ring{grid-area:ring;width:56px;height:56px}
+.goalcard .ring circle{stroke-width:6}
+.goalcard .ring .rt b{font-family:var(--display);font-size:1.0625rem;font-weight:600;letter-spacing:-.02em}
+.goalcard .ring .rt small{font-size:.625rem;font-weight:500}
+.goalcard .gtxt{grid-area:txt;padding:0!important;min-width:0}
+.goalcard .gtxt .kicker{display:none}
+.goalcard .gmsg{font-size:var(--t-body);font-weight:500;color:var(--ink);margin:0;line-height:1.35}
+.goalcard .daysum{margin:4px 0 0}
+.goalcard .gstreak{grid-area:streak;position:static!important;display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1.1;text-align:right}
+.goalcard .gstreak .flame{display:none}
+.goalcard .gstreak b{font-family:var(--display);font-size:1.25rem;font-weight:600;letter-spacing:-.02em}
+.goalcard .gstreak b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:middle}
+.goalcard .gstreak small{font-size:var(--t-meta);font-weight:400;color:var(--muted)}
+.goalcard .week{grid-area:week;height:40px;gap:0;justify-content:space-between;padding-top:12px;border-top:1px solid var(--line-2)}
+.goalcard .wb{flex:1;width:auto}
+.goalcard .wb span{width:6px;border:0;border-radius:3px;background:var(--sunk)}
+.goalcard .wb i{background:var(--accent);border-radius:3px}
+.goalcard .wb.full i{background:var(--good)}
+.goalcard .wb small{font-size:.6875rem;font-weight:500}
+.goalcard .gopen{grid-area:open;margin:0;justify-content:flex-start;font-weight:500;font-size:var(--t-meta)}
+@media (max-width:720px){ .goalcard{grid-template-columns:auto 1fr auto} .goalcard .gtxt{padding-right:0!important} }
+.ring .rf{stroke:var(--accent)}
+/* reis-mini: kleiner plaatje, geen kaart-in-kaart */
+.jm{grid-template-columns:72px 1fr auto;border-radius:var(--r-lg);padding:10px 14px 10px 10px;gap:12px;background:var(--surface);border:1px solid var(--line);box-shadow:none}
+.jmimg{width:72px;height:44px;border-radius:var(--r-sm)}
+.jm b{font-weight:600;font-size:var(--t-body)}
+/* coach Bo: kleine avatar, tekst zonder ballon */
+svg.bo{width:40px;height:40px;box-shadow:none}
+.coach{border-left:0;padding:0}
+.bohd{gap:12px;align-items:center;margin-bottom:8px}
+.bobub{background:none;border:0;padding:0}
+.bobub::before{display:none}
+.bobub b{font-size:var(--t-meta);font-weight:600;color:var(--muted)}
+.bobub p{font-size:var(--t-body);margin:1px 0 0}
+.tip{background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--c,var(--accent));border-radius:var(--r-sm)}
+.tip b{font-size:var(--t-small)!important;font-weight:600}
+/* kopbalk */
+.stat.lvl{color:var(--muted)}
+.stat{font-weight:500}
+.stat b{font-weight:600}
+.flame.on svg{filter:none}
 </style>
 </head>
 <body>
