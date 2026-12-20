@@ -1220,6 +1220,32 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .stat{font-weight:500}
 .stat b{font-weight:600}
 .flame.on svg{filter:none}
+
+/* ===== Setup en winkel: als een echte app-winkel ===== */
+.rigcard{border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:none;background:var(--surface)}
+.rigcard .btnrow{padding:0 16px}
+.rigbar{border-top:1px solid var(--line-2);padding:12px 16px}
+.bal{font-weight:600;font-size:var(--t-body)}
+.bal svg,.gcard .btn svg,.stat.pick svg,#stPick svg{fill:var(--accent)}
+.shopsec{margin-top:var(--s6)}
+.shophd{gap:12px;margin-bottom:var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+.shopimg{width:56px;height:36px;border-radius:var(--r-sm)}
+.shophd h3{font-family:var(--display);font-size:var(--t-title);font-weight:600;letter-spacing:-.015em}
+.shophd .kicker{font-size:.75rem}
+.shoplock{border:0;background:var(--sunk);border-radius:var(--r-sm);font-weight:500;padding:3px 8px}
+.shopgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s3)}
+.gcard{border:0;border-radius:var(--r-lg);padding:0 0 12px;background:none;gap:2px}
+.gcard.own{border:0}
+.gcard.on{box-shadow:none}
+.gimg{height:auto;aspect-ratio:4/3;border-radius:var(--r);margin-bottom:8px;background:var(--surface);border:1px solid var(--line)}
+.gcard.on .gimg{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.gimg svg.gi{height:62%;max-height:none}
+.gslot{font-size:.75rem!important;font-weight:500!important;color:var(--muted)}
+.gcard b{font-size:var(--t-small);font-weight:600;line-height:1.3}
+.gcard small{font-size:var(--t-meta);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gcard .btn{margin-top:10px;align-self:stretch;justify-content:center;padding:7px 10px}
+.gcard .btn.done{background:transparent;color:var(--good);border:1px solid var(--line)}
+.shopsec.locked .gcard{opacity:.45}
 </style>
 </head>
 <body>
@@ -1450,7 +1476,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
     <div class="rigbar"><span class="bal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C8 18 4 12 5 8c.5-3 3.5-5 7-5s6.5 2 7 5c1 4-3 10-7 14z"/></svg><b class="num" id="pickBal">0</b> plectrums</span><span class="muted small" id="rigTxt"></span></div>
   </div>
   <details class="tool" style="margin-top:14px">
-    <summary><span class="ic" style="background:#fdf0cf;color:#b07d12"><svg viewBox="0 0 24 24"><path d="M12 22C8 18 4 12 5 8c.5-3 3.5-5 7-5s6.5 2 7 5c1 4-3 10-7 14z"/></svg></span><span>Hoe verdien je plectrums?</span><span class="chev">▶</span></summary>
+    <summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 22C8 18 4 12 5 8c.5-3 3.5-5 7-5s6.5 2 7 5c1 4-3 10-7 14z"/></svg></span><span>Hoe verdien je plectrums?</span><span class="chev">▶</span></summary>
     <div class="toolb"><ul class="todo" style="margin:0"><li>1 plectrum per 2 XP die je verdient</li><li>+15 voor elke dag dat je je dagdoel haalt</li><li>Trofeeën: brons +25, zilver +50, goud +100, platina +250</li><li>+200 voor elke afgeronde sectie van je reis</li></ul></div>
   </details>
   <div id="shopList"></div>
@@ -3467,7 +3493,7 @@ function renderShop(){
       let btn;
       if(!open) btn = '<button class="btn small ghost" type="button" disabled>'+PICKI+' '+g.p+'</button>';
       else if(!own) btn = '<button class="btn small'+(can?'':' ghost')+'" type="button" data-buy="'+g.id+'"'+(can?'':' disabled')+'>'+PICKI+' '+g.p+'</button>';
-      else btn = '<button class="btn small '+(on?'done':'ghost')+'" type="button" data-equip="'+g.id+'">'+(on ? (multi?'Op je setup ✓':'In gebruik ✓') : (multi?'Gebruik':'Gebruik'))+'</button>';
+      else btn = '<button class="btn small '+(on?'done':'ghost')+'" type="button" data-equip="'+g.id+'">'+(on ? (multi?'Op je setup':'In gebruik') : (multi?'Gebruik':'Gebruik'))+'</button>';
       h += '<div class="gcard'+(own?' own':'')+(on?' on':'')+'"><div class="gimg">'+gearIcon(g)+'</div><span class="gslot">'+SLOTN[g.slot]+'</span><b>'+esc(g.n)+'</b><small>'+esc(g.d)+'</small>'+btn+'</div>';
     });
     h += '</div></div>';
@@ -4675,7 +4701,7 @@ function tqRender(msg){
   const strs = tq.type==="zoek" ? tq.strings : [0,1,2,3,4,5];
   if(tq.type!=="alfabet") board = '<div class="fbwrap">'+fbSvg(strs, marks, Object.assign({ro: tq.type==="naam" || tq.answered}, tq.type==="plug" ? {F:17} : {}))+'</div>';
   const opts = tq.opts && !tq.answered ? '<div class="iqa">'+tq.opts.map(o=>'<button type="button" data-tqa="'+o+'">'+o+'</button>').join("")+'</div>' : "";
-  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.hintOn && !tq.answered ? '<p class="ovhint">'+ICO.bulb+' '+esc(tqHintTxt())+'</p>' : '')+(!tq.answered && TQ_TOOLS.includes(tq.type) ? '<div class="btnrow ovtools"><button class="btn small ghost" type="button" data-tqt="hint">💡 Hint</button><button class="btn small ghost" type="button" data-tqt="show">👁 Laat zien</button><button class="btn small ghost" type="button" data-tqt="hear">🔊 Hoor het</button></div>' : '')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
+  el.innerHTML = '<p class="iqq"><b>'+(tq.type==="alle"?'Ronde':'Vraag')+' '+tq.i+' van '+tq.n+'</b> · score '+tq.score+(tq.g==null?'':' · '+(tq.g?'met gitaar':'zonder gitaar'))+'</p><p class="tqq">'+esc(tq.qtext)+'</p>'+board+opts+(msg?'<p class="iqfb '+(msg.ok?'ok':'no')+'">'+esc(msg.t)+'</p>':'')+((tq.type==="ivhoor"||tq.type==="melhals"||(tq.type==="ivzie"&&tq.answered))?'<div class="btnrow" style="margin:6px 0 0"><button class="btn small ghost" type="button" id="tqPlay">▶ '+(tq.type==="ivzie"?'Hoor dit interval':'Nog eens')+'</button></div>':'')+(tq.hintOn && !tq.answered ? '<p class="ovhint">'+ICO.bulb+' '+esc(tqHintTxt())+'</p>' : '')+(!tq.answered && TQ_TOOLS.includes(tq.type) ? '<div class="btnrow ovtools"><button class="btn small ghost" type="button" data-tqt="hint">Hint</button><button class="btn small ghost" type="button" data-tqt="show">Laat zien</button><button class="btn small ghost" type="button" data-tqt="hear">Hoor het</button></div>' : '')+(tq.answered?'<button class="btn small" type="button" id="tqNext">'+(tq.i>=tq.n?'Bekijk score':'Volgende')+'</button>':'');
   if(tq.pos && (tq.type==='ivzie'||tq.type==='ivhoor'||tq.type==='melhals'||tq.type==='twee')){ const f = +tq.pos.split(',')[1]; const keep = el.querySelector('.fbwrap'); if(keep && !tq._sc){ fbCenter(el, f); } }
 }
 function fbCenter(box, f){ const w = box && box.querySelector(".fbwrap"), svg = w && w.querySelector("svg"); if(!svg || w.scrollWidth <= w.clientWidth) return; const sc = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width; w.scrollLeft = Math.max(0, (30+(f+0.5)*34)*sc - w.clientWidth/2); }
@@ -4759,7 +4785,7 @@ function trToolHtml(step){
     h += '</div>';
     if(q.burst) h += '<p class="hint" style="margin:0 0 8px">Vast op een tempo? Zet Burst aan: 4 maten strak op je basistempo, dan 2 maten 15 of 20 bpm sneller (hogere klik), en weer terug zodat je hand ontspant.</p>';
     if(q.goal) h += '<div class="tpolog"><p class="lbl" style="margin:0 0 4px">Logboek</p><p class="hint" style="margin:0 0 8px">Klaar met oefenen? Zet de metronoom op het hoogste tempo dat vandaag helemaal schoon ging en noteer het. Zo ziet de app je vooruitgang. Op '+q.goal+' bpm'+(q.lower?' of lager':' of hoger')+' telt het als doeldag.</p><button class="btn small" type="button" data-tpo="'+step.id+'"><span data-tpobpm="'+step.id+'">'+tpoLbl(step, bpm)+'</span></button></div>'; }
-  if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0">'+(q.nogtr ? '<span class="lbl" style="margin:0 6px 0 0;align-self:center">Start de quiz</span><button class="btn small" type="button" data-tqstart="'+step.id+'" data-gtr="1">🎸 Met gitaar</button><button class="btn small" type="button" data-tqstart="'+step.id+'" data-gtr="0">📱 Zonder gitaar</button>' : '<button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button>')+'</div><div id="tqBox-'+step.id+'">'+(tqLast && tqLast.step===step.id ? tqLast.html : '')+'</div></div>'+(q.card?halsCardHtml(step):'');
+  if(q.type==="quiz") h += '<div class="tq"><div class="btnrow" style="margin-top:0">'+(q.nogtr ? '<span class="lbl" style="margin:0 6px 0 0;align-self:center">Start de quiz</span><button class="btn small" type="button" data-tqstart="'+step.id+'" data-gtr="1">Met gitaar</button><button class="btn small" type="button" data-tqstart="'+step.id+'" data-gtr="0">Zonder gitaar</button>' : '<button class="btn small" type="button" data-tqstart="'+step.id+'">▶ Start de quiz</button>')+'</div><div id="tqBox-'+step.id+'">'+(tqLast && tqLast.step===step.id ? tqLast.html : '')+'</div></div>'+(q.card?halsCardHtml(step):'');
   if(q.type==="timer"){ const run = trTimer && trTimer.id===step.id, left = run ? Math.max(0, Math.ceil((trTimer.end-Date.now())/1000)) : q.min*60;
     if(q.frets){ const cf = timerFret[step.id] || timerLowest(step) || q.frets[0]; h += '<div class="metro"><span class="lbl" style="margin:0">Begonnen op fret</span>'+q.frets.map(f=>'<button class="seg1'+(cf===f?' on':'')+'" type="button" data-tfret="'+f+'" data-step="'+step.id+'">'+f+'</button>').join("")+'</div>'; }
     h += '<div class="metro"><span class="lbl" style="margin:0">Timer · '+q.min+' minuten</span><b class="num" id="tmr-'+step.id+'">'+Math.floor(left/60)+':'+String(left%60).padStart(2,"0")+'</b><button class="btn small'+(run?' ghost':'')+'" type="button" data-timer="'+step.id+'">'+(run?'■ Stop':'▶ Start '+q.min+' minuten')+'</button><button class="btn small ghost" type="button" data-timerlog="'+step.id+'">Gedaan zonder timer</button></div>';
@@ -5122,7 +5148,7 @@ function snHtml(step){
   if(sn && sn.step===step.id) return h + snPlayHtml() + '</div>';
   h += (snLast[step.id]||'');
   h += seen ? '<p class="lbl" style="margin:0 0 6px">Jouw kaart: waar ben je traag?</p>'+snMapHtml(kind) : '<p class="hint" style="margin:0 0 8px">Na je eerste ronde zie je hier een kaart van de hals: groen is snel, rood is waar je nog traag bent.</p>';
-  h += '<div class="btnrow"><button class="btn small" type="button" data-snstart="'+step.id+':all">▶ '+(kind==="noot" ? 'Hele hals ('+q.n+' noten)' : 'Alle intervallen ('+q.n+')')+'</button>'+(canFocus ? '<button class="btn small ghost" type="button" data-snstart="'+step.id+':focus">🎯 Focus op je trage plekken (12)</button>' : '')+'</div>';
+  h += '<div class="btnrow"><button class="btn small" type="button" data-snstart="'+step.id+':all">▶ '+(kind==="noot" ? 'Hele hals ('+q.n+' noten)' : 'Alle intervallen ('+q.n+')')+'</button>'+(canFocus ? '<button class="btn small ghost" type="button" data-snstart="'+step.id+':focus">Focus op je trage plekken (12)</button>' : '')+'</div>';
   if(canFocus){ const w = snWeak(kind, kind==="noot" ? 6 : 3); h += '<p class="hint" style="margin:6px 0 0">Focus van vandaag: '+esc(w.map(k => kind==="noot" ? (()=>{ const [s,f] = k.split(",").map(Number); return noteOf(s,f)+" ("+STRN[s]+", fret "+f+")"; })() : IVN[+k.slice(2)].toLowerCase()).join(", "))+'.</p>'; }
   return h + '</div>';
 }
@@ -5267,14 +5293,14 @@ function ovDraw(){
     el.innerHTML = h; return; }
   if(OV.learn.length && OV.li < OV.learn.length){ const L = OV.learn[OV.li], q = mkQ(OV.kind==="arp" ? "arp" : "tri", OV.kind==="arp" ? {chord: OV.li ? {k:"D7", s:1, f:5} : {k:"A7", s:0, f:5}} : {mi: !!L.demo.m}), tg = ovTargets(q); q.found = tg; OV.demo = q;
     const src = L.src[0].startsWith("http") ? L.src[0] : tlink(L.src[0], L.src[1]);
-    h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'<button type="button" class="btn ghost small" data-ov="hear">🔊 Hoor het</button></div><div class="ovside"><p class="ovk">UITLEG · '+(OV.li+1)+' VAN '+OV.learn.length+'</p><h2 class="ovh">'+esc(L.t)+'</h2><p>'+esc(L.x)+'</p><p class="srcrow"><a class="chip yt" target="_blank" rel="noopener" href="'+src+'">▶ '+esc(L.src[2])+'</a></p><button type="button" class="btn" data-ov="learnnext">Verder</button></div></div>';
+    h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'<button type="button" class="btn ghost small" data-ov="hear">Hoor het</button></div><div class="ovside"><p class="ovk">UITLEG · '+(OV.li+1)+' VAN '+OV.learn.length+'</p><h2 class="ovh">'+esc(L.t)+'</h2><p>'+esc(L.x)+'</p><p class="srcrow"><a class="chip yt" target="_blank" rel="noopener" href="'+src+'">▶ '+esc(L.src[2])+'</a></p><button type="button" class="btn" data-ov="learnnext">Verder</button></div></div>';
     el.innerHTML = h; return; }
   const q = OV.q, [t1, t2] = ovPrompt(q); if(!q.t0) q.t0 = Date.now();
   h += '<div class="ovbody"><div class="ovfb">'+ovBoard(q)+'</div><div class="ovside"><p class="ovk">'+(OV.kind==="rev" ? "HERHALEN" : "OEFENEN")+(OV.kind==="speed" ? " · "+OV.ok+" goed" : " · "+(OV.i+1)+" van "+tot)+'</p><h2 class="ovh">'+t1+'</h2><p class="muted">'+esc(t2)+'</p>';
   if(q.type==="naam" && !q.res) h += '<div class="iqa snopts">'+NATS.map(o => '<button type="button" data-ova="'+o+'">'+o+'</button>').join("")+'</div>';
   if(q.msg) h += '<p class="iqfb '+(q.msgok?'ok':'no')+'">'+esc(q.msg)+'</p>';
   if(q.hint) h += '<p class="ovhint">'+ICO.bulb+' '+esc(ovHint(q))+'</p>';
-  h += '<div class="btnrow ovtools">'+(q.res ? '<button type="button" class="btn" data-ov="next">Volgende</button>' : '<button type="button" class="btn ghost small" data-ov="hint">💡 Hint</button><button type="button" class="btn ghost small" data-ov="show">👁 Laat zien</button>')+'<button type="button" class="btn ghost small" data-ov="hear">🔊 Hoor het</button></div></div></div>';
+  h += '<div class="btnrow ovtools">'+(q.res ? '<button type="button" class="btn" data-ov="next">Volgende</button>' : '<button type="button" class="btn ghost small" data-ov="hint">Hint</button><button type="button" class="btn ghost small" data-ov="show">Laat zien</button>')+'<button type="button" class="btn ghost small" data-ov="hear">Hoor het</button></div></div></div>';
   el.innerHTML = h;
 }
 function ovResolve(q, ok, msg){ q.res = ok ? "ok" : "bad"; q.msg = msg; q.msgok = ok; if(ok) OV.ok++; else OV.bad++; sfx(ok ? "good" : "bad");
@@ -5511,7 +5537,7 @@ function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = cat
   if(!C.need.length){ el.innerHTML = ""; return; }
   const list = C.need.map(nm), lst = list.length>1 ? list.slice(0,-1).join(", ")+" en "+list.slice(-1) : list[0], maxGap = Math.max(...C.need.map(k => C.gaps[k]));
   el.innerHTML = '<div class="catchup"><b>Eerst inhalen: blok '+esc(lst)+'</b><p>Die heb je '+maxGap+' dagen overgeslagen, terwijl je wel oefende. Doe '+(C.need.length>1?'ze':'hem')+' vandaag eerst'+(C.lock.length ? '; blok '+andJoin(C.lock.map(k => DAYK.indexOf(k)+1))+' gaat daarna weer open' : '')+'. Zo blijft alles in balans.</p>'+(C.lock.length ? '<button type="button" class="btn ghost small" data-ovr="1">Weinig tijd? Toch alles openzetten</button>' : '')+'</div>';
-  document.querySelectorAll(".blocks > .blk").forEach(b => { const k = b.id.slice(2), lk = C.lock.includes(k); b.classList.toggle("locked", lk); const bk = b.querySelector(".bk"); if(bk){ const t = bk.dataset.orig || bk.textContent; bk.dataset.orig = t; bk.textContent = lk ? "🔒 eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1)) : C.need.includes(k) ? "⏳ inhalen · "+t : t; } });
+  document.querySelectorAll(".blocks > .blk").forEach(b => { const k = b.id.slice(2), lk = C.lock.includes(k); b.classList.toggle("locked", lk); const bk = b.querySelector(".bk"); if(bk){ const t = bk.dataset.orig || bk.textContent; bk.dataset.orig = t; bk.textContent = lk ? "Eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1)) : C.need.includes(k) ? "⏳ inhalen · "+t : t; } });
 }
 document.addEventListener("click", e => { if(!e.target.closest("[data-ovr]")) return; try{ localStorage.setItem("bluesroad.ovr."+PROFILE, today()); }catch(_){} toast("Alles staat open. Morgen gaan de overgeslagen blokken weer voor."); render(); });
 function blkAccordion(){
@@ -5981,7 +6007,7 @@ function checkInbox(){
 function friendShow(fromId, msg, fromName){
   if(!msg) return; nudgeShown = Date.now(); const old = $("boPop"); if(old) old.remove(); const sp = $("splash"); if(sp) sp.remove();
   const d = document.createElement("div"); d.id = "boPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Aanmoediging");
-  d.innerHTML = '<div class="bopop"><div class="bobig" style="width:110px;height:110px;border-radius:50%;overflow:hidden;margin:0 auto 10px">'+pPortrait(fromId)+'</div><div class="bobub big"><b>'+esc(fromName || pName(fromId))+' 👋</b><p>'+esc(msg)+'</p></div><button class="btn" type="button" id="boGo">Ik ga spelen 🎸</button></div>';
+  d.innerHTML = '<div class="bopop"><div class="bobig" style="width:110px;height:110px;border-radius:50%;overflow:hidden;margin:0 auto 10px">'+pPortrait(fromId)+'</div><div class="bobub big"><b>'+esc(fromName || pName(fromId))+'</b><p>'+esc(msg)+'</p></div><button class="btn" type="button" id="boGo">Ik ga spelen</button></div>';
   document.body.appendChild(d); sfx("nudge"); const dot = $("samenDot"); if(dot) dot.hidden = true;
   const close = () => { d.classList.add("out"); setTimeout(() => d.remove(), 300); };
   d.addEventListener("click", ev => { if(ev.target.id==="boGo" || ev.target===d){ close(); showTab("vandaag"); } });
@@ -5989,10 +6015,10 @@ function friendShow(fromId, msg, fromName){
 function nudgeIdeas(p){
   const s = p.stats || {}, n = esc(s.name || p.name).split(" ")[0], fresh = s.day===today(), tdy = fresh ? (s.today||0) : 0, mine = xpWeek();
   const L = [];
-  if(!tdy) L.push("Hé "+n+", je gitaar staat zielig in de hoek 🎸", "Vijf minuutjes maar. Kom op!");
-  else if(tdy < (s.goal||30)) L.push("Bijna je dagdoel! Nog even doorzetten 💪", "Nog één rondje en je bent binnen.");
-  else L.push("Lekker bezig vandaag! 🔥", "Dagdoel binnen, respect 🤘");
-  if(mine > (s.week||0)) L.push("Ik sta voor deze week… gewoon even zeggen 😏"); else L.push("Ik kom eraan deze week, kijk maar uit 👀");
+  if(!tdy) L.push("Hé "+n+", je gitaar staat zielig in de hoek.", "Vijf minuutjes maar. Kom op!");
+  else if(tdy < (s.goal||30)) L.push("Bijna je dagdoel! Nog even doorzetten.", "Nog één rondje en je bent binnen.");
+  else L.push("Lekker bezig vandaag!", "Dagdoel binnen, respect.");
+  if(mine > (s.week||0)) L.push("Ik sta voor deze week… gewoon even zeggen."); else L.push("Ik kom eraan deze week, kijk maar uit.");
   if(s.streak) L.push("Je reeks van "+s.streak+(s.sk==="w" ? " weken" : " dagen")+" rekent op je!");
   L.push("Bo vroeg naar je. Ik zei dat je zo komt spelen.");
   return L.slice(0, 5);
@@ -6017,7 +6043,7 @@ function nudgeSheet(id){
         if(!(await cloudLink())) throw new Error("niet gekoppeld");
         const r = await api("nudge", {token: tok(), to: id, msg});
         board.sentToday = board.sentToday || {}; board.sentToday[id] = (board.sentToday[id]||0) + 1; renderSamen(); close(); sfx("good");
-        toast(r.delivered ? "Verstuurd naar "+nm.split(" ")[0]+" 👋" : "Verstuurd. "+nm.split(" ")[0]+" ziet het zodra hij de app opent (zijn meldingen staan nog uit).");
+        toast(r.delivered ? "Verstuurd naar "+nm.split(" ")[0]+"." : "Verstuurd. "+nm.split(" ")[0]+" ziet het zodra hij de app opent (zijn meldingen staan nog uit).");
       }catch(e){ ev.target.disabled = false; toast(e.status===429 ? "Je hebt vandaag al 2 duwtjes gestuurd." : "Versturen lukte niet. Heb je internet?"); }
     }
   });
