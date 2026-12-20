@@ -3373,50 +3373,48 @@ function drawAmp(L, x, y){
   return "";
 }
 function drawPedal(L, x, y){ return '<rect x="'+(x+3)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+(x+16)+'" y="'+(y-33)+'" width="5" height="4" rx="1" fill="#9aa0a6"/><rect x="'+x+'" y="'+(y-30)+'" width="24" height="30" rx="4" fill="'+L.c+'" stroke="#00000055"/><rect x="'+(x+1.5)+'" y="'+(y-29)+'" width="21" height="2" rx="1" fill="#ffffff" opacity=".25"/><rect x="'+(x+5)+'" y="'+(y-12.5)+'" width="14" height="1.6" rx=".8" fill="#ffffff" opacity=".35"/><circle cx="'+(x+7)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+17)+'" cy="'+(y-23)+'" r="2.6" fill="'+L.k+'"/><circle cx="'+(x+12)+'" cy="'+(y-15)+'" r="1.4" fill="#ff3b3b"/><circle cx="'+(x+12)+'" cy="'+(y-7)+'" r="3.6" fill="#cfd3d8" stroke="#888" stroke-width=".6"/>'; }
-function drawFigure(x, y, held){
+function drawFigure(x, y, held, W){
+  // realistischere verhoudingen: hoofd ongeveer 1/6,5 van de lengte, schouders twee hoofden breed
   const o = avAll(), t = o.top, TG = gear(t), tk = TG ? TG.look.kind : "", c = TOPC[t] || (TG ? TG.look.c : TOPC.blauw), sk = SKIN[o.skin];
   const P = (d, f, extra) => '<path d="'+d.replace(/([XY])([-+]?\d*\.?\d+)/g, (m,a,n) => a==="X" ? (x+ +n) : (y+ +n))+'" fill="'+f+'"'+(extra||'')+'/>';
-  const pants = "#2b3550", pd = shade(pants,-.25), cd = shade(c,-.22);
-  // schoenen
-  let s = P("MX-17 Y0 Q X-18 Y-7 X-11 Y-8 L X-3 Y-8 Q X-1 Y-7 X-1 Y0Z", "#1d1d22")+P("MX17 Y0 Q X18 Y-7 X11 Y-8 L X3 Y-8 Q X1 Y-7 X1 Y0Z", "#1d1d22")+'<rect x="'+(x-18)+'" y="'+(y-1.6)+'" width="17" height="2.2" rx="1" fill="#f2efe8"/><rect x="'+(x+1)+'" y="'+(y-1.6)+'" width="17" height="2.2" rx="1" fill="#f2efe8"/>';
-  // broek: heup en twee benen
-  s += P("MX-17 Y-52 L X17 Y-52 L X16 Y-7 L X2 Y-7 L X0.5 Y-40 L X-0.5 Y-40 L X-2 Y-7 L X-16 Y-7Z", pants);
-  s += '<path d="M'+x+' '+(y-48)+' L'+x+' '+(y-40)+'" stroke="'+pd+'" stroke-width="1.2"/><rect x="'+(x-17)+'" y="'+(y-53)+'" width="34" height="4" rx="1.5" fill="'+pd+'"/><rect x="'+(x-3)+'" y="'+(y-53.4)+'" width="6" height="4.6" rx="1" fill="#c9a227"/>';
-  // romp: afgeronde schouders, smaller bij de taille
-  s += P("MX-15 Y-101 Q X-25 Y-100 X-26 Y-90 L X-20 Y-53 Q X-19 Y-50 X-16 Y-50 L X16 Y-50 Q X19 Y-50 X20 Y-53 L X26 Y-90 Q X25 Y-100 X15 Y-101Z", c);
-  s += P("MX-20 Y-58 L X20 Y-58 L X20 Y-53 Q X19 Y-50 X16 Y-50 L X-16 Y-50 Q X-19 Y-50 X-20 Y-53Z", cd, ' opacity=".35"');
-  if(tk==="flannel") s += '<g stroke="#00000045" stroke-width="2"><line x1="'+(x-19)+'" y1="'+(y-84)+'" x2="'+(x+19)+'" y2="'+(y-84)+'"/><line x1="'+(x-20)+'" y1="'+(y-68)+'" x2="'+(x+20)+'" y2="'+(y-68)+'"/><line x1="'+(x-21)+'" y1="'+(y-54)+'" x2="'+(x+21)+'" y2="'+(y-54)+'"/><line x1="'+(x-9)+'" y1="'+(y-98)+'" x2="'+(x-9)+'" y2="'+(y-44)+'"/><line x1="'+(x+9)+'" y1="'+(y-98)+'" x2="'+(x+9)+'" y2="'+(y-44)+'"/></g>';
-  if(tk==="suit") s += '<path d="M'+(x-7)+' '+(y-99)+' L'+x+' '+(y-78)+' L'+(x+7)+' '+(y-99)+'Z" fill="#f2efe8"/><path d="M'+(x-1.5)+' '+(y-96)+' L'+(x+1.5)+' '+(y-96)+' L'+(x+2.5)+' '+(y-80)+' L'+x+' '+(y-77)+' L'+(x-2.5)+' '+(y-80)+'Z" fill="#7a1f1f"/>';
-  if(tk==="bowling") s += '<rect x="'+(x-15)+'" y="'+(y-98)+'" width="5" height="54" fill="'+TG.look.c2+'"/><rect x="'+(x+10)+'" y="'+(y-98)+'" width="5" height="54" fill="'+TG.look.c2+'"/>';
-  if(tk==="sequin") for(let i=0;i<22;i++){ s += '<circle cx="'+(x-17+((i*7)%34))+'" cy="'+(y-95+((i*13)%48))+'" r="1.3" fill="#fff" opacity=".55"/>'; }
-  if(tk==="denim") s += '<line x1="'+x+'" y1="'+(y-96)+'" x2="'+x+'" y2="'+(y-44)+'" stroke="#00000040" stroke-width="1.4"/><rect x="'+(x-15)+'" y="'+(y-88)+'" width="9" height="7" rx="1" fill="none" stroke="#ffffff55"/><rect x="'+(x+6)+'" y="'+(y-88)+'" width="9" height="7" rx="1" fill="none" stroke="#ffffff55"/>';
-  if(tk==="hoodie") s += '<path d="M'+(x-12)+' '+(y-100)+' Q'+x+' '+(y-108)+' '+(x+12)+' '+(y-100)+'" stroke="'+shade(c,-.2)+'" stroke-width="6" fill="none"/><line x1="'+(x-4)+'" y1="'+(y-97)+'" x2="'+(x-4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/><line x1="'+(x+4)+'" y1="'+(y-97)+'" x2="'+(x+4)+'" y2="'+(y-84)+'" stroke="#eee" stroke-width="1.2"/>';
-  if(tk==="tee") s += '<circle cx="'+x+'" cy="'+(y-76)+'" r="7" fill="none" stroke="'+TG.look.c2+'" stroke-width="2"/>';
-  if(tk==="leather") s += '<path d="M'+(x-6)+' '+(y-99)+' L'+x+' '+(y-84)+' L'+(x+6)+' '+(y-99)+'" fill="#3a3a3a"/><line x1="'+(x+3)+'" y1="'+(y-84)+'" x2="'+(x+3)+'" y2="'+(y-46)+'" stroke="#8a8a8a" stroke-width="1.4"/>';
-  if(held){
-    // gitaar in de handen: eerst de gitaar, dan de armen eroverheen
+  const pants = tk==="suit" ? shade(c,-.1) : "#2b3550", pd = shade(pants,-.28), cd = shade(c,-.16), X = n => x+n, Y = n => y+n;
+  let s = P("MX-15.5 Y0 L X-15.5 Y-4 Q X-15 Y-8 X-10 Y-8 L X-3 Y-8 Q X-1.5 Y-8 X-1.5 Y-4 L X-1.5 Y0Z", "#1c1c20")+P("MX15.5 Y0 L X15.5 Y-4 Q X15 Y-8 X10 Y-8 L X3 Y-8 Q X1.5 Y-8 X1.5 Y-4 L X1.5 Y0Z", "#1c1c20");
+  s += '<rect x="'+X(-16)+'" y="'+Y(-1.4)+'" width="14.8" height="1.6" fill="#e9e6e0"/><rect x="'+X(1.2)+'" y="'+Y(-1.4)+'" width="14.8" height="1.6" fill="#e9e6e0"/>';
+  s += P("MX-16.5 Y-88 L X16.5 Y-88 L X15 Y-8 L X3 Y-8 L X1.2 Y-60 L X-1.2 Y-60 L X-3 Y-8 L X-15 Y-8Z", pants);
+  s += '<path d="M'+X(-8.6)+' '+Y(-62)+' L'+X(-8.8)+' '+Y(-10)+' M'+X(8.6)+' '+Y(-62)+' L'+X(8.8)+' '+Y(-10)+'" stroke="'+pd+'" stroke-width=".8" opacity=".5"/>';
+  s += '<rect x="'+X(-17)+'" y="'+Y(-90)+'" width="34" height="3.4" fill="'+pd+'"/><rect x="'+X(-2.6)+'" y="'+Y(-90.4)+'" width="5.2" height="4.2" rx=".8" fill="#c9a227"/>';
+  s += '<rect x="'+X(-4.2)+'" y="'+Y(-146)+'" width="8.4" height="10" fill="'+sk+'"/>';
+  s += P("MX-8 Y-139 L X-15 Y-137 Q X-19 Y-136 X-19 Y-130 L X-17 Y-88.5 L X17 Y-88.5 L X19 Y-130 Q X19 Y-136 X15 Y-137 L X8 Y-139 Q X0 Y-133.5 X-8 Y-139Z", c);
+  s += '<path d="M'+X(-8)+' '+Y(-139)+' Q'+x+' '+Y(-133.5)+' '+X(8)+' '+Y(-139)+'" stroke="'+cd+'" stroke-width="1.4" fill="none"/>';
+  if(tk==="flannel") s += '<g stroke="#00000038" stroke-width="1.6"><line x1="'+X(-20)+'" y1="'+Y(-122)+'" x2="'+X(20)+'" y2="'+Y(-122)+'"/><line x1="'+X(-19)+'" y1="'+Y(-108)+'" x2="'+X(19)+'" y2="'+Y(-108)+'"/><line x1="'+X(-18.5)+'" y1="'+Y(-95)+'" x2="'+X(18.5)+'" y2="'+Y(-95)+'"/><line x1="'+X(-9)+'" y1="'+Y(-137)+'" x2="'+X(-8)+'" y2="'+Y(-89)+'"/><line x1="'+X(9)+'" y1="'+Y(-137)+'" x2="'+X(8)+'" y2="'+Y(-89)+'"/></g>';
+  if(tk==="suit") s += '<path d="M'+X(-7)+' '+Y(-138.5)+' L'+x+' '+Y(-116)+' L'+X(7)+' '+Y(-138.5)+'Z" fill="#f2efe8"/><path d="M'+X(-1.3)+' '+Y(-135)+' L'+X(1.3)+' '+Y(-135)+' L'+X(2.2)+' '+Y(-119)+' L'+x+' '+Y(-116)+' L'+X(-2.2)+' '+Y(-119)+'Z" fill="#7a1f1f"/><path d="M'+X(-7)+' '+Y(-138.5)+' L'+X(-3)+' '+Y(-112)+' M'+X(7)+' '+Y(-138.5)+' L'+X(3)+' '+Y(-112)+'" stroke="'+shade(c,-.35)+'" stroke-width="1.4"/>';
+  if(tk==="bowling") s += '<rect x="'+X(-14)+'" y="'+Y(-136)+'" width="5" height="47" fill="'+TG.look.c2+'"/><rect x="'+X(9)+'" y="'+Y(-136)+'" width="5" height="47" fill="'+TG.look.c2+'"/>';
+  if(tk==="sequin") for(let i=0;i<26;i++){ s += '<circle cx="'+X(-16+((i*7)%32))+'" cy="'+Y(-133+((i*13)%43))+'" r="1" fill="#fff" opacity=".55"/>'; }
+  if(tk==="denim") s += '<line x1="'+x+'" y1="'+Y(-135)+'" x2="'+x+'" y2="'+Y(-89)+'" stroke="#00000035" stroke-width="1.2"/><rect x="'+X(-14)+'" y="'+Y(-127)+'" width="8" height="6" rx="1" fill="none" stroke="#ffffff55"/><rect x="'+X(6)+'" y="'+Y(-127)+'" width="8" height="6" rx="1" fill="none" stroke="#ffffff55"/>';
+  if(tk==="hoodie") s += '<path d="M'+X(-11)+' '+Y(-138)+' Q'+x+' '+Y(-145)+' '+X(11)+' '+Y(-138)+'" stroke="'+shade(c,-.2)+'" stroke-width="5" fill="none"/><line x1="'+X(-3.5)+'" y1="'+Y(-135)+'" x2="'+X(-3.5)+'" y2="'+Y(-122)+'" stroke="#eee" stroke-width="1.1"/><line x1="'+X(3.5)+'" y1="'+Y(-135)+'" x2="'+X(3.5)+'" y2="'+Y(-122)+'" stroke="#eee" stroke-width="1.1"/><rect x="'+X(-10)+'" y="'+Y(-104)+'" width="20" height="9" rx="3" fill="'+shade(c,-.12)+'"/>';
+  if(tk==="tee") s += '<circle cx="'+x+'" cy="'+Y(-116)+'" r="6" fill="none" stroke="'+TG.look.c2+'" stroke-width="1.8"/>';
+  if(tk==="leather") s += '<path d="M'+X(-7)+' '+Y(-138.5)+' L'+x+' '+Y(-124)+' L'+X(7)+' '+Y(-138.5)+'" fill="#3a3a3a"/><line x1="'+X(2.5)+'" y1="'+Y(-124)+'" x2="'+X(2.5)+'" y2="'+Y(-90)+'" stroke="#8a8a8a" stroke-width="1.2"/>';
+  const arm = (S, E, H) => {
+    const d = 'M'+S[0]+' '+S[1]+' L'+E[0]+' '+E[1]+' L'+H[0]+' '+H[1];
+    s += '<path d="'+d+'" stroke="'+shade(c,-.3)+'" stroke-width="9.6" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".35"/><path d="'+d+'" stroke="'+shade(c,-.06)+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+    const dx = H[0]-E[0], dy = H[1]-E[1], L = Math.hypot(dx,dy)||1, hx = H[0]+dx/L*3.6, hy = H[1]+dy/L*3.6;
+    s += '<ellipse cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" rx="3.6" ry="4.4" fill="'+sk+'" transform="rotate('+(Math.atan2(dy,dx)*180/Math.PI-90).toFixed(0)+' '+hx.toFixed(1)+' '+hy.toFixed(1)+')"/>';
+  };
+  if(held && W){
     s += held;
-    const arm = (sx, sy, ex, ey, hx, hy, d) => {
-      s += '<path d="M'+sx+' '+sy+' Q'+(ex+d*2)+' '+(ey-6)+' '+ex+' '+ey+' L'+hx+' '+hy+'" stroke="'+c+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
-      s += '<path d="M'+ex+' '+ey+' L'+hx+' '+hy+'" stroke="'+shade(c,-.3)+'" stroke-width="1.6" stroke-linecap="round" opacity=".5" fill="none"/>';
-      s += '<ellipse cx="'+hx+'" cy="'+hy+'" rx="4.6" ry="4.2" fill="'+sk+'"/>';
-    };
-    arm(x+22, y-94, x+33, y-74, x+40, y-74, 1);   // grijphand op de hals
-    arm(x-22, y-94, x-30, y-70, x-6, y-52, -1);   // aanslaghand bij het klankgat
-    s += '<path d="M'+(x-9)+' '+(y-55)+' l-3 -5" stroke="#f2b134" stroke-width="2.4" stroke-linecap="round"/>';
+    const F = W(0,-118), K = W(0,-52);
+    arm([X(19),Y(-131)], [X(27),Y(-110)], [F[0]-1,F[1]+4]);
+    arm([X(-19),Y(-131)], [X(-24),Y(-106)], [K[0]-4,K[1]+1]);
   } else {
-  // armen: mouwen met elleboog-knik en handjes
-    [-1,1].forEach(d => { const sx = x+d*22, ex = x+d*29, hx = x+d*28;
-      s += '<path d="M'+sx+' '+(y-97)+' Q'+(x+d*30)+' '+(y-95)+' '+(x+d*31)+' '+(y-84)+' L'+(ex+d*1)+' '+(y-60)+' Q'+ex+' '+(y-56)+' '+(ex-d*4)+' '+(y-57)+' L'+(x+d*24)+' '+(y-80)+' Q'+(x+d*23)+' '+(y-88)+' '+(x+d*20)+' '+(y-90)+'Z" fill="'+c+'"/>';
-      s += '<path d="M'+(x+d*24)+' '+(y-80)+' L'+(ex-d*4)+' '+(y-58)+'" stroke="'+shade(c,-.38)+'" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
-      s += '<ellipse cx="'+hx+'" cy="'+(y-52)+'" rx="4.6" ry="5.6" fill="'+sk+'"/><path d="M'+(hx-d*3.6)+' '+(y-54)+' q'+(-d*2.2)+' 2 '+(-d*0.6)+' 5" stroke="'+sk+'" stroke-width="3" stroke-linecap="round" fill="none"/>';
-    });
+    arm([X(-19.5),Y(-131)], [X(-24.5),Y(-108)], [X(-24),Y(-88)]);
+    arm([X(19.5),Y(-131)], [X(24.5),Y(-108)], [X(24),Y(-88)]);
   }
-  s += '<path d="M'+(x-5)+' '+(y-106)+' L'+(x+5)+' '+(y-106)+' L'+(x+6)+' '+(y-99)+' Q'+x+' '+(y-95)+' '+(x-6)+' '+(y-99)+'Z" fill="'+sk+'"/><path d="M'+(x-5)+' '+(y-101)+' Q'+x+' '+(y-98.5)+' '+(x+5)+' '+(y-101)+'" stroke="#000" stroke-opacity=".12" stroke-width="2" fill="none"/>';
-  s += '<g transform="translate('+(x-31)+','+(y-150)+') scale(.62)">'+headSvg(o)+'</g>';
-  if(eqKind("inears").length) s += '<circle cx="'+(x-16)+'" cy="'+(y-116)+'" r="2.6" fill="#d4af37" stroke="#7a5a10" stroke-width=".6"/><path d="M'+(x-16)+' '+(y-113)+' q-3 10 2 16" stroke="#222" stroke-width="1" fill="none"/>';
+  const k = .42;
+  s += '<g transform="translate('+X(-50*k)+','+Y(-141-84*k)+') scale('+k+')">'+headSvg(o)+'</g>';
+  if(eqKind("inears").length) s += '<circle cx="'+X(-10.5)+'" cy="'+Y(-159)+'" r="1.8" fill="#d4af37"/><path d="M'+X(-10.5)+' '+Y(-157)+' q-2 8 2 12" stroke="#222" stroke-width=".8" fill="none"/>';
   return s;
 }
+
 function strapPath(d, c, w){
   // gitaarband: donkere rand, kleur, glans en stiksel
   return '<path d="'+d+'" stroke="'+shade(c,-.45)+'" stroke-width="'+(w+1.4)+'" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>'+
@@ -3430,25 +3428,25 @@ function rigSvg(){
   if(aId) s += '<g>'+drawAmp(gear(aId).look, 22, 196)+'</g>';
   if(eqKind("wireless").length && aId) s += '<rect x="30" y="'+(196-(gear(aId).look.kind==="wall"?150:80))+'" width="18" height="10" rx="2" fill="#333"/><line x1="44" y1="'+(196-(gear(aId).look.kind==="wall"?150:80))+'" x2="48" y2="'+(186-(gear(aId).look.kind==="wall"?150:80))+'" stroke="#333" stroke-width="1.5"/>';
   const playing = !!state.rigPlay, strp = eqKind("strap"), cp = eqKind("capo");
-  let held = "";
+  let held = "", Wg = null;
   if(playing){
     // gitaar om: kast bij de heup, hals schuin omhoog naar rechts
-    const gs = 0.56, bx = 324, by = 150;
- const W = (lx, ly) => { const a = 64*Math.PI/180, px = lx*gs, py = (ly+40)*gs; return [bx + px*Math.cos(a) - py*Math.sin(a), by + px*Math.sin(a) + py*Math.cos(a)].map(v => +v.toFixed(1)); };
+    const gs = 0.5, bx = 324, by = 118;
+ const W = (lx, ly) => { const a = 64*Math.PI/180, px = lx*gs, py = (ly+40)*gs; return [bx + px*Math.cos(a) - py*Math.sin(a), by + px*Math.sin(a) + py*Math.cos(a)].map(v => +v.toFixed(1)); }; Wg = W;
     const sb = STRAPBTN[gL.shape] || [0,-86], U = W(sb[0], sb[1]), E = W(0, 1), sc = strp.length ? strp[strp.length-1].look.c : "";
     held += '<g transform="translate('+bx+' '+by+') rotate(64) translate(0 '+(40*gs)+')">'+drawGuitar(gL, 0, 0, gs)+
       (cp.length ? '<rect x="-5" y="'+(-147*gs)+'" width="10" height="3" rx="1.2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>' : '')+
       (eqKind("tuner").length ? '<rect x="-3" y="'+(-182*gs)+'" width="6" height="5" rx="1.2" fill="#2b2b2b"/><rect x="-2" y="'+(-181*gs)+'" width="4" height="3" fill="#9be564"/>' : '')+'</g>';
     // band: van de bovenste knop over je schouder, en van de eindknop onder je arm door naar je rug
-    if(sc) held += strapPath('M'+U[0]+' '+U[1]+' C'+(U[0]+2)+' '+(U[1]-14)+' 356 112 348 101', sc, 3.6) + strapPath('M'+E[0]+' '+E[1]+' C'+(E[0]-6)+' '+(E[1]-6)+' 304 140 307 128', sc, 3.6) + strapEnd(U[0], U[1], 150) + strapEnd(E[0], E[1], 60);
+    if(sc) held += strapPath('M'+U[0]+' '+U[1]+' C'+(U[0]+2)+' '+(U[1]-14)+' 354 80 348 68', sc, 3.2) + strapPath('M'+E[0]+' '+E[1]+' C'+(E[0]-6)+' '+(E[1]-6)+' 306 112 309 100', sc, 3.2) + strapEnd(U[0], U[1], 150) + strapEnd(E[0], E[1], 60);
   } else {
-    s += '<path d="M188 198 L200 168 L212 198" stroke="#111" stroke-width="3" fill="none"/>';
-    const sb = STRAPBTN[gL.shape] || [0,-86], ux = 200+sb[0]*.95, uy = 186+sb[1]*.95, sc = strp.length ? strp[strp.length-1].look.c : "";
+    s += '<path d="M191 198 L200 176 L209 198" stroke="#111" stroke-width="2.4" fill="none"/>';
+    const GS = 0.6, sb = STRAPBTN[gL.shape] || [0,-86], ux = 200+sb[0]*GS, uy = 186+sb[1]*GS, sc = strp.length ? strp[strp.length-1].look.c : "";
     if(sc) s += strapPath('M'+ux+' '+uy+' C'+(ux-30)+' '+(uy+16)+' 158 168 166 190 C170 199 192 200 200 188', sc, 4.2);
-    s += '<g>'+drawGuitar(gL, 200, 186, 0.95)+'</g>';
+    s += '<g>'+drawGuitar(gL, 200, 186, GS)+'</g>';
     if(sc) s += strapEnd(ux, uy, -30) + strapEnd(200, 188, 20);
-    if(cp.length) s += '<rect x="192" y="47" width="16" height="5" rx="2" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>';
-    if(eqKind("tuner").length) s += '<rect x="203" y="23" width="9" height="7" rx="2" fill="#2b2b2b"/><rect x="204.5" y="24.5" width="6" height="4" fill="#9be564"/>';
+    if(cp.length) s += '<rect x="195" y="'+(186-146.3*GS)+'" width="10" height="3.4" rx="1.4" fill="'+(cp[cp.length-1].look.c||"#111")+'"/>';
+    if(eqKind("tuner").length) s += '<rect x="202" y="'+(186-171.6*GS)+'" width="7" height="5" rx="1.4" fill="#2b2b2b"/><rect x="203" y="'+(187-171.6*GS)+'" width="5" height="3" fill="#9be564"/>';
   }
   // pedalen op de vloer
   const peds = GEAR.filter(g=>g.slot==="pedal" && isEquipped(g.id)).slice(-6);
@@ -3456,8 +3454,8 @@ function rigSvg(){
   // plectrum(s) op de versterker
   eqKind("slide").slice(0,2).forEach((g,i) => { s += '<rect x="'+(160+i*10)+'" y="192" width="6" height="13" rx="2.5" fill="'+g.look.c+'" opacity=".85" stroke="#00000040" stroke-width=".6"/>'; });
   eqKind("pick").slice(0,5).map(g=>g.id).forEach((id,i) => { const c = gear(id).look.c; s += '<path d="M'+(110+i*12)+' 205 l5 -9 l5 9 q-5 4 -10 0z" fill="'+c+'" stroke="#00000055" stroke-width=".6"/>'; });
-  s += '<g>'+drawFigure(330, 200, held)+'</g>';
-  if(playing) s += '<g class="rignotes" fill="#f2b134">'+[[352,92,0],[366,74,.6],[344,64,1.2]].map(([nx,ny,dl])=>'<g style="animation-delay:'+dl+'s"><circle cx="'+nx+'" cy="'+ny+'" r="3"/><path d="M'+(nx+2.6)+' '+ny+' v-11 l5 2" stroke="#f2b134" stroke-width="1.4" fill="none"/></g>').join('')+'</g>';
+  s += '<g>'+drawFigure(330, 200, held, Wg)+'</g>';
+  if(playing) s += '<g class="rignotes" fill="#f2b134">'+[[376,74,0],[388,58,.6],[368,46,1.2]].map(([nx,ny,dl])=>'<g style="animation-delay:'+dl+'s"><circle cx="'+nx+'" cy="'+ny+'" r="3"/><path d="M'+(nx+2.6)+' '+ny+' v-11 l5 2" stroke="#f2b134" stroke-width="1.4" fill="none"/></g>').join('')+'</g>';
   return s + '</svg>';
 }
 function gearIcon(g){
@@ -3631,9 +3629,13 @@ function headSvg(o){
   s += '<rect x="33" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[0]+' 39 '+(brow[2]+1)+')"/><rect x="55" y="'+brow[2]+'" width="12" height="3.4" rx="1.7" fill="'+hc+'" transform="rotate('+brow[1]+' 61 '+(brow[2]+1)+')"/>';
   const closed = cx => '<path d="M'+(cx-5)+' 52 Q'+cx+' 46.5 '+(cx+5)+' 52" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   const open = (cx, kind) => {
-    if(kind==="relaxed") return '<line x1="'+(cx-4)+'" y1="51.5" x2="'+(cx+4)+'" y2="51.5" stroke="'+ink+'" stroke-width="2.6" stroke-linecap="round"/>';
-    return '<circle cx="'+cx+'" cy="51.5" r="'+(kind==="wijd" ? 4 : 3.3)+'" fill="'+ink+'"/>';
+    const rx = kind==="wijd" ? 5.6 : 5, ry = kind==="wijd" ? 5 : 4.2;
+    let e = '<ellipse cx="'+cx+'" cy="51.5" rx="'+rx+'" ry="'+ry+'" fill="#fbf8f4"/><circle cx="'+cx+'" cy="51.8" r="3.1" fill="'+ec+'"/><circle cx="'+cx+'" cy="51.8" r="1.5" fill="#141414"/><circle cx="'+(cx+1.1)+'" cy="50.6" r=".75" fill="#fff"/>';
+    e += '<path d="M'+(cx-rx-.4)+' 50.6 Q'+cx+' '+(51.5-ry-1.6)+' '+(cx+rx+.4)+' 50.6" stroke="'+ink+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    if(kind==="relaxed") e += '<path d="M'+(cx-rx-1)+' 46 L'+(cx+rx+1)+' 46 L'+(cx+rx+1)+' 51 Q'+cx+' 49.4 '+(cx-rx-1)+' 51Z" fill="'+sk+'"/><path d="M'+(cx-rx)+' 51 Q'+cx+' 49.4 '+(cx+rx)+' 51" stroke="'+ink+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+    return e;
   };
+  s += '<path d="M51 55 Q49 63 47.5 64 Q50 66 53 64.5" stroke="'+shade(sk,-.22)+'" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
   if(X.eyes==="dicht") s += closed(39) + closed(61);
   else if(X.eyes==="knipoog") s += open(39,"normaal") + '<path d="M56 51 Q61 54 66 51" stroke="'+ink+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
   else s += open(39, X.eyes) + open(61, X.eyes);
