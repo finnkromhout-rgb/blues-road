@@ -1255,7 +1255,8 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .gcard.on .gimg{box-shadow:0 0 0 2px var(--accent)!important}
 .gi [stroke="#00000055"],.gi [stroke="#00000040"],.rig [stroke="#00000055"]{stroke:none}
 .avbtn{background:#e7e7e3}
-.ivr{list-style:none;margin:0;padding:0;counter-reset:ivr}.ivr li{border-top:1px solid var(--line);padding:10px 0 10px 30px;position:relative;counter-increment:ivr}.ivr li::before{content:counter(ivr);position:absolute;left:4px;top:10px;font-weight:600;color:var(--muted)}.ivr li.on::before{color:var(--accent)}.ivr li.done{opacity:.55}.ivr li.done::before{content:"\2713";color:var(--good)}.ivr p{margin:4px 0 0;font-size:var(--t-small)}.ivrh{display:flex;justify-content:space-between;gap:8px}.ivr li.on .ivrh b{color:var(--ink)}#ivrClock{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.ivr{list-style:none;margin:0;padding:0;counter-reset:ivr}.ivr>li{border-top:1px solid var(--line);padding:10px 0 10px 30px;position:relative;counter-increment:ivr}.ivr>li::before{content:counter(ivr);position:absolute;left:4px;top:10px;font-weight:600;color:var(--muted)}.ivr>li.on::before{color:var(--accent)}.ivr>li.done{opacity:.55}.ivr>li.done::before{content:"\2713";color:var(--good)}.ivr p{margin:4px 0 0;font-size:var(--t-small)}.ivrh{display:flex;justify-content:space-between;gap:8px}.ivr li.on .ivrh b{color:var(--ink)}#ivrClock{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.ivrerr ul{margin:2px 0 0;padding-left:18px;font-size:var(--t-small);list-style:disc}.ivrerr li{margin:1px 0;padding:0;border:0}
 </style>
 </head>
 <body>
@@ -3934,6 +3935,10 @@ document.addEventListener("click", e => {
   if(c){ const v = c.dataset.coach;
     if(v.startsWith("pair:")){ const [a,b] = v.slice(5).split(",").map(Number); startQuiz({set:[a,b], level:iqLevel, practice:true, title:IVN[a]+" tegen "+IVN[b]}); }
     else if(v.startsWith("mode:")){ const m = +v.slice(5); startQuiz({set:IQSETS[iqLevel].filter(s=>s!==0), level:iqLevel, modes:[m], practice:true, title:"Alleen "+MODEN[m]}); }
+    else if(v==="errs"){ const E = ivErrs(); if(!E.set.length){ toast("Nog geen fouten op dit level. Doe eerst een gewone quiz."); return; }
+      const set = E.set.length >= 2 ? E.set : [...new Set(E.set.concat(IQSETS[iqLevel].filter(s=>s!==0)))].slice(0,3);
+      const w = {}; set.forEach(s => { const b = E.I.by[s]; w[s] = 0.15 + (b && b.n ? (1 - b.ok/b.n)*3 : 0.3); });
+      startQuiz({set, level:iqLevel, weights:w, practice:true, title:"Foutenquiz"}); }
     else if(v==="weak"){ const I = ivStats(), set = IQSETS[iqLevel].filter(s=>s!==0), w = {}; set.forEach(s => { const b = I.by[s]; w[s] = 0.25 + (b && b.n ? 1 - b.ok/b.n : 0.5); }); startQuiz({set, level:iqLevel, weights:w, practice:true, title:"Zwakke plekken"}); }
     else if(v==="dir"){ $("ntDet").open = true; $("dirBox").hidden = false; dirq = {i:0, ok:0}; dirNext(); setTimeout(()=>$("dirBox").scrollIntoView({behavior:"smooth", block:"center"}), 50); }
     else if(v.startsWith("skipmel:")){ const id = v.slice(8); state.done[id] = {on:true, t:Date.now(), skip:true}; logEv({k:"mel", id, ok:false, skip:true}); save(); render(); toast("Overgeslagen. Op naar de volgende melodie!"); }
@@ -4950,6 +4955,15 @@ function vwHtml(){
     '</div></details>';
   return h;
 }
+/* fouten bijhouden: welke intervallen op dit level je mist, en met welk interval je ze verwart */
+function ivErrs(){
+  const I = ivStats(), lv = new Set(IQSETS[iqLevel].filter(x=>x!==0)), set = [];
+  Object.keys(I.by).forEach(k => { const b = I.by[k]; if(lv.has(+k) && b.n > b.ok) set.push(+k); });
+  Object.keys(I.conf).forEach(k => k.split("-").map(Number).forEach(i => { if(lv.has(i) && !set.includes(i)) set.push(i); }));
+  const miss = set.map(i => { const b = I.by[i] || {n:0, ok:0}; return {i, miss:b.n-b.ok, pct: b.n ? Math.round(b.ok/b.n*100) : null}; }).sort((x,y) => y.miss-x.miss);
+  const confs = Object.entries(I.conf).filter(([k]) => k.split("-").every(i => lv.has(+i))).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  return {I, set, miss, confs};
+}
 /* Dagelijkse intervalroutine (± 10 min), gebaseerd op music-theory-practice.com (How to Identify Intervals by Ear) en MuseScore (How to recognize intervals by ear) */
 const IVR = [
   {m:2, t:"Referenties", d:"Zing het referentieliedje, dan alleen de twee noten, dan nog een keer terwijl je de naam zegt. Gebruik de liedjes-knoppen hieronder.", src:"music-theory-practice.com, stap 2"},
@@ -4959,19 +4973,27 @@ const IVR = [
 ];
 let ivr = {i:-1, end:0, iv:null};
 function ivrHtml(){
-  const conf = (() => { try{ const t = coachTips().find(x => x.act && /^pair:/.test(x.act.v)); return t ? t : null; }catch(e){ return null; } })();
   let h = '<details class="tool" id="ivrBox" open><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span>Je routine van 10 minuten <small>· niet blind proberen, maar zo</small></span><span class="chev">▶</span></summary><div class="toolb">';
   h += '<p class="hint" style="margin:0 0 8px">Vijf tot tien minuten per dag werkt beter dan lang doorgaan. Voeg pas een nieuw interval toe als je er ongeveer 9 van de 10 goed hebt.</p><ol class="ivr">';
   IVR.forEach((r,k) => {
     const on = ivr.i===k, done = ivr.i>k;
     h += '<li class="'+(on?'on':'')+(done?' done':'')+'"><div class="ivrh"><b>'+r.m+' min · '+r.t+'</b>'+(on?'<span class="num" id="ivrClock"></span>':'')+'</div><p>'+esc(r.d)+'</p>'+
-      (k===2 && on && conf ? '<button class="btn small" type="button" data-coach="'+esc(conf.act.v)+'">'+esc(conf.act.l)+'</button>' : '')+
-      (k===2 && on && !conf ? '<p class="small muted">De app heeft nog geen vaste verwisseling bij je gezien. Neem dan het interval met de meeste fouten in de quiz.</p>' : '')+
+      (k===2 ? ivrErrHtml() : '')+
       '<p class="small muted" style="margin:2px 0 0">Bron: '+r.src+'</p></li>';
   });
   h += '</ol><div class="btnrow">'+(ivr.i<0 ? '<button class="btn" type="button" data-ivr="go">▶ Start de routine</button>' : ivr.i<IVR.length ? '<button class="btn" type="button" data-ivr="next">'+(ivr.i===IVR.length-1?'Klaar':'Volgende stap')+'</button><button class="btn ghost small" type="button" data-ivr="stop">Stop</button>' : '<span class="pill">Routine klaar voor vandaag</span>')+'</div>';
   h += '<p class="srcrow"><span class="lbl" style="margin:0">Bronnen</span><a class="chip" href="https://music-theory-practice.com/guides/how-to-identify-intervals-by-ear" target="_blank" rel="noopener">music-theory-practice.com</a><a class="chip" href="https://musescore.com/articles/materials/intervals-chords/recognize-intervals-by-ear" target="_blank" rel="noopener">MuseScore</a></p></div></details>';
   return h;
+}
+function ivrErrHtml(){
+  const E = ivErrs();
+  if(!E.set.length) return '<p class="small muted" style="margin-top:6px">Nog geen fouten op dit level bijgehouden. Doe eerst stap 2; de app onthoudt wat je mist.</p>';
+  let h = '<div class="ivrerr"><p class="small" style="margin:6px 0 4px"><b>Wat de app heeft bijgehouden</b> (je laatste quizzen op dit level):</p><ul>';
+  h += E.miss.slice(0,4).map(m => '<li>'+IVN[m.i]+(m.miss ? ': '+m.miss+'× fout'+(m.pct!=null ? ' · '+m.pct+'% goed' : '') : '')+'</li>').join("");
+  h += E.confs.map(([k,n]) => { const [a,b] = k.split("-").map(Number); return '<li>'+IVN[a]+' en '+IVN[b].toLowerCase()+' door elkaar: '+n+'×</li>'; }).join("");
+  h += '</ul><div class="btnrow" style="margin-top:6px"><button class="btn small" type="button" data-coach="errs">Start foutenquiz</button>';
+  if(E.confs.length){ const [a,b] = E.confs[0][0].split("-").map(Number); h += '<button class="btn small ghost" type="button" data-coach="pair:'+a+','+b+'">'+IVN[a]+' tegen '+IVN[b].toLowerCase()+'</button>'; }
+  return h + '</div><p class="small muted" style="margin:4px 0 0">De foutenquiz vraagt vooral de intervallen die je mist. Elke goede beurt telt mee, dus je lijstje wordt vanzelf korter.</p></div>';
 }
 function ivrRedraw(){ const b = $("ivrBox"); if(!b) return; const t = document.createElement("div"); t.innerHTML = ivrHtml(); b.replaceWith(t.firstChild); ivrTick(); }
 function ivrTick(){ const el = $("ivrClock"); if(!el || ivr.i<0 || ivr.i>=IVR.length) return; const left = Math.max(0, Math.round((ivr.end-Date.now())/1000)); el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); if(left===0 && !ivr.rang){ ivr.rang = true; sfx("good"); } }
