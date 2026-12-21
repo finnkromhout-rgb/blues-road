@@ -1255,6 +1255,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .gcard.on .gimg{box-shadow:0 0 0 2px var(--accent)!important}
 .gi [stroke="#00000055"],.gi [stroke="#00000040"],.rig [stroke="#00000055"]{stroke:none}
 .avbtn{background:#e7e7e3}
+.ivr{list-style:none;margin:0;padding:0;counter-reset:ivr}.ivr li{border-top:1px solid var(--line);padding:10px 0 10px 30px;position:relative;counter-increment:ivr}.ivr li::before{content:counter(ivr);position:absolute;left:4px;top:10px;font-weight:600;color:var(--muted)}.ivr li.on::before{color:var(--accent)}.ivr li.done{opacity:.55}.ivr li.done::before{content:"\2713";color:var(--good)}.ivr p{margin:4px 0 0;font-size:var(--t-small)}.ivrh{display:flex;justify-content:space-between;gap:8px}.ivr li.on .ivrh b{color:var(--ink)}#ivrClock{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -2505,7 +2506,7 @@ function renderToday(S, ci, wn, total){
   if(!cv){ $("ivTitle").textContent = "Alle levels gehaald"; $("tIv").innerHTML = '<p class="lead">Blijf af en toe de quiz op level 10 doen, zodat het blijft hangen.</p>'+halsH; }
   else {
     $("ivTitle").innerHTML = esc(cv.title)+' <span class="en">'+esc(cv.en)+'</span>';
-    $("tIv").innerHTML = ivBody(cv)+'<div class="check" style="margin-top:14px"><b>Door als:</b> 3 keer 12 van de 15 of meer in de quiz op level '+PASS[cv.id].l+', op minstens 2 dagen. De app houdt het bij en zet je zelf door.'+passLine(cv.id)+'</div><div class="btnrow" style="margin-top:0"><button class="btn ghost small" type="button" data-ivok="'+cv.id+'">Toch al gehaald via de video? Zet door</button></div>'+IVNOTE+halsH;
+    $("tIv").innerHTML = ivrHtml()+ivBody(cv)+'<div class="check" style="margin-top:14px"><b>Door als:</b> 3 keer 12 van de 15 of meer in de quiz op level '+PASS[cv.id].l+', op minstens 2 dagen. De app houdt het bij en zet je zelf door.'+passLine(cv.id)+'</div><div class="btnrow" style="margin-top:0"><button class="btn ghost small" type="button" data-ivok="'+cv.id+'">Toch al gehaald via de video? Zet door</button></div>'+IVNOTE+halsH;
   }
 
   /* 3 fretboard (+ theorie) */
@@ -4949,6 +4950,34 @@ function vwHtml(){
     '</div></details>';
   return h;
 }
+/* Dagelijkse intervalroutine (± 10 min), gebaseerd op music-theory-practice.com (How to Identify Intervals by Ear) en MuseScore (How to recognize intervals by ear) */
+const IVR = [
+  {m:2, t:"Referenties", d:"Zing het referentieliedje, dan alleen de twee noten, dan nog een keer terwijl je de naam zegt. Gebruik de liedjes-knoppen hieronder.", src:"music-theory-practice.com, stap 2"},
+  {m:4, t:"Quiz", d:"Luister, zing de twee noten na, vergelijk met je liedje en geef dan pas antwoord. Ga je gokken? Stop, en neem eerst weer het liedje.", src:"music-theory-practice.com, stap 3"},
+  {m:2, t:"Fouten", d:"Oefen alleen het paar dat je door elkaar haalt, tot je het niet meer mist. Tip: grote terts klinkt licht, kleine terts donker; de kwint klinkt af en open, de kwart wil nog verder.", src:"music-theory-practice.com, stap 4 en 7; MuseScore"},
+  {m:2, t:"In je hoofd", d:"Een minuut of twee willekeurige intervallen in de quiz met 'In mijn hoofd': zing ze alleen in je hoofd en zeg de naam voordat het antwoord komt.", src:"MuseScore, stap 5; music-theory-practice.com, stap 3"}
+];
+let ivr = {i:-1, end:0, iv:null};
+function ivrHtml(){
+  const conf = (() => { try{ const t = coachTips().find(x => x.act && /^pair:/.test(x.act.v)); return t ? t : null; }catch(e){ return null; } })();
+  let h = '<details class="tool" id="ivrBox" open><summary><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span><span>Je routine van 10 minuten <small>· niet blind proberen, maar zo</small></span><span class="chev">▶</span></summary><div class="toolb">';
+  h += '<p class="hint" style="margin:0 0 8px">Vijf tot tien minuten per dag werkt beter dan lang doorgaan. Voeg pas een nieuw interval toe als je er ongeveer 9 van de 10 goed hebt.</p><ol class="ivr">';
+  IVR.forEach((r,k) => {
+    const on = ivr.i===k, done = ivr.i>k;
+    h += '<li class="'+(on?'on':'')+(done?' done':'')+'"><div class="ivrh"><b>'+r.m+' min · '+r.t+'</b>'+(on?'<span class="num" id="ivrClock"></span>':'')+'</div><p>'+esc(r.d)+'</p>'+
+      (k===2 && on && conf ? '<button class="btn small" type="button" data-coach="'+esc(conf.act.v)+'">'+esc(conf.act.l)+'</button>' : '')+
+      (k===2 && on && !conf ? '<p class="small muted">De app heeft nog geen vaste verwisseling bij je gezien. Neem dan het interval met de meeste fouten in de quiz.</p>' : '')+
+      '<p class="small muted" style="margin:2px 0 0">Bron: '+r.src+'</p></li>';
+  });
+  h += '</ol><div class="btnrow">'+(ivr.i<0 ? '<button class="btn" type="button" data-ivr="go">▶ Start de routine</button>' : ivr.i<IVR.length ? '<button class="btn" type="button" data-ivr="next">'+(ivr.i===IVR.length-1?'Klaar':'Volgende stap')+'</button><button class="btn ghost small" type="button" data-ivr="stop">Stop</button>' : '<span class="pill">Routine klaar voor vandaag</span>')+'</div>';
+  h += '<p class="srcrow"><span class="lbl" style="margin:0">Bronnen</span><a class="chip" href="https://music-theory-practice.com/guides/how-to-identify-intervals-by-ear" target="_blank" rel="noopener">music-theory-practice.com</a><a class="chip" href="https://musescore.com/articles/materials/intervals-chords/recognize-intervals-by-ear" target="_blank" rel="noopener">MuseScore</a></p></div></details>';
+  return h;
+}
+function ivrRedraw(){ const b = $("ivrBox"); if(!b) return; const t = document.createElement("div"); t.innerHTML = ivrHtml(); b.replaceWith(t.firstChild); ivrTick(); }
+function ivrTick(){ const el = $("ivrClock"); if(!el || ivr.i<0 || ivr.i>=IVR.length) return; const left = Math.max(0, Math.round((ivr.end-Date.now())/1000)); el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0"); if(left===0 && !ivr.rang){ ivr.rang = true; sfx("good"); } }
+function ivrStep(i){ ivr.i = i; ivr.rang = false; if(i < IVR.length){ ivr.end = Date.now()+IVR[i].m*60000; if(!ivr.iv) ivr.iv = setInterval(ivrTick, 1000); } else { clearInterval(ivr.iv); ivr.iv = null; } ivrRedraw(); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ivr]"); if(!b) return; const a = b.dataset.ivr;
+  if(a==="go") ivrStep(0); else if(a==="next") ivrStep(ivr.i+1); else if(a==="stop"){ clearInterval(ivr.iv); ivr.iv = null; ivr.i = -1; ivrRedraw(); } });
 let trTimer = null, timerFret = {};
 function timerLowest(step){ const r = results("trt:"+step.id+":").filter(x=>x.v>0 && x.v<50); return r.length ? Math.min(...r.map(x=>x.v)) : null; }
 function trTimerTick(){ if(!trTimer) return; const left = Math.max(0, Math.ceil((trTimer.end-Date.now())/1000)), el = $("tmr-"+trTimer.id); if(el) el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
