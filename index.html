@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#17161d">
+<meta name="theme-color" content="#121110">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <title>Blues Road</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Blues Road: app-indeling met een dagroutine van 4 blokken; elk blok een eigen kleur. */
 :root{
@@ -1251,7 +1251,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .rig .stg{fill:#ecebe7}.rig .stgf{fill:#dfddd7}.rig .stgl{fill:#fff;opacity:.35}
 @media (prefers-color-scheme: dark){ .rig .stg{fill:#1c1c1f}.rig .stgf{fill:#141416}.rig .stgl{fill:#e2a84b;opacity:.05} }
 .gimg{background:#f1f0ec!important;border:0!important}
-@media (prefers-color-scheme: dark){ .gimg{background:radial-gradient(circle at 50% 46%,#4a4a52,#1d1d20 72%)!important;border:1px solid #27272b!important} }
+@media (prefers-color-scheme: dark){ .gimg{background:radial-gradient(circle at 50% 42%,#3b352f,#1c1a17 70%)!important;border:1px solid var(--line)!important} }
 .gcard.on .gimg{box-shadow:0 0 0 2px var(--accent)!important}
 .gi [stroke="#00000055"],.gi [stroke="#00000040"],.rig [stroke="#00000055"]{stroke:none}
 .avbtn{background:#e7e7e3}
@@ -1272,7 +1272,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .srow.now{background:var(--sunk);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,var(--line))}
 .srow.now .si{border:0;background:var(--accent);color:var(--bg)}.srow.now .si svg{fill:currentColor;stroke:none}.srow.now .st small{color:var(--accent)}
 .srow.lock{opacity:.5}
-.sgo{margin:10px 8px 0;width:calc(100% - 16px);justify-content:center;min-height:50px;background:var(--accent);border-color:var(--accent);color:#0e0e10;font-size:1rem}
+.sgo{margin:12px 8px 0;width:calc(100% - 16px);justify-content:center;min-height:48px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-size:1rem}
 .fhead,.fnext{display:none}
 #p-vandaag.focus > .pane-head,#p-vandaag.focus > .slh,#p-vandaag.focus > .setlist,#p-vandaag.focus > #gmodeBox,#p-vandaag.focus > #catchUp,#p-vandaag.focus > .jamdet,#p-vandaag.focus > #vidBox,#p-vandaag.focus .blocks > .blk:not(.cur){display:none!important}
 #p-vandaag.focus .fhead{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
@@ -1308,6 +1308,79 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .goalcard{grid-template-areas:"ring txt streak"}
 .coach .tip{border-left:1px solid var(--line)}
 @media (max-width:720px){ .appbar .wrap{flex-wrap:nowrap} .appbar .logo{white-space:nowrap} .stats{gap:8px;padding-left:10px} }
+
+/* =====================================================================
+   Blues Road ontwerpsysteem v3: "de club na sluitingstijd" (dec 2026)
+   Houtskool en bijna-zwart, crème letters, één goudamber accent
+   (het controlelampje van een tweed-versterker), koper voor het
+   elektrische zijpad. Serif alleen voor grote titels, zoals de naam
+   op een clubaffiche. Kleur en detail zitten in de scènes, de hals en
+   je kamer, niet in de knoppen.
+   ===================================================================== */
+:root{
+  --bg:#f6f2ea; --surface:#fdfbf7; --sunk:#efe9df; --ink:#1f1b16; --muted:#6b6256; --line:#e3dacb; --line-2:#ece5d9;
+  --accent:#a8741c; --accent-ink:#86590f; --accent-soft:#f4e8d2; --on-accent:#fffaf0;
+  --copper:#a35f37;
+  --c-ear:#5f7d93; --c-ear-s:#e9eef1; --c-iv:#8c6782; --c-iv-s:#f1e9ee; --c-fret:#5e8a5a; --c-fret-s:#e8f0e6;
+  --c-tech:#a8741c; --c-tech-s:#f4e8d2; --c-el:#a35f37; --c-el-s:#f4e6dc;
+  --good:#3f8a55; --good-soft:#e5f0e6; --bad:#b9473a;
+  --serif:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --display:"Instrument Sans", system-ui, -apple-system, sans-serif;
+  --body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark){ :root{
+  --bg:#121110; --surface:#1a1816; --sunk:#23201c; --ink:#efe6d6; --muted:#a39886; --line:#2c2823; --line-2:#211e1b;
+  --accent:#d6a54a; --accent-ink:#e0b45f; --accent-soft:#2b2318; --on-accent:#1a1408;
+  --copper:#c47d52;
+  --c-ear:#8fa9ba; --c-ear-s:#1c2125; --c-iv:#bb98ad; --c-iv-s:#241d22; --c-fret:#93b38d; --c-fret-s:#1c231b;
+  --c-tech:#d6a54a; --c-tech-s:#2b2318; --c-el:#c47d52; --c-el-s:#2a1f19;
+  --good:#86c196; --good-soft:#1b261e; --bad:#e3826d; --yt:var(--ink); } }
+body{letter-spacing:0;font-feature-settings:"ss01" 0}
+::selection{background:var(--accent-soft);color:var(--ink)}
+input[type=range]{accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* serif: alleen grote titels en het merk */
+.logo{font-family:var(--serif);font-weight:400;font-size:1.5rem;letter-spacing:0}
+.pane-head h1,.vcap h2,.vhero h2,.shophd h3,.song .sname{font-family:var(--serif);font-weight:400;letter-spacing:0}
+.pane-head h1{font-size:2.25rem;line-height:1.05}
+.vcap h2{font-size:1.9rem;line-height:1.05}
+#p-vandaag.focus .blk.cur > .bh h2{font-family:var(--serif);font-weight:400;font-size:1.9rem;letter-spacing:0;line-height:1.1}
+h1,h2,h3{letter-spacing:-.005em}
+
+/* labels in zinsvorm, geen gespatieerde hoofdletters, geen cursief */
+.kicker,.lbl,.tgrp,.bh .bk,.dl b,.techl,.here,.grp,.wb small,.vno,.ach .tier,.gslot,.sidetag,.elrib{text-transform:none;letter-spacing:0;font-weight:500}
+.iqa button small,.en,.gloss dd,.insl small{font-style:normal}
+.en{font-size:.8em;color:var(--muted)}
+
+/* het controlelampje: één amber stip betekent "nu" */
+.pn.now .pc{animation:none;box-shadow:none;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.rignotes{display:none}
+.vnow{background:var(--accent);color:var(--on-accent);box-shadow:none}
+
+/* koper voor het elektrische zijpad */
+.branch{border-left-style:solid;border-left-width:2px}
+
+/* rustige knoppen, één curve */
+.btn,.chip,.srow,.seg button,.tabs button{transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn:not(.ghost):not(.done):not(.sgo){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sgo:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.pn .pc,.branch .pn .pc,.branch .pn.now .pc{box-shadow:none!important}
+.pn .pc{background:var(--sunk);border:1px solid var(--line);color:var(--muted)}
+.pn.now .pc svg{fill:var(--on-accent)}
+.branch .pn.now .pc{background:var(--copper);border-color:var(--copper);color:var(--on-accent)}
+.phase.side{border:1px solid color-mix(in srgb,var(--copper) 45%,var(--line));background:var(--surface)}
+.tally,.tpolog,.hard{border-style:solid}
+.bh h2 .en,.ph h2 .en,.phase h2 .en{display:block;font-family:var(--body);font-size:.8125rem;font-weight:400;margin:4px 0 0;line-height:1.3}
+#splash{background:#121110!important;color:#efe6d6}
+#boPop{background:rgba(12,11,10,.8)}
+#pickProfile{background:rgba(12,11,10,.92)}
+.vcap{background:linear-gradient(0deg,rgba(12,11,10,.85),transparent)}
+#pickProfile h2{font-family:var(--serif);font-weight:400;font-size:2rem;letter-spacing:0}
+.trstep.cur{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important;box-shadow:none}
 </style>
 </head>
 <body>
@@ -2274,7 +2347,7 @@ const PHASES_JOZEF = [
     v:["RLYJW6B53wc","Herhaling: zingen en spelen, extra tips vanaf 16:55 (JustinGuitar)"], ex:[["krdf82o4ZOQ","Meespelen: All I Have To Do Is Dream vanaf 10:00"],["Q8zLY-eoIjU","Meespelen: Norwegian Wood vanaf 18:14"]], pairs:[["E7","A"],["G","D"],["C","F"]],
     watch:[["16:55","Extra tips om spelen en zingen vol te houden"]],
     keep:["Elke dag 2 nummers uit je setlist, op zondag allemaal","Neem jezelf een keer op met je telefoon"],
-    done:"Alle 8 nummers achter elkaar spelen en zingen. Gefeliciteerd: Uitverkocht stadion!"}
+    done:"Alle 8 nummers achter elkaar spelen en zingen. Gefeliciteerd: Uitverkocht stadion."}
   ]}
 ];
 
@@ -2509,7 +2582,7 @@ const IVNOTE = '<p class="ivnote">In de diagrammen staat de hoge E-snaar bovenaa
 function renderIvPlan(){
   const curIv = IVPLAN.findIndex(p => !isDone(p.id));
   $("ivPlan").innerHTML = IVPLAN.map((p,i) => { const r = scaled(p), ok = isDone(p.id);
-    return '<div class="ivc'+(ok?' ok':'')+(i===curIv?' cur':'')+'"><span class="w num">'+(i===curIv?'NU · ':'')+'week '+r[0]+'–'+r[1]+'</span><h3>'+esc(p.title)+' <span class="en">'+esc(p.en)+'</span></h3><p class="ivs">'+esc(p.ivs)+'</p>'+
+    return '<div class="ivc'+(ok?' ok':'')+(i===curIv?' cur':'')+'"><span class="w num">'+(i===curIv?'Nu · ':'')+'week '+r[0]+'–'+r[1]+'</span><h3>'+esc(p.title)+' <span class="en">'+esc(p.en)+'</span></h3><p class="ivs">'+esc(p.ivs)+'</p>'+
       '<label class="done" for="cb-'+p.id+'"><input type="checkbox" id="cb-'+p.id+'" data-iv="'+p.id+'"'+(ok?' checked':'')+'> Gehaald: 12 van 15 goed</label></div>'; }).join("")+
     '<p class="ivnote">De vormen, tips en de quiz voor je huidige level staan bij Vandaag, blok 2.</p>';
 }
@@ -2567,7 +2640,7 @@ function renderToday(S, ci, wn, total){
 
   /* 3 fretboard (+ theorie) */
   const fc = trCur("fret");
-  $("fretTitle").innerHTML = fc ? "Leer de hals: "+esc(fc.t) : "Leer de hals: klaar!";
+  $("fretTitle").innerHTML = fc ? "Leer de hals: "+esc(fc.t) : "Leer de hals: klaar";
   let fh = ocHtml() + dnHtml() + trHtml("fret", true);
   const ti = laneIdx(THEORY, wn);
   if(ti >= 0){ const Th = THEORY[ti];
@@ -2627,7 +2700,7 @@ function hardRefresh(){ try{ renderSong(); renderEl(); render(); }catch(e){ cons
 document.addEventListener("click", e => {
   const st = e.target.closest("[data-hardset]"); if(st){ const c = st.dataset.hardset, inp = document.querySelector('[data-hardin="'+c+'"]'), v = (inp && inp.value || "").trim(); if(!v){ if(inp) inp.focus(); return; } const o = hardGet(); o[c] = {txt:v, t:Date.now(), reps:{}}; hardSet(o); hardRefresh(); return; }
   const rp = e.target.closest("[data-hardrep]"); if(rp){ const c = rp.dataset.hardrep, o = hardGet(); if(!o[c]) return; o[c].reps = o[c].reps||{}; o[c].reps[today()] = (o[c].reps[today()]||0)+1; hardSet(o); const n = o[c].reps[today()]; if(n===10) addXp(5, "10× je lastige stukje +5 XP"); hardRefresh(); return; }
-  const ok = e.target.closest("[data-hardok]"); if(ok){ const c = ok.dataset.hardok, o = hardGet(); delete o[c]; hardSet(o); addXp(10, "Lastig stukje gelukt! +10 XP"); celebrate(); hardRefresh(); return; }
+  const ok = e.target.closest("[data-hardok]"); if(ok){ const c = ok.dataset.hardok, o = hardGet(); delete o[c]; hardSet(o); addXp(10, "Lastig stukje gelukt. +10 XP"); celebrate(); hardRefresh(); return; }
   const cl = e.target.closest("[data-hardclr]"); if(cl){ const o = hardGet(); delete o[cl.dataset.hardclr]; hardSet(o); hardRefresh(); return; }
 });
 document.addEventListener("keydown", e => { const i = e.target.closest && e.target.closest("[data-hardin]"); if(i && e.key==="Enter"){ e.preventDefault(); const b = document.querySelector('[data-hardset="'+i.dataset.hardin+'"]'); if(b) b.click(); } });
@@ -2987,8 +3060,8 @@ function addXp(n, msg){
 }
 function afterXp(before, lvB, msg){
   const now = xpByDay()[today()]||0, lvA = levelOf(totalXp());
-  if(lvA.i > lvB.i){ toast("Level omhoog! Je bent nu: "+lvA.name); celebrate(); }
-  else if(before < goalToday() && now >= goalToday()){ toast("XP-doel gehaald! +15 plectrums. "+(IS_J ? "Deze week: "+daysThisWeek()+" van de "+weekNeed()+" dagen." : "Je reeks staat op "+streakDays()+".")+(blocksToday()<DAY_FULL ? " Voor een complete dag: "+blocksLeftTxt()+"." : "")); celebrate(); }
+  if(lvA.i > lvB.i){ toast("Level omhoog. Je bent nu: "+lvA.name); celebrate(); }
+  else if(before < goalToday() && now >= goalToday()){ toast("XP-doel gehaald. +15 plectrums. "+(IS_J ? "Deze week: "+daysThisWeek()+" van de "+weekNeed()+" dagen." : "Je reeks staat op "+streakDays()+".")+(blocksToday()<DAY_FULL ? " Voor een complete dag: "+blocksLeftTxt()+"." : "")); celebrate(); }
   else if(msg) toast(msg);
 }
 const totalXp = () => Object.values(xpByDay()).reduce((a,b)=>a+b,0);
@@ -3055,7 +3128,7 @@ function renderStats(){
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
   $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
-  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald. Alles wat je nu doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP: je wissels en je les." : (st>0 ? "Hou je reeks van "+st+(st===1?" dag":" dagen")+" vast." : "Verdien "+goalToday()+" XP vandaag.");
+  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald. Alles wat je nu doet is bonus." : "XP-doel binnen. Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP: je wissels en je les." : (st>0 ? "Hou je reeks van "+st+(st===1?" dag":" dagen")+" vast." : "Verdien "+goalToday()+" XP vandaag.");
   if(IS_J){ const dw = daysThisWeek(); $("streakN").textContent = Math.min(dw,7)+"/"+weekNeed(); $("streakL").textContent = "dagen deze week · "+st+(st===1?" week":" weken")+" op rij"; $("bigFlame").classList.toggle("on", dw>=weekNeed() || td>0); }
   else { $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0); }
   const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
@@ -3157,7 +3230,7 @@ function autoPass(kind, key){
       const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
       state.done[id] = {on:true, t:Date.now()}; save(); render();
       const isBasis = id.startsWith("ob");
-      toast(isBasis ? "3 keer gehaald op verschillende dagen. Door naar de volgende stap! +20 XP" : "Level gehaald: 3 keer 12+ op verschillende dagen! +50 XP");
+      toast(isBasis ? "3 keer gehaald op verschillende dagen. Door naar de volgende stap. +20 XP" : "Level gehaald: 3 keer 12+ op verschillende dagen. +50 XP");
       celebrate(); if(!isBasis){ iqLevel = iqDefault(); iqRenderLv(); }
       setTimeout(() => afterXp(b0, lv0, null), 2600);
       return true;
@@ -3185,7 +3258,7 @@ function renderJourney(S, ci){
         const ok = isDone(s.id), now = ALL.indexOf(s)===ci, side = ['c','r','c','l'][i%4];
         h += '<li class="pn '+side+(ok?' ok':'')+(now?' now':'')+(!ok&&!now?' todo':'')+'"><button type="button" class="pbtn" data-openstep="'+s.id+'" aria-label="'+esc(short(s.title))+'"><span class="pc">'+(ok?CHECK:(now?PLAY:(open?'<b>'+(i+1)+'</b>':LOCK)))+'</span></button><span class="pl2"><b>'+esc(short(s.title))+'</b><small>'+(now?'Nu bezig · ':'')+wl(S[s.id])+'</small></span></li>';
       });
-      h += '<li class="pn c show'+(past?' ok':'')+'"><span class="pc big">'+(past?trophySvg("cup","goud"):trophySvg("cup","goud",true))+'</span><span class="pl2"><b>'+esc(V.show)+'</b><small>'+(past?'Gespeeld!':'Rond alle lessen af')+'</small></span></li></ol>';
+      h += '<li class="pn c show'+(past?' ok':'')+'"><span class="pc big">'+(past?trophySvg("cup","goud"):trophySvg("cup","goud",true))+'</span><span class="pl2"><b>'+esc(V.show)+'</b><small>'+(past?'Gespeeld':'Rond alle lessen af')+'</small></span></li></ol>';
     } else {
       h += '<p class="finale">'+(allDone ? 'Je hebt de hele reis gemaakt. Speel nu je eigen nummers, zoek ze uit op gehoor en improviseer. Het stadion is van jou.' : 'Rond alle zes secties af en je staat in het uitverkochte stadion.')+'</p>';
     }
@@ -3859,7 +3932,7 @@ function coachTips(){
   trCurs("vingers").forEach(st => { const r = tpoTrend(st), q = st.tool, nm = st.t.replace(/^\d+\.\s*/,""); if(!r) return;
     if(r.left <= 0) return;
     if(r.since >= 4) tips.push({p:8, ic:"tech", t:nm+": al "+r.since+" oefendagen geen nieuw record ("+r.best+" bpm).", d:"Je zit op een plafond. Zet Burst op +"+(r.left>15?20:15)+": 4 maten op "+r.best+", 2 maten sneller, terug. Werkt dat niet, zak dan 15 bpm en speel een paar dagen extra ontspannen en precies; daarna gaat het vaak ineens weer.", act:null});
-    else if(r.gain >= 20 && r.days >= 1) tips.push({p:7, ic:"good", t:nm+": dit gaat hard! Van "+r.from+" naar "+r.to+" bpm in "+Math.round(r.days)+" dag"+(Math.round(r.days)===1?"":"en")+".", d: r.left <= 20 ? "Nog maar "+r.left+" bpm tot "+q.goal+". Gebruik Burst +"+(r.left>15?20:15)+" om dat tempo alvast te voelen." : "Ga gerust in stappen van 10 omhoog zolang elke noot schoon blijft. De metronoom start voortaan op je laatste tempo.", act:null});
+    else if(r.gain >= 20 && r.days >= 1) tips.push({p:7, ic:"good", t:nm+": dit gaat hard. Van "+r.from+" naar "+r.to+" bpm in "+Math.round(r.days)+" dag"+(Math.round(r.days)===1?"":"en")+".", d: r.left <= 20 ? "Nog maar "+r.left+" bpm tot "+q.goal+". Gebruik Burst +"+(r.left>15?20:15)+" om dat tempo alvast te voelen." : "Ga gerust in stappen van 10 omhoog zolang elke noot schoon blijft. De metronoom start voortaan op je laatste tempo.", act:null});
     else if(r.left <= 10) tips.push({p:6, ic:"tech", t:nm+": nog maar "+r.left+" bpm tot het doel.", d:"Zet Burst op +"+(r.left>15?20:15)+" zodat je "+q.goal+" alvast in korte stukjes speelt.", act:null});
   });
   // intervallen op de hals
@@ -3885,7 +3958,7 @@ function coachTips(){
   const active = days.filter(d => DAYK.some(k=>isDone(dayId(d,k))));
   if(active.length >= 5){ const names = {ear:"de melodie", iv:"de intervallen", fret:"het fretboard", tech:"de les"};
     DAYK.forEach(k => { const n = active.filter(d=>isDone(dayId(d,k))).length; if(n/active.length < 0.3) tips.push({p:4, ic:"tech", t:"Je slaat "+names[k]+" vaak over ("+n+" van "+active.length+" dagen).", d: k==="fret" ? "2 minuten is genoeg. Doe het als eerste, als opwarmer." : "Probeer het eens als eerste te doen, voordat je aan de rest begint.", act:null}); }); }
-  if(!tips.length) tips.push({p:0, ic:"good", t: (I.total+N.total) < 15 ? "Ik leer je nog kennen." : "Alles loopt lekker!", d: (I.total+N.total) < 15 ? "Doe een paar quizrondes en sets met de noten-speler. Daarna zie je hier gerichte tips over wat lastig gaat." : "Geen duidelijke zwakke plekken. Probeer een groter bereik in de noten-speler of een hoger quizlevel.", act:null});
+  if(!tips.length) tips.push({p:0, ic:"good", t: (I.total+N.total) < 15 ? "Ik leer je nog kennen." : "Alles loopt lekker", d: (I.total+N.total) < 15 ? "Doe een paar quizrondes en sets met de noten-speler. Daarna zie je hier gerichte tips over wat lastig gaat." : "Geen duidelijke zwakke plekken. Probeer een groter bereik in de noten-speler of een hoger quizlevel.", act:null});
   return tips.sort((a,b)=>b.p-a.p);
 }
 const COACHI = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3z"/><path d="M9.5 21h5"/></svg>';
@@ -3898,7 +3971,7 @@ function boHelloJ(){
   if(td > 0) return {e:"blij", t:"Goed bezig. Maak je 20 minuten nog even vol: "+(blocksToday()<DAY_FULL ? "nog "+blocksLeftTxt()+"." : "speel je nummer nog een keer helemaal.")};
   if(dw >= WN) return {e:"knipoog", t:groet+". Je weekdoel is al binnen, dus vandaag is bonus. Speel gewoon iets wat je leuk vindt."};
   if(left >= dl) return {e:"blij", t:groet+"! Je hebt deze week nog "+left+" dag"+(left===1?"":"en")+" nodig en er zijn er nog "+dl+". Vandaag telt dus echt."};
-  return {e:"ontspannen", t: pickDay([groet+". Ik ben Bo. Twintig minuutjes vandaag? Begin met je akkoordwissels.", groet+". Kort maar elke dag werkt beter dan één keer lang. Pak je gitaar even.", groet+". Deze week: "+dw+" van de "+WN+" dagen. Op naar de volgende!"])};
+  return {e:"ontspannen", t: pickDay([groet+". Ik ben Bo. Twintig minuutjes vandaag? Begin met je akkoordwissels.", groet+". Kort maar elke dag werkt beter dan één keer lang. Pak je gitaar even.", groet+". Deze week: "+dw+" van de "+WN+" dagen. Op naar de volgende."])};
 }
 function coachTipsJ(){
   const tips = [], ps = omcPairs(), dw = daysThisWeek();
@@ -3908,7 +3981,7 @@ function coachTipsJ(){
   const none = sc.find(x=>x.best==null); if(none) tips.push({p:5, ic:"ear", t:"Nieuw paar: "+none.p.join(" ↔ ")+".", d:"Dit paar komt uit je huidige les. Doe er vandaag een minuut op: de eerste keer zijn 8 à 9 wissels normaal.", act:null});
   const WN = weekNeed(); if(dw < WN && WN-dw >= daysLeftInWeek()) tips.push({p:8, ic:"tech", t:"Je weekdoel wordt spannend.", d:"Je hebt nog "+(WN-dw)+" dag"+(WN-dw===1?"":"en")+" nodig en er zijn er nog "+daysLeftInWeek()+". Ook 10 minuten telt mee.", act:null});
   const cur = ALL[curIdx()]; if(cur){ const S = sched(); if(S[cur.id] && weekNo() > S[cur.id][1]+1) tips.push({p:6, ic:"tech", t:"'"+cur.title.split(" (")[0]+"' duurt wat langer.", d:"Dat is prima. Pak per dag één stukje uit de tijdstempels, in plaats van het hele nummer.", act:null}); }
-  if(!tips.length) tips.push({p:1, ic:"good", t:"Lekker bezig!", d:"Blijf elke dag je twee minuten akkoordwissels doen. Dat is de snelste weg naar soepel spelen.", act:null});
+  if(!tips.length) tips.push({p:1, ic:"good", t:"Lekker bezig", d:"Blijf elke dag je twee minuten akkoordwissels doen. Dat is de snelste weg naar soepel spelen.", act:null});
   return tips.sort((a,b)=>b.p-a.p);
 }
 function boHelloB(){
@@ -3978,7 +4051,7 @@ function startQuiz(opt){
 }
 let dirq = null;
 function dirNext(){
-  if(!dirq) return; if(dirq.i >= 10){ const sc = dirq.ok; $("dirBox").innerHTML = '<div class="score"><span class="big num">'+sc+'/10</span><span>'+(sc>=9?'Richting zit goed! Terug naar de gewone noten-speler.':'Herhaal dit een paar keer per dag tot je er 9 van 10 haalt.')+'</span></div><div class="btnrow"><button class="btn small" type="button" data-coach="dir">Nog een ronde</button><button class="btn small ghost" type="button" id="dirClose">Sluiten</button></div>'; addXp(sc>=9?8:4, "Hoger of lager: "+sc+"/10"); dirq = null; renderCoach(); return; }
+  if(!dirq) return; if(dirq.i >= 10){ const sc = dirq.ok; $("dirBox").innerHTML = '<div class="score"><span class="big num">'+sc+'/10</span><span>'+(sc>=9?'Richting zit goed. Terug naar de gewone noten-speler.':'Herhaal dit een paar keer per dag tot je er 9 van 10 haalt.')+'</span></div><div class="btnrow"><button class="btn small" type="button" data-coach="dir">Nog een ronde</button><button class="btn small ghost" type="button" id="dirClose">Sluiten</button></div>'; addXp(sc>=9?8:4, "Hoger of lager: "+sc+"/10"); dirq = null; renderCoach(); return; }
   let d = 0; while(d===0) d = Math.floor(Math.random()*15) - 7;
   dirq.d = d; dirq.i++;
   $("dirBox").innerHTML = '<p class="iqq"><b>Ronde '+dirq.i+' van 10</b> · eerst de startnoot E, dan de tweede noot</p><div class="btnrow" style="margin-top:0"><button class="btn" type="button" data-dir="1">▲ Hoger</button><button class="btn" type="button" data-dir="-1">▼ Lager</button><button class="btn ghost small" type="button" id="dirAgain">Nog eens</button></div>';
@@ -3996,11 +4069,11 @@ document.addEventListener("click", e => {
       startQuiz({set, level:iqLevel, weights:w, practice:true, title:"Foutenquiz"}); }
     else if(v==="weak"){ const I = ivStats(), set = IQSETS[iqLevel].filter(s=>s!==0), w = {}; set.forEach(s => { const b = I.by[s]; w[s] = 0.25 + (b && b.n ? 1 - b.ok/b.n : 0.5); }); startQuiz({set, level:iqLevel, weights:w, practice:true, title:"Zwakke plekken"}); }
     else if(v==="dir"){ $("ntDet").open = true; $("dirBox").hidden = false; dirq = {i:0, ok:0}; dirNext(); setTimeout(()=>$("dirBox").scrollIntoView({behavior:"smooth", block:"center"}), 50); }
-    else if(v.startsWith("skipmel:")){ const id = v.slice(8); state.done[id] = {on:true, t:Date.now(), skip:true}; logEv({k:"mel", id, ok:false, skip:true}); save(); render(); toast("Overgeslagen. Op naar de volgende melodie!"); }
+    else if(v.startsWith("skipmel:")){ const id = v.slice(8); state.done[id] = {on:true, t:Date.now(), skip:true}; logEv({k:"mel", id, ok:false, skip:true}); save(); render(); toast("Overgeslagen. Op naar de volgende melodie."); }
     else if(v.startsWith("openstep:")){ const id = v.slice(9); showTab("plan"); const d = document.querySelector('details.s[data-id="'+id+'"]'); if(d){ d.open = true; setTimeout(()=>d.scrollIntoView({block:"center"}),30); } }
     sfx("tap"); return; }
   const d = e.target.closest("[data-dir]");
-  if(d && dirq && dirq.d!==undefined && !dirq.done){ const ok = Math.sign(dirq.d) === +d.dataset.dir; if(ok) dirq.ok++; logEv({k:"dir", ok, d:dirq.d}); sfx(ok?"good":"bad"); toast(ok ? "Goed!" : (dirq.d>0 ? "Hij ging omhoog." : "Hij ging omlaag.")); setTimeout(dirNext, 700); return; }
+  if(d && dirq && dirq.d!==undefined && !dirq.done){ const ok = Math.sign(dirq.d) === +d.dataset.dir; if(ok) dirq.ok++; logEv({k:"dir", ok, d:dirq.d}); sfx(ok?"good":"bad"); toast(ok ? "Goed" : (dirq.d>0 ? "Hij ging omhoog." : "Hij ging omlaag.")); setTimeout(dirNext, 700); return; }
   if(e.target.closest("#dirAgain")){ dirPlay(); return; }
   if(e.target.closest("#dirClose")){ $("dirBox").hidden = true; return; }
   const w = e.target.closest("[data-why]");
@@ -4112,7 +4185,7 @@ const TRAINERS = {
    pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen."},
   {id:"f7", t:"B-snaar", ts:["7:31","Oefening 1"], cards:["spiek","octaaf"], spiekStr:4, drill:{kinds:["ladder"], s:4, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[4], need:9, days:2},
    do:["Op en neer met hardop zeggen: B C D E F G A B.","Hulp: shortcut 2 vanaf de D-snaar (3 omhoog, 2 snaren verder)."],
-   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen. Je kent nu alle snaren!"},
+   pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen. Je kent nu alle snaren."},
   {id:"f7s", t:"Snelheid: waar ben je nog traag?", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"]], tool:{type:"snel", kind:"noot", n:20, ms:2000, days:2},
    do:["Je kent nu alle snaren. Nu gaat het om snelheid: de app wijst een plek op de hals aan, jij tikt zo snel mogelijk de noot. De klok loopt mee.","Na elke ronde zie je een kaart van de hals: groen is snel, oranje en rood is waar je nog moet nadenken.","Daarna 'Focus op je trage plekken': 12 vragen alleen over je rode noten. Doe die elke keer na een gewone ronde.","Doel van FretGenius: elke noot binnen 2 seconden."],
    pass:"Een ronde van 20 noten met gemiddeld 2 seconden of sneller en hooguit 1 fout, op 2 verschillende dagen."},
@@ -4139,7 +4212,7 @@ const TRAINERS = {
    pass:"De route op 40 bpm met hooguit 1 fout, op 2 verschillende dagen."},
   {id:"f13", t:"Kruizen, mollen en sneller", ts:["15:52","Daarna"], cards:["spiek"], drill:{kinds:["noot#"], goal:50, days:2}, tool:{type:"quiz", q:"naam", strings:[0,1,2,3,4,5], sharps:true, need:9, days:2},
    do:["Nu ook met kruizen en mollen: een kruis is 1 fret hoger, een mol 1 fret lager (C♯ = D♭).","Doe oefening 2 met alle 12 noten, en zet het tempo steeds iets hoger.","Daarna: af en toe even herhalen zodat je het niet kwijtraakt."],
-   pass:"Oefening 2 met kruizen op 50 bpm met hooguit 1 fout, en 9 van 10 bij 'noem de noot', op 2 verschillende dagen. Dan heb je de hals echt in je vingers!"}
+   pass:"Oefening 2 met kruizen op 50 bpm met hooguit 1 fout, en 9 van 10 bij 'noem de noot', op 2 verschillende dagen. Dan heb je de hals echt in je vingers."}
  ]}
 };
 const OPENM = [40,45,50,55,59,64], STRN = ["lage E","A","D","G","B","hoge e"], NATS = ["C","D","E","F","G","A","B"];
@@ -4307,7 +4380,7 @@ function drFinish(){
   dr.phase = "done"; dr.good = good; const passed = !trDone(step.id) && trPassed(step);
   drRender(); sfx(good ? "cheer" : "nudge");
   if(passed) setTimeout(() => trMark(step.id, true, true), 900);
-  else addXp(good ? 8 : 3, good ? (dr.tempo ? "Ronde op "+dr.bpm+" bpm gehaald! +8 XP" : "Ronde gehaald! +8 XP") : "Ronde klaar: "+dr.miss+" fouten. +3 XP");
+  else addXp(good ? 8 : 3, good ? (dr.tempo ? "Ronde op "+dr.bpm+" bpm gehaald. +8 XP" : "Ronde gehaald. +8 XP") : "Ronde klaar: "+dr.miss+" fouten. +3 XP");
 }
 function drIdle(step){
   const d = step.drill, id = step.id, kind = d.kinds.includes(drKind[id]) ? drKind[id] : d.kinds[0], mode = drMode[id]||"tempo", bpm = drBpm[id] || drDefBpm(step), rs = drRuns(step);
@@ -4323,7 +4396,7 @@ function drInner(){
   if(dr.bad && !marks[dr.bad]) marks[dr.bad] = {c:"bad", l:"✕"};
   const done = dr.phase==="done", nm = t ? NAMES[t.pc] : "";
   let h = '<div class="drhd"><span class="num">'+Math.min(dr.i+(done?0:1), dr.T.length)+' / '+dr.T.length+'</span><span>'+(dr.tempo?dr.bpm+' bpm':'zonder tijd')+' · fouten: <b>'+dr.miss+'</b></span><button class="linkbtn" type="button" data-drstop="1">stop</button></div>';
-  if(done) h += '<div class="drres '+(dr.good?'ok':'no')+'"><b>'+(dr.good ? 'Gehaald!' : 'Nog niet: '+dr.miss+' fouten')+'</b><span>'+(dr.good ? (dr.tempo ? (dr.bpm>=step.drill.goal ? 'Telt mee voor doorgaan. Durf je 5 bpm sneller?' : 'Nu nog op '+step.drill.goal+' bpm voor het doel.') : 'Probeer hem nu op tempo.') : 'Hooguit 1 fout mag. Iets langzamer of eerst zonder tijd?')+'</span><div class="btnrow" style="margin:8px 0 0"><button class="btn small" type="button" data-drs="'+dr.step+':'+dr.kind+'">Nog eens</button>'+(dr.good&&dr.tempo?'<button class="btn small ghost" type="button" data-drup="'+dr.step+':'+dr.kind+'">+5 bpm en nog eens</button>':'')+'<button class="btn small ghost" type="button" data-drstop="1">Klaar</button></div></div>';
+  if(done) h += '<div class="drres '+(dr.good?'ok':'no')+'"><b>'+(dr.good ? 'Gehaald' : 'Nog niet: '+dr.miss+' fouten')+'</b><span>'+(dr.good ? (dr.tempo ? (dr.bpm>=step.drill.goal ? 'Telt mee voor doorgaan. Durf je 5 bpm sneller?' : 'Nu nog op '+step.drill.goal+' bpm voor het doel.') : 'Probeer hem nu op tempo.') : 'Hooguit 1 fout mag. Iets langzamer of eerst zonder tijd?')+'</span><div class="btnrow" style="margin:8px 0 0"><button class="btn small" type="button" data-drs="'+dr.step+':'+dr.kind+'">Nog eens</button>'+(dr.good&&dr.tempo?'<button class="btn small ghost" type="button" data-drup="'+dr.step+':'+dr.kind+'">+5 bpm en nog eens</button>':'')+'<button class="btn small ghost" type="button" data-drstop="1">Klaar</button></div></div>';
   else if(dr.phase==="count") h += '<div class="drtgt"><span class="big">'+dr.count+'</span><span>klaar voor de start…</span></div>';
   else h += '<div class="drtgt"><span class="str">'+["Lage E","A","D","G","B","Hoge e"][t.s]+'-snaar</span><span class="big">'+nm+'</span>'+(t.hint?'<span class="hint" style="margin:0">'+esc(t.hint)+'</span>':'')+'</div>'+(dr.tempo?'<div class="drbar"><i id="drBar"></i></div>':'')+(fretMicOff ? '<p class="drhear" id="drHear"><i class="mdot"></i>Luisteren… speel de noot</p>' : '');
   h += '<p class="hint" style="margin:4px 0 6px">'+esc(dr.info)+'</p><div class="fbvwrap">'+fbVert(marks, {band: done ? null : t.s, click: done ? null : "dfb", h:27})+'</div>';
@@ -4577,7 +4650,7 @@ function jamStop(){
   if(!jam.on) return; clearInterval(jam.tmr); jam.on = false;
   try{ jam.g.gain.setTargetAtTime(0, AC.currentTime, 0.05); const g = jam.g; setTimeout(() => g.disconnect(), 400); }catch(e){}
   const min = (Date.now() - jam.started)/60000;
-  if(min >= 3){ const first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jam.key, Math.round(min)); if(first) addXp(5, "Jammen: "+Math.round(min)+" minuten"); toast(Math.round(min)+" minuten gejamd. Lekker!"); if(IS_B) setTimeout(render, 50); }
+  if(min >= 3){ const first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jam.key, Math.round(min)); if(first) addXp(5, "Jammen: "+Math.round(min)+" minuten"); toast(Math.round(min)+" minuten gejamd. Lekker."); if(IS_B) setTimeout(render, 50); }
   renderJam();
 }
 function jamUI(bar){ document.querySelectorAll("[data-jbar]").forEach(el => el.classList.toggle("on", +el.dataset.jbar===bar));
@@ -4668,7 +4741,7 @@ function renderAkq(){
   const L = AKQ_LV[akqLv], best = akqBest(akqLv);
   $("akqInfo").innerHTML = '<p class="hint" style="margin:6px 0">'+L.sub+' · '+L.q+' vragen · doel '+L.need+'/'+L.q+(best!=null?' · record '+best:'')+'</p>'+(akqLv===5 ? '<p class="hint" style="margin:0 0 6px">Wejam: luister naar de karakters, niet naar de letters. <b>1</b> = thuis, rust, helder. <b>5</b> = een uitbarsting van energie, wil terug naar huis. <b>6</b> = mineur, serieus, wat somber. <b>4</b> = weg van huis, zwevend, een zachte terugweg. Dezelfde reeks klinkt in elke toonsoort hetzelfde; wie dit goed kan rekent niet, maar denkt: "dit ken ik, dit is Zombie: 6-4-1-5".</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("TLo5K1EdFmA","8:09")+'">▶ Wejam: de karakters (8:09)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("TLo5K1EdFmA","16:34")+'">▶ 10 minuten per dag (16:34)</a></p>' : '')+(akqLv===4 ? '<p class="hint" style="margin:0 0 6px">Zo doet SamJam het: zoek de basnoot (lage E-snaar), en omdat je de toonsoort weet, weet je meteen majeur of mineur: 1, 4 en 5 zijn majeur, 2, 3 en 6 mineur. Het nummer is gewoon de trap van de toonladder, net als bij je intervallen. Wejam: noem een melodienoot ook naar de toonsoort, niet naar het akkoord eronder.</p><p class="srcrow" style="margin:0 0 6px"><a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","0:45")+'">▶ SamJam: basnoten zoeken (0:45)</a> <a class="chip yt" target="_blank" rel="noopener" href="'+tlink("akDqYltL5DA","4:04")+'">▶ Akkoorden van de toonsoort (4:04)</a></p>' : '');
   if(!akq){ el.innerHTML = ''; return; }
-  if(akq.done){ el.innerHTML = '<p class="big" style="margin:8px 0"><b>'+akq.good+'/'+AKQ_LV[akq.lv].q+'</b> '+(akq.good>=AKQ_LV[akq.lv].need?'Doel gehaald!':'Nog eens? Het wordt elke keer makkelijker.')+'</p>'; return; }
+  if(akq.done){ el.innerHTML = '<p class="big" style="margin:8px 0"><b>'+akq.good+'/'+AKQ_LV[akq.lv].q+'</b> '+(akq.good>=AKQ_LV[akq.lv].need?'Doel gehaald':'Nog eens? Het wordt elke keer makkelijker.')+'</p>'; return; }
   const Q = AKQ_LV[akq.lv];
   let h = '<p class="muted small" style="margin:6px 0">Vraag '+(akq.i+1)+'/'+Q.q+' · '+akq.good+' goed</p><div class="btnrow"><button class="btn small ghost" type="button" data-akplay>▶ Nog eens horen</button></div>';
   if(akq.lv===3){ h += '<p style="margin:6px 0">Maat '+Math.min(4, akq.cur.pick.length+1)+' van 4: '+akq.cur.pick.map(c=>'<b>'+c+'</b>').join(" → ")+(akq.cur.pick.length && !akq.answered ? ' <button class="btn small ghost" type="button" data-akundo>↶ Wis laatste</button>' : '')+'</p>'; }
@@ -4676,7 +4749,7 @@ function renderAkq(){
   if(akq.answered){
     const sol = akq.lv===5 ? akq.cur.sol+' in '+akq.cur.key+': '+akq.cur.ds.map(d => { let r = akq.cur.tonic+AKQ_DEG[d]; return NAMES12[r%12]+(AKQ_MIN[d]?'m':''); }).join(' ')+' · klinkt als '+AKQ_SONGS[akq.cur.sol] : akq.lv===4 ? akq.cur.sol+' = '+akq.cur.name+' in '+akq.cur.key+' majeur' : akq.lv===3 ? akq.cur.seq.join(" → ") : (akq.lv===1 ? akq.cur.sol+' ('+akq.cur.ans+')' : akq.cur.ans);
     if(akq.lv===4){ const tf = akq.cur.tonic-40, bf = akq.cur.root-40, mk = {}; mk["0,"+tf] = {c:"base", l:"1"}; if(bf!==tf) mk["0,"+bf] = {c:"ok", l:akq.cur.sol.replace("m","")}; h += '<p class="hint" style="margin:8px 0 2px">Basnoten op de lage E-snaar: de 1 ('+akq.cur.key+', fret '+tf+') en dit akkoord ('+NAMES12[akq.cur.root%12]+', fret '+bf+'). Speel ze mee.</p><div class="fbwrap fitfb">'+fbSvg([0], mk, {ro:true})+'</div>'; }
-    h += '<p style="margin:8px 0">'+(akq.ok?'<b style="color:var(--good)">Goed!</b>':'<b style="color:#e5484d">Niet goed.</b>')+' Het was: <b>'+sol+'</b>. Pak je gitaar en speel het mee om het te horen.</p><div class="btnrow"><button class="btn small" type="button" data-aknext>Volgende</button></div>';
+    h += '<p style="margin:8px 0">'+(akq.ok?'<b style="color:var(--good)">Goed</b>':'<b style="color:#e5484d">Niet goed.</b>')+' Het was: <b>'+sol+'</b>. Pak je gitaar en speel het mee om het te horen.</p><div class="btnrow"><button class="btn small" type="button" data-aknext>Volgende</button></div>';
   }
   el.innerHTML = h;
 }
@@ -4809,7 +4882,7 @@ function tqFinish(){
   const step = Object.values(TRAINERS).flatMap(T=>T.steps).find(s=>s.id===tq.step), need = step.tool.need, sc = tq.score, of = tq.n;
   const t = Date.now(); state.done["trq:"+step.id+":"+t] = Object.assign({on:true, t, v:sc}, tq.g==null ? {} : {g:tq.g}); save();
   const passed = !trDone(step.id) && trPassed(step);
-  tqLast = {step:tq.step, html:'<div class="score"><span class="big num" style="color:var('+(sc>=need?'--good':'--c-fret')+')">'+sc+'/'+of+'</span><span>'+(sc>=need?'Gehaald!':'Nog niet; het doel is '+need+'/'+of+'.')+' '+(passed?'':(()=>{ const dd = step.tool.days||1, hd = new Set(results("trq:"+step.id+":").filter(r=>r.v>=need).map(r=>dkey(new Date(r.t)))).size, left = dd-hd; const ngOk = !step.tool.nogtr || results("trq:"+step.id+":").some(r=>r.v>=need && r.g===0); return sc>=need && left>0 ? 'Nog '+left+' andere dag'+(left>1?'en':'')+' halen'+(ngOk?'':', waarvan minstens één keer zonder gitaar')+', dan ga je door.' : sc>=need && !ngOk ? 'Haal het nog één keer zonder gitaar, dan ga je door.' : 'Probeer het later of morgen nog eens.'; })())+'</span></div>'};
+  tqLast = {step:tq.step, html:'<div class="score"><span class="big num" style="color:var('+(sc>=need?'--good':'--c-fret')+')">'+sc+'/'+of+'</span><span>'+(sc>=need?'Gehaald':'Nog niet; het doel is '+need+'/'+of+'.')+' '+(passed?'':(()=>{ const dd = step.tool.days||1, hd = new Set(results("trq:"+step.id+":").filter(r=>r.v>=need).map(r=>dkey(new Date(r.t)))).size, left = dd-hd; const ngOk = !step.tool.nogtr || results("trq:"+step.id+":").some(r=>r.v>=need && r.g===0); return sc>=need && left>0 ? 'Nog '+left+' andere dag'+(left>1?'en':'')+' halen'+(ngOk?'':', waarvan minstens één keer zonder gitaar')+', dan ga je door.' : sc>=need && !ngOk ? 'Haal het nog één keer zonder gitaar, dan ga je door.' : 'Probeer het later of morgen nog eens.'; })())+'</span></div>'};
   if($("tqBox-"+tq.step)) $("tqBox-"+tq.step).innerHTML = tqLast.html;
   tq = null;
   if(passed){ trMark(step.id, true, true); } else { addXp(sc>=need?8:3, sc>=need?"Quiz gehaald: +8 XP":"+3 XP"); render(); }
@@ -4825,13 +4898,13 @@ function tpoLog(id){
   const rec = prev!=null && better(bpm, prev);
   render(); sfx(rec ? "cheer" : "good");
   const hitTxt = (q.lower ? bpm<=q.goal : bpm>=q.goal) ? " Doel gehaald vandaag: "+Math.min(tpoHit(step), q.days)+"/"+q.days+" dagen." : " Nog "+Math.abs(q.goal-bpm)+" bpm tot het doel.";
-  if(rec) addXp(5, "Nieuw record: "+bpm+" bpm!"+(first?" +15 XP":" +5 XP")+hitTxt);
+  if(rec) addXp(5, "Nieuw record: "+bpm+" bpm"+(first?" +15 XP":" +5 XP")+hitTxt);
   else { toast((prev==null ? "Eerste tempo genoteerd: "+bpm+" bpm." : "Genoteerd: "+bpm+" bpm (record "+prev+").")+(first?" +10 XP.":"")+hitTxt); afterXp(b0, lv0, null); }
 }
 function trMark(id, on, auto){
   const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
   state.done["tr:"+id] = {on, t:Date.now()}; save(); render();
-  if(on){ toast(auto ? "Stap gehaald! Door naar de volgende. +30 XP" : "Top, door naar de volgende stap! +30 XP"); celebrate(); setTimeout(()=>afterXp(b0, lv0, null), 2600); }
+  if(on){ toast(auto ? "Stap gehaald. Door naar de volgende. +30 XP" : "Top, door naar de volgende stap. +30 XP"); celebrate(); setTimeout(()=>afterXp(b0, lv0, null), 2600); }
 }
 /* metronoom */
 let metro = null;
@@ -4976,7 +5049,7 @@ function dnRedraw(){ const b = $("dnBox"); if(!b) return; const t = document.cre
 function dnFinish(){ clearInterval(dn.iv); dn.iv = null; dn.on = false; const tot = +((Date.now()-dn.t0)/1000).toFixed(1); dn.last = tot;
   saveResult("dn", dnKey(), tot);
   if(!results("dn:").some(x => x.t < Date.now()-1000 && new Date(x.t).toDateString()===new Date().toDateString())) addXp(5, "Hals-sprint");
-  const pb = dn.best == null || tot < dn.best; toast((pb?"Nieuw record! ":"")+"Ronde op de "+DN_STR[dn.s][0]+"-snaar: "+tot+" s"); dnBest(); }
+  const pb = dn.best == null || tot < dn.best; toast((pb?"Nieuw record. ":"")+"Ronde op de "+DN_STR[dn.s][0]+"-snaar: "+tot+" s"); dnBest(); }
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-dns]"); if(s){ if(dn.on){ clearInterval(dn.iv); dn.on = false; } dn.s = +s.dataset.dns; dn.last = null; dnBest(); sfx("tap"); dnRedraw(); return; }
   const nn = e.target.closest("[data-dnn]"); if(nn){ if(dn.on){ clearInterval(dn.iv); dn.on = false; } dn.nat = nn.dataset.dnn==="1"; dn.last = null; dnBest(); sfx("tap"); dnRedraw(); return; }
@@ -5068,7 +5141,7 @@ let trTimer = null, timerFret = {};
 function timerLowest(step){ const r = results("trt:"+step.id+":").filter(x=>x.v>0 && x.v<50); return r.length ? Math.min(...r.map(x=>x.v)) : null; }
 function trTimerTick(){ if(!trTimer) return; const left = Math.max(0, Math.ceil((trTimer.end-Date.now())/1000)), el = $("tmr-"+trTimer.id); if(el) el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
   if(left <= 0){ const id = trTimer.id; clearInterval(trTimer.iv); trTimer = null; timerLog(id, true); } }
-function timerLog(id, auto){ const st = findTr(id); if(!st) return; const first = !timerDays(st).has(today()); saveResult("trt", id, st.tool.frets ? (timerFret[id] || timerLowest(st) || st.tool.frets[0]) : st.tool.min); if(first) addXp(5, "Opwarmer: "+st.tool.min+" minuten"); sfx("good"); toast(auto ? "5 minuten erop! Mooi opgewarmd." : "Genoteerd voor vandaag."); render(); }
+function timerLog(id, auto){ const st = findTr(id); if(!st) return; const first = !timerDays(st).has(today()); saveResult("trt", id, st.tool.frets ? (timerFret[id] || timerLowest(st) || st.tool.frets[0]) : st.tool.min); if(first) addXp(5, "Opwarmer: "+st.tool.min+" minuten"); sfx("good"); toast(auto ? "5 minuten erop. Mooi opgewarmd." : "Genoteerd voor vandaag."); render(); }
 document.addEventListener("click", e => { const t = e.target.closest("[data-timer]"); if(t){ const id = t.dataset.timer, st = findTr(id);
     if(trTimer && trTimer.id===id){ clearInterval(trTimer.iv); trTimer = null; render(); return; }
     if(trTimer) clearInterval(trTimer.iv); trTimer = {id, end: Date.now() + st.tool.min*60000, iv: setInterval(trTimerTick, 500)}; sfx("tap"); render(); return; }
@@ -5083,7 +5156,7 @@ function trStepHtml(step, key, state0){
 function trHtml(key, compact){
   const T = TRAINERS[key], cur = trCur(key), ci = cur ? T.steps.indexOf(cur) : T.steps.length;
   let h = '<div class="trhead"><span class="num"><b>'+Math.min(ci, T.steps.length)+'</b>/'+T.steps.length+' stappen</span><div class="bar" style="max-width:180px"><i style="width:'+(ci/T.steps.length*100)+'%;background:var(--c)"></i></div></div>';
-  if(!cur) return h+'<p class="lead">Alle stappen gedaan! Herhaal af en toe een oefening om het vast te houden.</p>';
+  if(!cur) return h+'<p class="lead">Alle stappen gedaan. Herhaal af en toe een oefening om het vast te houden.</p>';
   if(compact){ const cs = trCurs(key);
     if(cs.length>1){ let sel = cs.find(x=>x.id===trSel[key]) || cs[0];
       h += '<p class="hint" style="margin:0 0 6px">Begin elke keer met de opwarmer (spider walk met liggende vingers, 5 minuten). Daarna twee oefeningen tegelijk: wissel ze af. Elk gaat apart door als je het doel haalt.</p><div class="seg trpair">'+cs.map(x=>'<button type="button" aria-pressed="'+(x===sel)+'" data-trsel="'+key+':'+x.id+'">'+esc(x.t.replace(/^\d+\.\s*/,''))+'<small>'+(x.tool.type==="timer" ? (timerDays(x).has(today())?'vandaag gedaan ✓':timerDays(x).size+'/'+x.tool.days+' dagen') : tpoBest(x)==null?'nog geen tempo':'record '+tpoBest(x)+' / '+x.tool.goal)+'</small></button>').join("")+'</div>';
@@ -5103,17 +5176,17 @@ document.addEventListener("click", e => {
   const fb = e.target.closest("[data-fb]");
   if(fb && tq && !tq.answered){ const [s,f] = fb.dataset.fb.split(",").map(Number), n = noteOf(s,f); if(!tqHeard && !fretMicOff) try{ if(ensureAudio()) pluck(OPENM[s]+f, AC.currentTime+0.02, 0.4); }catch(_){}
     if(tq.type==="zoek"){ const ok = n===tq.note; tq.badpos = ok ? null : s+","+f; if(ok) tq.found = [s+","+f]; tqAnswer(ok, ok ? "Goed: "+STRN[s]+"-snaar, fret "+f+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
-    else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed!" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
+    else if(tq.type==="octaaf"){ const m = OPENM[s]+f, ok = m===tq.base+12; tq.badpos = ok ? null : s+","+f; tq.okpos = []; [0,1,2,3,4,5].forEach(ss => { const ff = tq.base+12-OPENM[ss]; if(ff>=0 && ff<=12) tq.okpos.push(ss+","+ff); }); tqAnswer(ok, ok ? "Goed" : "Dat is een "+n+(m===tq.base?" in hetzelfde octaaf":"")+". De groene stippen zijn het octaaf hoger."); }
     else if(tq.type==="ivzie" || tq.type==="ivhoor"){ const m = OPENM[s]+f, ok = m===tq.tm, p = s+","+f;
       const gb = !ok && !tq.down && tq.rs<=3 && s>=4 && m===tq.tm-1;
       tq.badpos = ok ? null : p; tq.found = ok ? [p] : [];
       logEv({k:"hf", s:tq.s, ok, gb:gb?1:0, h:tq.type==="ivhoor"?1:0, d:tq.down?1:0});
-      const txt = ok ? "Goed! "+IVN[tq.s]+" "+(tq.down?"omlaag":"omhoog")+": "+shapeTxt(tq.rs, tq.rf, p)+"." : (m===tq.rm ? "Dat is de grondtoon zelf." : "Dat is een "+ivName(m-tq.rm)+".")+" Het was een "+IVN[tq.s].toLowerCase()+" "+(tq.down?"omlaag":"omhoog")+": de groene stippen."+(gb ? " Let op: over de B-snaar schuift de vorm 1 fret omhoog." : "");
+      const txt = ok ? "Goed. "+IVN[tq.s]+" "+(tq.down?"omlaag":"omhoog")+": "+shapeTxt(tq.rs, tq.rf, p)+"." : (m===tq.rm ? "Dat is de grondtoon zelf." : "Dat is een "+ivName(m-tq.rm)+".")+" Het was een "+IVN[tq.s].toLowerCase()+" "+(tq.down?"omlaag":"omhoog")+": de groene stippen."+(gb ? " Let op: over de B-snaar schuift de vorm 1 fret omhoog." : "");
       const GR = {2:"de 2",4:"de 3",5:"de 4",7:"de 5",9:"de 6",11:"de 7",12:"de 1, een octaaf hoger"};
       tqAnswer(ok, tq.graad && GR[tq.s] ? txt+" Trap: "+GR[tq.s]+"." : txt); if(tq.type==="ivzie") setTimeout(halsPlay, 350); }
     else if(tq.type==="plug"){ const ok = s===tq.ps && n===tq.note; tq.badpos = ok ? null : s+","+f;
       if(ok){ tq.found = [s+","+f]; const r = tq.ps ? f-7 : f, P = tq.ps ? JAM_BOX.ar0.pts : JAM_BOX.p1.pts, sh = P.every(([a,o]) => r+o>=0) ? 0 : 12; tq.dev = P.map(([a,o]) => a+","+(r+o+sh)).filter(p => +p.split(",")[1] <= 17); }
-      tqAnswer(ok, ok ? "Goed! Dit is het "+(tq.ps?"A-root":"E-root")+" device in "+tq.note+" mineur. Speel het na." : s!==tq.ps ? "Andere snaar: het "+(tq.ps?"A-root device staat op de A-snaar":"E-root device staat op de lage E-snaar")+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
+      tqAnswer(ok, ok ? "Goed. Dit is het "+(tq.ps?"A-root":"E-root")+" device in "+tq.note+" mineur. Speel het na." : s!==tq.ps ? "Andere snaar: het "+(tq.ps?"A-root device staat op de A-snaar":"E-root device staat op de lage E-snaar")+"." : "Dat is een "+n+". De "+tq.note+" zit op fret "+tq.ok.map(p=>p.split(",")[1]).join(" en ")+"."); }
     else if(tq.type==="twee"){ const p = s+","+f;
       if(p===tq.exp[tq.mi]){ tq.tpos.push(p); tq.mi++; tq.badpos = null; if(tq.mi>=6){ const ok = tq.wrong<=1; tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tqRender({ok, t: ok ? "C D E F G A B: de hele vorm"+(tq.wrong?" (1 foutje)":"")+"! Speel hem na en zeg de namen hardop." : "Gevonden, maar met "+tq.wrong+" fouten. Telt niet mee."}); } else { sfx("tap"); tqRender(); } }
       else { tq.wrong++; tq.badpos = p; const [es,ef] = tq.exp[tq.mi].split(",").map(Number), gb = tq.shift && s===es && es===4 && f===ef-1;
@@ -5125,12 +5198,12 @@ document.addEventListener("click", e => {
     }
     else if(tq.type==="alle"){ const p = s+","+f; if(tq.ok.includes(p)){ if(!tq.found.includes(p)){ tq.found.push(p); sfx("tap"); } if(tq.found.length===tq.ok.length){ const ok = tq.wrong<=1; tq.answered = true; if(ok){ tq.score++; sfx("good"); } else sfx("nudge"); tq.badpos = null; tqRender({ok, t: ok ? "Alle "+tq.ok.length+" gevonden"+(tq.wrong?" (1 foutje)":"")+"!" : "Alles gevonden, maar met "+tq.wrong+" fouten."}); } else { tq.badpos = null; tqRender(); } } else { tq.wrong++; tq.badpos = p; sfx("bad"); tqRender({ok:false, t:"Dat is een "+n+"."}); } }
     return; }
-  const ta = e.target.closest("[data-tqa]"); if(ta && tq && !tq.answered){ const ok = ta.dataset.tqa===tq.ans; tqAnswer(ok, ok ? "Goed!" : "Het is "+tq.ans+"."); return; }
+  const ta = e.target.closest("[data-tqa]"); if(ta && tq && !tq.answered){ const ok = ta.dataset.tqa===tq.ans; tqAnswer(ok, ok ? "Goed" : "Het is "+tq.ans+"."); return; }
   if(e.target.closest("#tqPlay") && tq){ halsPlay(); return; }
   const hc = e.target.closest("[data-hcard]"); if(hc){ const [id,k,v] = hc.dataset.hcard.split(":"); const st = findTr(id); halsCard[id] = Object.assign({s:st.tool.card[0], r:1}, halsCard[id]||{}, {[k]: +v}); render(); sfx("tap"); return; }
   const hp = e.target.closest("[data-hcplay]"); if(hp){ const [a,b] = hp.dataset.hcplay.split(",").map(Number); if(ensureAudio()){ const t0 = AC.currentTime+0.05; pluck(a,t0,0.45); pluck(b,t0+0.7,0.45); pluck(a,t0+1.5,0.35); pluck(b,t0+1.5,0.35); } return; }
   if(e.target.closest("#tqNext") && tq){ tq.badpos = null; tq.okpos = null; tqNext(); return; }
-  const tday = e.target.closest("[data-trday]"); if(tday){ const k = "trp:"+tday.dataset.trday+":"+today(); if(!isDone(k)){ const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp()); state.done[k] = {on:true, t:Date.now()}; save(); render(); sfx("good"); toast("Lekker geoefend! +10 XP"); afterXp(b0, lv0, null); } return; }
+  const tday = e.target.closest("[data-trday]"); if(tday){ const k = "trp:"+tday.dataset.trday+":"+today(); if(!isDone(k)){ const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp()); state.done[k] = {on:true, t:Date.now()}; save(); render(); sfx("good"); toast("Lekker geoefend. +10 XP"); afterXp(b0, lv0, null); } return; }
   const td = e.target.closest("[data-trdone]"); if(td){ trMark(td.dataset.trdone, true, false); return; }
   const tu = e.target.closest("[data-trundo]"); if(tu){ state.done["tr:"+tu.dataset.trundo] = {on:false, t:Date.now()}; save(); render(); toast("Teruggezet."); return; }
   const mb = e.target.closest("[data-metro]"); if(mb){ const id = mb.dataset.metro, step = findTr(id); metroToggle(startBpm(step), {burst: metroBurst[id]||0, two4: step.tool.two4, step:id}); return; }
@@ -5177,7 +5250,7 @@ document.addEventListener("click", e => {
   if(e.target.closest("#btnBackup")){ makeBackup(); return; }
   if(e.target.closest("#btnRestore")){ $("restoreFile").click(); return; }
   if(e.target.closest("#btnRestoreNo")){ restoreData = null; $("restorePrev").innerHTML = ""; return; }
-  if(e.target.closest("#btnRestoreGo") && restoreData){ merge(restoreData.state); Object.entries(restoreData.extra||{}).forEach(([k,v]) => { try{ localStorage.setItem(k, v); }catch(e){} }); save(); restoreData = null; $("restorePrev").innerHTML = ""; render(); toast("Back-up teruggezet. Welkom terug!"); sfx("cheer"); return; }
+  if(e.target.closest("#btnRestoreGo") && restoreData){ merge(restoreData.state); Object.entries(restoreData.extra||{}).forEach(([k,v]) => { try{ localStorage.setItem(k, v); }catch(e){} }); save(); restoreData = null; $("restorePrev").innerHTML = ""; render(); toast("Back-up teruggezet. Welkom terug"); sfx("cheer"); return; }
 });
 document.addEventListener("change", e => { if(e.target.id==="restoreFile" && e.target.files && e.target.files[0]){ restorePick(e.target.files[0]); e.target.value = ""; } });
 
@@ -5199,7 +5272,7 @@ function renderWis(){
     h += '<p class="lbl" style="margin:6px 0">Hoeveel wissels had je?</p><div class="metro" style="justify-content:center"><button class="seg1" type="button" data-omcv="-1">−</button><b class="num omcnum">'+v+'</b><button class="seg1" type="button" data-omcv="1">+</button></div><div class="btnrow" style="justify-content:center"><button class="btn" type="button" data-omcsave="1">Opslaan · +5 XP</button><button class="btn ghost small" type="button" data-omcstop="1">Annuleren</button></div>'; }
   else h += '<button class="btn" type="button" data-omcgo="1">▶ Start 1 minuut</button>';
   h += '<p class="hint" style="margin:10px 0 0">'+(best==null ? 'Nog geen score voor dit paar. Normaal is 8 à 9 de eerste keer.' : 'Record: <b>'+best+'</b> · doel: '+OMC_GOAL+' per minuut'+(last.length>1 ? ' · laatste keren: '+last.join(' → ') : ''))+'</p></div>';
-  h += '<p class="hint">Vandaag: '+omcToday()+' van 2 minuten gedaan.'+(omcToday()>=2 ? ' Blok 1 is binnen!' : '')+'</p>';
+  h += '<p class="hint">Vandaag: '+omcToday()+' van 2 minuten gedaan.'+(omcToday()>=2 ? ' Blok 1 is binnen' : '')+'</p>';
   el.innerHTML = h;
 }
 function omcTick(){ if(!omcRun) return; omcRun.left--; if(omcRun.left===3 || omcRun.left===2 || omcRun.left===1) tone(1320, AC.currentTime+0.01, 0.06, 0.12, "square"); if(omcRun.left<=0){ clearInterval(omcRun.id); tone(1760, AC.currentTime+0.01, 0.25, 0.18, "square"); sfx("good"); } renderWis(); }
@@ -5262,7 +5335,7 @@ function snEnd(){
   if(!focus){ const t = Date.now(); state.done["trs:"+step.id+":"+t] = {on:true, t, v:avg, g:w}; save(); }
   sn = null;
   const passed = !trDone(step.id) && trPassed(step);
-  snLast[step.id] = '<div class="score"><span class="big num" style="color:'+snCol(avg||9999)+'">'+(avg/1000).toFixed(1)+'s</span><span>gemiddeld · '+w+' fout'+(w===1?'':'en')+'. '+(focus ? 'Focusronde klaar: je kaart is bijgewerkt.' : good ? 'Gehaald!' : 'Doel: gemiddeld '+(step.tool.ms/1000).toFixed(1)+'s of sneller, hooguit 1 fout.')+'</span></div>';
+  snLast[step.id] = '<div class="score"><span class="big num" style="color:'+snCol(avg||9999)+'">'+(avg/1000).toFixed(1)+'s</span><span>gemiddeld · '+w+' fout'+(w===1?'':'en')+'. '+(focus ? 'Focusronde klaar: je kaart is bijgewerkt.' : good ? 'Gehaald' : 'Doel: gemiddeld '+(step.tool.ms/1000).toFixed(1)+'s of sneller, hooguit 1 fout.')+'</span></div>';
   if(passed) trMark(step.id, true, true); else { addXp(good?8:3, good?"Snelheidsronde gehaald: +8 XP":"+3 XP"); render(); }
 }
 const snLast = {};
@@ -5365,7 +5438,7 @@ function sessionQs(kind){
 const KIND_T = {rev:"Herhalen", noot:"Noten", iv:"Intervallen", tri:"Triaden", arp:"Arpeggio's", alle:"Vind ze allemaal", byo:"Je eigen oefening", speed:"Snelle ronde"};
 function ovStart(kind){
   const sk = SKILLS[kind], seenK = "bluesroad.learned."+kind; let learned = false; try{ learned = !!localStorage.getItem(seenK); }catch(e){}
-  const qs = sessionQs(kind); if(kind!=="speed" && !qs.length){ toast(kind==="rev" ? "Niets te herhalen. Mooi zo!" : "Kies minstens één snaar en een paar fretten."); return; }
+  const qs = sessionQs(kind); if(kind!=="speed" && !qs.length){ toast(kind==="rev" ? "Niets te herhalen. Mooi zo." : "Kies minstens één snaar en een paar fretten."); return; }
   OV = {kind, qs, i:0, ok:0, bad:0, learn: sk && sk.learn && !learned ? sk.learn.slice() : [], li:0, t0:Date.now()};
   if(kind==="speed"){ OV.end = Date.now()+60000; OV.qs = [mkQ("naam", {filter: p => srsKeys().length<8 || SRS["n:"+p]})]; OV.tick = setInterval(() => { if(!OV) return; const el = $("ovClock"); const left = Math.max(0, Math.ceil((OV.end-Date.now())/1000)); if(el) el.textContent = left+"s"; if(left<=0) ovFinish(); }, 250); }
   if(OV.learn.length) try{ localStorage.setItem(seenK, "1"); }catch(e){}
@@ -5421,7 +5494,7 @@ function ovDraw(){
   const tot = OV.kind==="speed" ? 0 : OV.qs.length, pct = OV.done ? 100 : OV.kind==="speed" ? Math.min(100, (60000-(OV.end-Date.now()))/600) : Math.round(OV.i/tot*100);
   let h = '<div class="ovtop"><button type="button" class="ovx" data-ov="close" aria-label="Sluiten">✕</button><div class="ovbar"><i style="width:'+pct+'%"></i></div>'+(OV.kind==="speed" && !OV.done ? '<b class="num" id="ovClock">60s</b>' : '')+'</div>';
   if(OV.done){ const d = OV.done;
-    h += '<div class="ovbody"><div class="ovside" style="grid-column:1/-1;text-align:center"><p class="ovk">'+esc(KIND_T[d.k])+'</p><h2 class="ovh">'+(d.k==="speed" ? d.ok+" goed in 60 seconden" : d.ok+" van "+d.tot+" goed")+'</h2><p class="muted">'+(d.rec ? "Nieuw record! " : "")+(d.nextDue ? "Morgen staan er "+d.nextDue+" noten en intervallen klaar om te herhalen. Zo komt alles terug net voordat je het vergeet." : "Alles wat je net goed had komt over een paar dagen terug.")+'</p><div class="btnrow" style="justify-content:center"><button type="button" class="btn" data-ov="close">Klaar</button><button type="button" class="btn ghost" data-ov="again">Nog een keer</button></div></div></div>';
+    h += '<div class="ovbody"><div class="ovside" style="grid-column:1/-1;text-align:center"><p class="ovk">'+esc(KIND_T[d.k])+'</p><h2 class="ovh">'+(d.k==="speed" ? d.ok+" goed in 60 seconden" : d.ok+" van "+d.tot+" goed")+'</h2><p class="muted">'+(d.rec ? "Nieuw record. " : "")+(d.nextDue ? "Morgen staan er "+d.nextDue+" noten en intervallen klaar om te herhalen. Zo komt alles terug net voordat je het vergeet." : "Alles wat je net goed had komt over een paar dagen terug.")+'</p><div class="btnrow" style="justify-content:center"><button type="button" class="btn" data-ov="close">Klaar</button><button type="button" class="btn ghost" data-ov="again">Nog een keer</button></div></div></div>';
     el.innerHTML = h; return; }
   if(OV.learn.length && OV.li < OV.learn.length){ const L = OV.learn[OV.li], q = mkQ(OV.kind==="arp" ? "arp" : "tri", OV.kind==="arp" ? {chord: OV.li ? {k:"D7", s:1, f:5} : {k:"A7", s:0, f:5}} : {mi: !!L.demo.m}), tg = ovTargets(q); q.found = tg; OV.demo = q;
     const src = L.src[0].startsWith("http") ? L.src[0] : tlink(L.src[0], L.src[1]);
@@ -5452,8 +5525,8 @@ document.addEventListener("click", e => {
   if(a && q.type==="naam"){ const ok = a.dataset.ova===q.ans; ovResolve(q, ok, ok ? "Goed: "+q.ans+"." : "Het is een "+q.ans+", geen "+a.dataset.ova+"."); return; }
   if(!fb) return; const p = fb.dataset.fb, [s,f] = p.split(",").map(Number), n = noteOf(s,f); hearNote(OPENM[s]+f);
   if(q.type==="vind"){ const ok = s===q.s && n===q.note; if(!ok) q.badpos = p; ovResolve(q, ok, ok ? "Goed: fret "+f+"." : "Dat is een "+n+". De "+q.note+" zit op fret "+q.ok.map(x=>x.split(",")[1]).join(" en ")+"."); return; }
-  if(q.type==="alle"){ if(q.ok.includes(p)){ if(!q.found.includes(p)) q.found.push(p); q.badpos = null; if(q.found.length===q.ok.length){ const ok = !q.miss; ovResolve(q, ok, ok ? "Allemaal gevonden, zonder fout!" : "Allemaal gevonden ("+q.miss+" mis)."); } else { sfx("tap"); ovDraw(); } } else { q.miss = (q.miss||0)+1; q.badpos = p; q.msg = "Dat is een "+n+"."; q.msgok = false; sfx("bad"); ovDraw(); } return; }
-  if(q.type==="iv"){ const ok = OPENM[s]+f===q.tm && q.near.includes(p); if(ok) q.hit = p; else q.badpos = p; ovResolve(q, ok, ok ? "Goed!" : OPENM[s]+f===q.tm ? "Goede noot, maar zoek hem dicht bij R." : "Dat is een "+ivName(OPENM[s]+f-(OPENM[+q.pos.split(",")[0]]+(+q.pos.split(",")[1])))+"."); return; }
+  if(q.type==="alle"){ if(q.ok.includes(p)){ if(!q.found.includes(p)) q.found.push(p); q.badpos = null; if(q.found.length===q.ok.length){ const ok = !q.miss; ovResolve(q, ok, ok ? "Allemaal gevonden, zonder fout" : "Allemaal gevonden ("+q.miss+" mis)."); } else { sfx("tap"); ovDraw(); } } else { q.miss = (q.miss||0)+1; q.badpos = p; q.msg = "Dat is een "+n+"."; q.msgok = false; sfx("bad"); ovDraw(); } return; }
+  if(q.type==="iv"){ const ok = OPENM[s]+f===q.tm && q.near.includes(p); if(ok) q.hit = p; else q.badpos = p; ovResolve(q, ok, ok ? "Goed" : OPENM[s]+f===q.tm ? "Goede noot, maar zoek hem dicht bij R." : "Dat is een "+ivName(OPENM[s]+f-(OPENM[+q.pos.split(",")[0]]+(+q.pos.split(",")[1])))+"."); return; }
   if(q.type==="tri" || q.type==="arp"){ const iv = ((OPENM[s]+f-q.root)%12+12)%12, want = q.need.map(m => (m-q.root)%12);
     if(want.includes(iv) && ovWin(q)(p) && !q.found.some(x => { const [a2,b2] = x.split(",").map(Number); return (OPENM[a2]+b2-q.root+120)%12===iv; })){ q.found.push(p); q.badpos = null; q.msg = ""; if(q.found.length===q.need.length){ const ok = !q.miss; ovResolve(q, ok, ok ? q.name+" staat! Speel het na." : q.name+" staat ("+q.miss+" mis)."); } else { sfx("tap"); ovDraw(); } }
     else { q.miss = (q.miss||0)+1; q.badpos = p; q.msg = want.includes(iv) ? "Goede noot, maar te ver van R. Blijf in deze positie." : "Dat is de "+(IVA[iv]||iv)+" van "+NAMES[q.root%12]+"."; q.msgok = false; sfx("bad"); ovDraw(); } }
@@ -5519,7 +5592,7 @@ const jb = {sel:null, player:null, api:null, played:0, tick:0, counted:false};
 try{ jb.sel = localStorage.getItem("bluesroad.jamb") || null; }catch(e){}
 function jambDefault(){ if(!IS_B) return JAMF[0].id; const cur = ALL[curIdx()]; const m = cur && JAMB.find(t => t.les===cur.id); return (m || JAMB.find(t => t.g==="Jam in a style")).id; }
 function jbApi(){ if(jb.api) return jb.api; return jb.api = new Promise(ok => { if(window.YT && window.YT.Player) return ok(); const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if(prev) try{ prev(); }catch(e){} ok(); }; const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc); }); }
-function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JLIST.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker!"); setTimeout(render, 50); }
+function jbCount(){ if(jb.counted) return; jb.counted = true; const t = JLIST.find(x => x.id===jb.sel), first = !results("jam:").some(r => dkey(new Date(r.t))===today()); saveResult("jam", jb.sel, 3); if(first) addXp(5, "Jammen: 3 minuten"); toast("3 minuten gejamd op "+(t?t.n:"de backing track")+". Lekker."); setTimeout(render, 50); }
 function jbLoad(id){
   jb.sel = id; try{ localStorage.setItem("bluesroad.jamb", id); }catch(e){} jb.played = 0; jb.counted = false;
   const box = $("jbPlayer"); if(!box) return; box.innerHTML = '<div id="jbFrame"></div>';
@@ -5751,7 +5824,7 @@ function setStep(id, on){
   const b0 = xpByDay()[today()]||0, lv0 = levelOf(totalXp());
   state.done[id] = {on, t:Date.now()}; save(); render();
   if(on && (levelOf(totalXp()).i > lv0.i || (b0 < goalToday() && (xpByDay()[today()]||0) >= goalToday()))){ afterXp(b0, lv0, null); return; }
-  if(on){ if(/^x\d/.test(id)){ const nx = ELEC.find(x => !isDone(x.id)); toast(nx ? "+100 XP! Volgende elektrische les: " + short(nx.title) : "+100 XP! Elektrische reis klaar."); celebrate(); return; } const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar!" : "+100 XP! Volgende les: " + short(ALL[ci].title)); celebrate(); }
+  if(on){ if(/^x\d/.test(id)){ const nx = ELEC.find(x => !isDone(x.id)); toast(nx ? "+100 XP. Volgende elektrische les: " + short(nx.title) : "+100 XP. Elektrische reis klaar."); celebrate(); return; } const ci = curIdx(); toast(ci<0 ? "Alles afgerond. Wat een jaar." : "+100 XP. Volgende les: " + short(ALL[ci].title)); celebrate(); }
 }
 function autoDay(k, what){ const id = dayId(today(), k); if(isDone(id)) return; state.done[id] = {on:true, t:Date.now(), auto:true}; save(); setTimeout(() => { render(); toast("Blok "+(DAYK.indexOf(k)+1)+" afgevinkt: "+what+" +10 XP"); }, 1600); }
 /* Een blok telt als gedaan als je op Gedaan drukt, of vanzelf als je vandaag: (1) de melodie vond of een hele set van de noten-speler deed, (2) een hele intervalquiz of een hals-quiz deed, (3) een quiz van Leer de hals deed, (4) een tempo noteerde bij snelle vingers of iets uit je les afvinkte. */
@@ -5769,14 +5842,14 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-finish]"); if(f){ setStep(f.dataset.finish, true); $("b-tech").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); return; }
   const dc = e.target.closest(".daychk"); if(dc){ const id = dayId(today(), dc.dataset.day), on = !isDone(id); mark(id, on); sfx(on?"good":"tap");
     if(on){ const n = DAYK.filter(k=>isDone(dayId(today(),k))).length; { const g = (xpByDay()[today()]||0) >= goalToday(); const NB = DAYK.length; if(n===NB){ toast(((IS_J||IS_B)?"Beide blokken":"Alle vier")+" gedaan vandaag! +10 XP"); celebrate(); } else if(!g) toast("+10 XP · nog "+(NB-n)+" blok"+(NB-n===1?"":"ken")+" te gaan."); } } return; }
-  const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); logEv({k:"mel", id:eo.dataset.earok, ok:true}); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt! +20 XP. Morgen de volgende."); return; }
-  const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald! +50 XP"); celebrate(); return; }
+  const eo = e.target.closest("[data-earok]"); if(eo){ sfx("good"); logEv({k:"mel", id:eo.dataset.earok, ok:true}); const g0 = (xpByDay()[today()]||0) >= goalToday(); mark(eo.dataset.earok, true); if(!isDone(dayId(today(),"ear"))) mark(dayId(today(),"ear"), true); if(g0 || (xpByDay()[today()]||0) < goalToday()) toast("Gelukt. +20 XP. Morgen de volgende."); return; }
+  const io = e.target.closest("[data-ivok]"); if(io){ mark(io.dataset.ivok, true); iqLevel = iqDefault(); iqRenderLv(); toast("Level gehaald. +50 XP"); celebrate(); return; }
 });
 document.addEventListener("change", e => {
   const t = e.target;
   if(t.dataset.step) setStep(t.dataset.step, t.checked);
   else if(t.dataset.ear){ mark(t.dataset.ear, t.checked); if(t.checked) toast("Afgevinkt."); }
-  else if(t.dataset.iv){ mark(t.dataset.iv, t.checked); iqLevel = iqDefault(); iqRenderLv(); if(t.checked) toast("Level afgevinkt!"); }
+  else if(t.dataset.iv){ mark(t.dataset.iv, t.checked); iqLevel = iqDefault(); iqRenderLv(); if(t.checked) toast("Level afgevinkt"); }
   else if(t.id==="setMonths"){ state.months = +t.value; state.set_t = Date.now(); save(); render(); }
   else if(t.id==="setStart" && t.value){ state.start = t.value; state.set_t = Date.now(); save(); render(); }
 });
@@ -5932,16 +6005,16 @@ document.addEventListener("click", e => {
     const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); logEv({k:'iq', l:iq.level, s:q.s, a:s, m:(q.m!==undefined?q.m:MODEN.indexOf(q.mode))}); if(ok){ iq.score++; addXp(2, null); }
     document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
     const last = iq.i===14;
-    $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed!':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+(!ok && IVREF[q.s] ? '<p class="srcrow" style="margin:4px 0 8px"><button type="button" class="chip" data-ivref="'+q.s+':0">▶ Hoor de '+IVN[q.s].toLowerCase()+': '+esc(IVREF[q.s][0].n)+'</button></p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
+    $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+').')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+(!ok && IVREF[q.s] ? '<p class="srcrow" style="margin:4px 0 8px"><button type="button" class="chip" data-ivref="'+q.s+':0">▶ Hoor de '+IVN[q.s].toLowerCase()+': '+esc(IVREF[q.s][0].n)+'</button></p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
   }
   if(e.target.closest("#iqNext") && iq){
     if(iq.i<14){ iq.i++; iq.answered=false; iqShow(); }
-    else if(iq.practice){ const sc = iq.score, title = iq.title; iq = null; $("iqAgain").disabled = true; $("iqBody").innerHTML = '<div class="score"><span class="big num">'+sc+'/15</span><span>Oefenronde "'+esc(title)+'" klaar. '+(sc>=13?'Dat gaat al goed!':'Herhaal hem morgen nog eens.')+'</span></div>'; addXp(6, "Oefenronde klaar: +6 XP"); renderCoach(); }
+    else if(iq.practice){ const sc = iq.score, title = iq.title; iq = null; $("iqAgain").disabled = true; $("iqBody").innerHTML = '<div class="score"><span class="big num">'+sc+'/15</span><span>Oefenronde "'+esc(title)+'" klaar. '+(sc>=13?'Dat gaat al goed':'Herhaal hem morgen nog eens.')+'</span></div>'; addXp(6, "Oefenronde klaar: +6 XP"); renderCoach(); }
     else { const sc = iq.score, L = iq.level, prev = statsFor("iq:"+L+":", 12); iqStilRound = !!iq.stil; iq = null; $("iqAgain").disabled = true;
       const stil = iqStilRound; { const t = Date.now(); state.done["iq:"+L+":"+t] = {on:true, t, v:sc, g: stil?1:0}; save(); } autoDay("iv", "intervalquiz gedaan."); const st = statsFor("iq:"+L+":", 12), newTop = st.tries>1 && sc>prev.best;
-      $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore!</b> ':'')+(sc>=12?'Sterk! Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+(sc>=12 && !iqStilRound && !iqStilHit(L) ? ' Lukt het ook in je hoofd, zonder neuriën? Dat moet je één keer halen om door te gaan.' : '')+(sc>=12 && iqStilRound ? ' En dat in je hoofd!' : '')+'</span></div>';
+      $("iqBody").innerHTML = '<div class="score"><span class="big num" style="color:var('+(sc>=12?'--good':'--c-iv')+')">'+sc+'/15</span><span>'+(newTop?'<b>Nieuwe topscore</b> ':'')+(sc>=12?'Sterk. Dat telt mee voor je level.':'Prima. Probeer het later nog eens; het zijn steeds nieuwe vragen.')+(sc>=12 && !iqStilRound && !iqStilHit(L) ? ' Lukt het ook in je hoofd, zonder neuriën? Dat moet je één keer halen om door te gaan.' : '')+(sc>=12 && iqStilRound ? ' En dat in je hoofd' : '')+'</span></div>';
       if(sc===15){ state.done['ach:perfect'] = {on:true,t:Date.now()}; save(); }
-      if(!autoPass("iq", L)){ addXp(sc>=12?15:5, (newTop?'Nieuwe topscore! ':'')+(sc>=12?'Quiz klaar: +15 XP':'Quiz klaar: +5 XP')); if(sc===15){ toast('Perfecte score! Trofee ontgrendeld.'); celebrate(); } }
+      if(!autoPass("iq", L)){ addXp(sc>=12?15:5, (newTop?'Nieuwe topscore. ':'')+(sc>=12?'Quiz klaar: +15 XP':'Quiz klaar: +5 XP')); if(sc===15){ toast('Perfecte score. Trofee ontgrendeld.'); celebrate(); } }
       iqInfo(); }
   }
 });
@@ -5992,7 +6065,7 @@ document.addEventListener("click", e => {
     renderTally();
     if(!autoPass("ns", n)){
       const st = statsFor("ns:"+n+":", goal);
-      addXp(score>=goal ? 10 : 3, score>=goal ? "Set klaar: "+score+"/10, doel gehaald ("+st.hits+"×)! +10 XP" + (score>prevBest && st.tries>1 ? " · nieuwe topscore!" : "") : "Set klaar: "+score+"/10. Doel is "+goal+"/10; volgende set! +3 XP");
+      addXp(score>=goal ? 10 : 3, score>=goal ? "Set klaar: "+score+"/10, doel gehaald ("+st.hits+"×)! +10 XP" + (score>prevBest && st.tries>1 ? " · nieuwe topscore" : "") : "Set klaar: "+score+"/10. Doel is "+goal+"/10; volgende set! +3 XP");
       if(score===10){ state.done["ach:ns10:"+n] = {on:true, t:Date.now()}; save(); }
     }
   } else {
@@ -6039,7 +6112,7 @@ $("notifOn").addEventListener("click", async () => {
     const reg = swReg || await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC)});
-    if(await cloudSub(sub)){ $("notifCodeBox").hidden = true; notifUI(); toast("Meldingen aan! Je krijgt herinneringen en aanmoedigingen."); return; }
+    if(await cloudSub(sub)){ $("notifCodeBox").hidden = true; notifUI(); toast("Meldingen aan. Je krijgt herinneringen en aanmoedigingen."); return; }
     $("notifCode").value = JSON.stringify(sub); $("notifCodeBox").hidden = false; notifUI();
     toast("Meldingen aan, maar koppelen lukte niet. Kopieer je code.");
   }catch(err){ $("notifStatus").textContent = "Aanzetten lukte niet: " + (err && err.message || err); }
@@ -6133,7 +6206,7 @@ function samenRow(p, rank, lead){
   const gearIds = (s.gear||[]).filter(id => { const g = gear(id); return g && ["guitar","amp","pedal","acc"].includes(g.slot); }).slice(0, 7);
   let h = '<div class="srow"><span class="rk">'+(lead ? SIC.crown : rank)+'</span><span class="sav">'+(s.av ? portraitSvg(s.av, "", "#e7e7e3") : boSvg("blij"))+'</span><div>';
   h += '<div class="snm">'+esc(s.name || p.name)+(me ? ' <small>(jij)</small>' : '')+(s.lvlName ? ' <small>· '+esc(s.lvlName)+'</small>' : '')+'</div>';
-  if(!started){ h += '<div class="sstats muted">Nog niet begonnen'+(me ? '' : '. Stuur een duwtje!')+'</div>'; }
+  if(!started){ h += '<div class="sstats muted">Nog niet begonnen'+(me ? '' : '. Stuur een duwtje.')+'</div>'; }
   else {
     h += '<div class="sstats"><span><b>'+(s.week||0)+'</b> XP deze week</span><span>'+SIC.flame+'<b>'+esc(streak)+'</b></span><span>'+(goalOk ? SIC.ok+'dagdoel gehaald' : 'vandaag <b>'+tdy+'</b>/'+(s.goal||30))+'</span><span><b>'+(s.xp||0)+'</b> XP totaal</span></div>';
     h += '<div class="sjour">'+SIC.pin+esc(s.vname||"")+' · '+((s.venue||0)+1)+'/'+(s.venues||7)+'<span class="bar"><i style="width:'+jp+'%;background:var(--c-tech)"></i></span></div>';
@@ -6179,9 +6252,9 @@ function friendShow(fromId, msg, fromName){
 function nudgeIdeas(p){
   const s = p.stats || {}, n = esc(s.name || p.name).split(" ")[0], fresh = s.day===today(), tdy = fresh ? (s.today||0) : 0, mine = xpWeek();
   const L = [];
-  if(!tdy) L.push("Hé "+n+", je gitaar staat zielig in de hoek.", "Vijf minuutjes maar. Kom op!");
-  else if(tdy < (s.goal||30)) L.push("Bijna je dagdoel! Nog even doorzetten.", "Nog één rondje en je bent binnen.");
-  else L.push("Lekker bezig vandaag!", "Dagdoel binnen, respect.");
+  if(!tdy) L.push("Hé "+n+", je gitaar staat zielig in de hoek.", "Vijf minuutjes maar. Kom op.");
+  else if(tdy < (s.goal||30)) L.push("Bijna je dagdoel. Nog even doorzetten.", "Nog één rondje en je bent binnen.");
+  else L.push("Lekker bezig vandaag", "Dagdoel binnen, respect.");
   if(mine > (s.week||0)) L.push("Ik sta voor deze week… gewoon even zeggen."); else L.push("Ik kom eraan deze week, kijk maar uit.");
   if(s.streak) L.push("Je reeks van "+s.streak+(s.sk==="w" ? " weken" : " dagen")+" rekent op je!");
   L.push("Bo vroeg naar je. Ik zei dat je zo komt spelen.");
