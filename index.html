@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121110">
+<meta name="theme-color" content="#0A1628">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <title>Blues Road</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* Blues Road: app-indeling met een dagroutine van 4 blokken; elk blok een eigen kleur. */
 :root{
@@ -1310,77 +1310,140 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 @media (max-width:720px){ .appbar .wrap{flex-wrap:nowrap} .appbar .logo{white-space:nowrap} .stats{gap:8px;padding-left:10px} }
 
 /* =====================================================================
-   Blues Road ontwerpsysteem v3: "de club na sluitingstijd" (dec 2026)
-   Houtskool en bijna-zwart, crème letters, één goudamber accent
-   (het controlelampje van een tweed-versterker), koper voor het
-   elektrische zijpad. Serif alleen voor grote titels, zoals de naam
-   op een clubaffiche. Kleur en detail zitten in de scènes, de hals en
-   je kamer, niet in de knoppen.
+   Blues Road ontwerpsysteem v4: "blue hour" (dec 2026, Finns palet)
+   60% nachtblauw #0A1628, 30% marine #1D3557, teal #2A6F7B/#5299A3
+   voor voortgang en klaar, 10% amber #D99B26 voor "nu" en de
+   hoofdknop. Knoppen en levelknopen zijn 3D (met een onderrand die
+   je indrukt), de huidige les pulseert en gloeit, zoals in een game.
+   Inter Tight + Inter.
    ===================================================================== */
-:root{
-  --bg:#f6f2ea; --surface:#fdfbf7; --sunk:#efe9df; --ink:#1f1b16; --muted:#6b6256; --line:#e3dacb; --line-2:#ece5d9;
-  --accent:#a8741c; --accent-ink:#86590f; --accent-soft:#f4e8d2; --on-accent:#fffaf0;
-  --copper:#a35f37;
-  --c-ear:#5f7d93; --c-ear-s:#e9eef1; --c-iv:#8c6782; --c-iv-s:#f1e9ee; --c-fret:#5e8a5a; --c-fret-s:#e8f0e6;
-  --c-tech:#a8741c; --c-tech-s:#f4e8d2; --c-el:#a35f37; --c-el-s:#f4e6dc;
-  --good:#3f8a55; --good-soft:#e5f0e6; --bad:#b9473a;
-  --serif:"Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --display:"Instrument Sans", system-ui, -apple-system, sans-serif;
-  --body:"Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+:root, :root:root{
+  color-scheme:dark;
+  --bg:#0A1628; --surface:#132744; --sunk:#1D3557; --ink:#EAF1F7; --muted:#93A9C0; --line:#24426A; --line-2:#1a3050;
+  --accent:#D99B26; --accent-ink:#F0B544; --accent-soft:#2a2a2a; --on-accent:#0A1628; --accent-edge:#9C6A12;
+  --teal:#2A6F7B; --teal-2:#5299A3; --copper:#5299A3;
+  --c-ear:#5299A3; --c-ear-s:#16304a; --c-iv:#8DB7E0; --c-iv-s:#172e4c; --c-fret:#4FB3A3; --c-fret-s:#123234;
+  --c-tech:#D99B26; --c-tech-s:#2b2a26; --c-el:#5299A3; --c-el-s:#15304a;
+  --good:#5299A3; --good-soft:#163a48; --bad:#F07867; --yt:var(--ink);
+  --accent-soft:#2c2b22;
+  --serif:var(--display);
+  --display:"Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, monospace;
   --ease:cubic-bezier(.22,1,.36,1);
+  --glow:0 0 24px rgba(217,155,38,.35);
 }
-@media (prefers-color-scheme: dark){ :root{
-  --bg:#121110; --surface:#1a1816; --sunk:#23201c; --ink:#efe6d6; --muted:#a39886; --line:#2c2823; --line-2:#211e1b;
-  --accent:#d6a54a; --accent-ink:#e0b45f; --accent-soft:#2b2318; --on-accent:#1a1408;
-  --copper:#c47d52;
-  --c-ear:#8fa9ba; --c-ear-s:#1c2125; --c-iv:#bb98ad; --c-iv-s:#241d22; --c-fret:#93b38d; --c-fret-s:#1c231b;
-  --c-tech:#d6a54a; --c-tech-s:#2b2318; --c-el:#c47d52; --c-el-s:#2a1f19;
-  --good:#86c196; --good-soft:#1b261e; --bad:#e3826d; --yt:var(--ink); } }
-body{letter-spacing:0;font-feature-settings:"ss01" 0}
-::selection{background:var(--accent-soft);color:var(--ink)}
+body{background:radial-gradient(120% 60% at 50% -10%,#1D3557 0%,#0A1628 60%) fixed,#0A1628;color:var(--ink)}
+.appbar,.tabs{background:rgba(10,22,40,.88)!important}
+::selection{background:#2A6F7B;color:#fff}
 input[type=range]{accent-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* serif: alleen grote titels en het merk */
-.logo{font-family:var(--serif);font-weight:400;font-size:1.5rem;letter-spacing:0}
-.pane-head h1,.vcap h2,.vhero h2,.shophd h3,.song .sname{font-family:var(--serif);font-weight:400;letter-spacing:0}
-.pane-head h1{font-size:2.25rem;line-height:1.05}
-.vcap h2{font-size:1.9rem;line-height:1.05}
-#p-vandaag.focus .blk.cur > .bh h2{font-family:var(--serif);font-weight:400;font-size:1.9rem;letter-spacing:0;line-height:1.1}
-h1,h2,h3{letter-spacing:-.005em}
+/* letters: modern en stevig */
+.logo{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+.pane-head h1{font-family:var(--display);font-weight:700;font-size:2rem;letter-spacing:-.03em;line-height:1.1}
+.vcap h2,.shophd h3,.song .sname,#pickProfile h2{font-family:var(--display);font-weight:700;letter-spacing:-.02em}
+#p-vandaag.focus .blk.cur > .bh h2{font-family:var(--display);font-weight:700;font-size:1.6rem;letter-spacing:-.025em;line-height:1.15}
 
-/* labels in zinsvorm, geen gespatieerde hoofdletters, geen cursief */
-.kicker,.lbl,.tgrp,.bh .bk,.dl b,.techl,.here,.grp,.wb small,.vno,.ach .tier,.gslot,.sidetag,.elrib{text-transform:none;letter-spacing:0;font-weight:500}
+/* labels in zinsvorm, geen cursief */
+.kicker,.lbl,.tgrp,.bh .bk,.dl b,.techl,.here,.grp,.wb small,.vno,.ach .tier,.gslot,.sidetag,.elrib{text-transform:none;letter-spacing:0;font-weight:600}
 .iqa button small,.en,.gloss dd,.insl small{font-style:normal}
-.en{font-size:.8em;color:var(--muted)}
+.bh h2 .en,.ph h2 .en,.phase h2 .en{display:block;font-family:var(--body);font-size:.8125rem;font-weight:400;color:var(--muted);margin:4px 0 0;line-height:1.3}
 
-/* het controlelampje: één amber stip betekent "nu" */
-.pn.now .pc{animation:none;box-shadow:none;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.rignotes{display:none}
-.vnow{background:var(--accent);color:var(--on-accent);box-shadow:none}
+/* kaarten: marine op nachtblauw */
+.blk,.card,.phase,.goalcard,.rigcard,.samen,details.tool,.vid{background:var(--surface);border-color:var(--line)}
+.srow:hover{background:var(--sunk)}
+.srow.now{background:linear-gradient(180deg,#22406a,#1a3456);box-shadow:inset 0 0 0 1px rgba(217,155,38,.55),0 0 22px rgba(217,155,38,.18)}
+.srow.done .si{background:var(--teal);color:#fff}
+.goalcard .ring .rf,#goalArc{stroke:var(--accent)}
 
-/* koper voor het elektrische zijpad */
-.branch{border-left-style:solid;border-left-width:2px}
+/* 3D-knoppen: een onderrand die je indrukt */
+.btn{border:0;box-shadow:0 4px 0 #0c1d33;transition:transform .08s var(--ease),box-shadow .08s var(--ease),background-color .15s var(--ease)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0c1d33}
+.btn:not(.ghost):not(.done){background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)}
+.btn:not(.ghost):not(.done):hover{background:#E6A935}
+.btn:not(.ghost):not(.done):active:not(:disabled){box-shadow:0 1px 0 var(--accent-edge)}
+.btn.ghost{background:var(--sunk);color:var(--ink);border:0;box-shadow:0 4px 0 #0c1d33}
+.btn.ghost:hover{background:#24426A}
+.btn.done{background:var(--teal);color:#fff;box-shadow:0 4px 0 #1a4a52}
+.btn:disabled{box-shadow:0 4px 0 #0c1d33;transform:none}
+.sgo{background:var(--accent);color:var(--on-accent);box-shadow:0 5px 0 var(--accent-edge),var(--glow);min-height:52px;font-weight:700;font-size:1.05rem}
+.fnext .btn{box-shadow:0 5px 0 var(--accent-edge),var(--glow);font-weight:700}
+.chip{background:var(--sunk);color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
-/* rustige knoppen, één curve */
-.btn,.chip,.srow,.seg button,.tabs button{transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
-.btn:active{transform:scale(.98)}
-.btn:not(.ghost):not(.done):not(.sgo){background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.sgo:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
-.pn .pc,.branch .pn .pc,.branch .pn.now .pc{box-shadow:none!important}
-.pn .pc{background:var(--sunk);border:1px solid var(--line);color:var(--muted)}
+/* reis: 3D-levelknopen, de huidige pulseert en gloeit */
+.pc{background:#1D3557;border:3px solid #24426A;box-shadow:0 5px 0 #0c1d33;color:var(--muted)}
+.pn.ok .pc{background:var(--teal);border-color:var(--teal-2);box-shadow:0 5px 0 #1a4a52;color:#fff}
+.pn.now .pc{background:var(--accent);border-color:#F0B544;color:var(--on-accent);box-shadow:0 5px 0 var(--accent-edge),0 0 0 0 rgba(217,155,38,.55);animation:brPulse 1.8s ease-out infinite}
 .pn.now .pc svg{fill:var(--on-accent)}
-.branch .pn.now .pc{background:var(--copper);border-color:var(--copper);color:var(--on-accent)}
-.phase.side{border:1px solid color-mix(in srgb,var(--copper) 45%,var(--line));background:var(--surface)}
+.branch .pn.now .pc{background:var(--teal-2);border-color:#7fc0c8;box-shadow:0 5px 0 #1a4a52;animation:brPulseT 1.8s ease-out infinite}
+@keyframes brPulse{0%{box-shadow:0 5px 0 var(--accent-edge),0 0 0 0 rgba(217,155,38,.55)}70%{box-shadow:0 5px 0 var(--accent-edge),0 0 0 16px rgba(217,155,38,0)}100%{box-shadow:0 5px 0 var(--accent-edge),0 0 0 0 rgba(217,155,38,0)}}
+@keyframes brPulseT{0%{box-shadow:0 5px 0 #1a4a52,0 0 0 0 rgba(82,153,163,.55)}70%{box-shadow:0 5px 0 #1a4a52,0 0 0 16px rgba(82,153,163,0)}100%{box-shadow:0 5px 0 #1a4a52,0 0 0 0 rgba(82,153,163,0)}}
+.srow.now .si{animation:brPulse 1.8s ease-out infinite;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.pn.now .pc,.branch .pn.now .pc,.srow.now .si{animation:none}}
+.vnow{background:var(--accent);color:var(--on-accent);box-shadow:var(--glow)}
+.phase.side{border:1px solid var(--teal);background:var(--surface)}
+.branch{border-left:3px solid var(--teal-2)}
+
+/* overlays en tegels */
+#splash{background:radial-gradient(120% 80% at 50% 30%,#1D3557 0%,#0A1628 70%)!important;color:var(--ink)}
+#boPop{background:rgba(10,22,40,.82)}
+#pickProfile{background:rgba(10,22,40,.94)}
+.vcap{background:linear-gradient(0deg,rgba(10,22,40,.88),transparent)}
+.gimg{background:radial-gradient(circle at 50% 42%,#2a4a75,#132744 72%)!important;border:1px solid var(--line)!important}
+.trstep.cur{border-color:rgba(217,155,38,.6)!important;box-shadow:0 0 18px rgba(217,155,38,.12)}
 .tally,.tpolog,.hard{border-style:solid}
-.bh h2 .en,.ph h2 .en,.phase h2 .en{display:block;font-family:var(--body);font-size:.8125rem;font-weight:400;margin:4px 0 0;line-height:1.3}
-#splash{background:#121110!important;color:#efe6d6}
-#boPop{background:rgba(12,11,10,.8)}
-#pickProfile{background:rgba(12,11,10,.92)}
-.vcap{background:linear-gradient(0deg,rgba(12,11,10,.85),transparent)}
-#pickProfile h2{font-family:var(--serif);font-weight:400;font-size:2rem;letter-spacing:0}
-.trstep.cur{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important;box-shadow:none}
+.stats{background:var(--surface);border:1px solid var(--line)}
+.tabs button[aria-selected="true"],.tabs .navon{color:var(--accent)}
+
+/* ronder en meer "druk mij": alles wat je kunt aantikken heeft een onderrand */
+:root:root{--r-sm:12px; --r:16px; --r-lg:22px}
+.blk,.card,.phase,.goalcard,.rigcard,.samen,.coach .tip,.vid,.check,.catchup,.ivtip,.iqtip,.sinbox,.trstep,.tally,.tpolog,.hard{border-radius:var(--r-lg)!important}
+details.tool,.gimg,.metro,.seg,.dgbox,pre.tab,.vcard,.vhero,.vstage{border-radius:var(--r)!important}
+.btn{border-radius:14px!important;min-height:44px;font-weight:700}
+.btn.small{border-radius:12px!important;min-height:38px}
+.chip,.tag,.shoplock,.seg button,.seg1,.iqa button,.akopts .btn,.ocnotes button,.gtrtabs button,.road .keys button,.cdrill .pairs button,.nudgeopts button{border-radius:12px!important}
+.chip,.seg button,.iqa button,.ocnotes button,.gtrtabs button,.road .keys button,.cdrill .pairs button,.nudgeopts button,.seg1{box-shadow:0 3px 0 #0c1d33;transition:transform .08s var(--ease),box-shadow .08s var(--ease),background-color .15s var(--ease)}
+.chip:active,.seg button:active,.iqa button:active:not(:disabled),.ocnotes button:active,.gtrtabs button:active,.road .keys button:active,.cdrill .pairs button:active,.nudgeopts button:active,.seg1:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1d33}
+.iqa button{background:var(--sunk);border:1px solid var(--line);color:var(--ink);min-height:52px;font-weight:600}
+.iqa button:hover:not(:disabled){border-color:var(--teal-2);background:#24426A}
+.srow{border-radius:16px;margin:2px 0;background:var(--surface);box-shadow:0 3px 0 #0c1d33;border:1px solid var(--line)}
+.srow:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1d33}
+.srow .si{width:34px;height:34px}
+.setlist{gap:8px;margin:0 0 8px}
+details.tool>summary,.blk>.bh,.golist button,.relink{cursor:pointer}
+details.tool>summary:hover{background:var(--sunk)}
+.golist button{border-radius:var(--r)}
+.golist button:hover{background:var(--surface)}
+.fback{border-radius:14px;box-shadow:0 3px 0 #0c1d33;background:var(--sunk)}
+.fback:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1d33}
+.stats{border-radius:999px}
+.pn .pc{cursor:pointer}
+.pn .pc:hover{filter:brightness(1.08)}
+.daychk i{border-radius:50%}
+
+/* letters: Fraunces voor titels (warm, een beetje Continuum), Plus Jakarta Sans voor de rest */
+:root:root{--serif:"Fraunces", Georgia, serif; --display:"Plus Jakarta Sans", system-ui, sans-serif; --body:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif}
+body{font-family:var(--body)}
+.logo,.pane-head h1,.vcap h2,.shophd h3,.song .sname,#pickProfile h2,#p-vandaag.focus .blk.cur > .bh h2,.lessontitle,#techTitle,.ph h2,.phase h2,.splash .sname,#splash .sname{font-family:var(--serif);font-variation-settings:"opsz" 72;letter-spacing:-.01em}
+.logo{font-weight:700;font-size:1.3rem}
+.pane-head h1{font-weight:600;font-size:2.1rem;letter-spacing:-.02em}
+.vcap h2{font-weight:600}
+#p-vandaag.focus .blk.cur > .bh h2{font-weight:600;font-size:1.65rem}
+.stat{white-space:nowrap}
+@media (max-width:420px){ .stats{gap:6px;padding-left:8px} .stat{font-size:.78rem} .logo{font-size:1.15rem} }
+body,p,li,small,span,summary,button{letter-spacing:0}
+body{word-spacing:.04em}
+.goalcard .ring{width:68px;height:68px}
+.goalcard .ring .rt{position:absolute;inset:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;text-align:center;overflow:hidden}
+.goalcard .ring .rt b{font-size:1.15rem;line-height:1}
+.goalcard .ring .rt small{font-size:.625rem;line-height:1.1;margin-top:2px;white-space:nowrap;color:var(--muted)}
+.goalcard .ring{position:relative}
+.logo .lgimg{width:30px;height:30px;border-radius:9px;display:block;box-shadow:0 0 14px rgba(217,155,38,.25)}
+.seg1.on,.seg1.jsel,.seg1[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
+.goalcard{grid-template-columns:auto minmax(0,1fr) auto!important}
+.goalcard .daysum .pill{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 </style>
 </head>
 <body>
@@ -1422,7 +1485,7 @@ h1,h2,h3{letter-spacing:-.005em}
 </script>
 <div class="appbar">
   <div class="wrap">
-    <div class="logo"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3z"/></svg></i>Blues Road</div>
+    <div class="logo"><img class="lgimg" src="icons/icon-192.png" alt="" width="30" height="30">Blues Road</div>
     <div class="stats"><span class="stat fire" id="stStreak" title="Reeks: dagen op rij geoefend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5 0 1.4 1 2.5 2.3 2.5 1.6 0 2.4-1.4 2-3.2C17.6 10.6 19 13 19 15.5 19 19.1 15.9 22 12 22s-7-2.9-7-6.5C5 10.4 9.6 7.6 12 2z"/></svg><b class="num">0</b></span><span class="stat xp" id="stXp" title="XP vandaag / dagdoel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><b class="num">0</b></span><span class="stat pick" id="stPick" title="Plectrums: je munten voor de gitaarwinkel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C8 18 4 12 5 8c.5-3 3.5-5 7-5s6.5 2 7 5c1 4-3 10-7 14z"/></svg><b class="num">0</b></span><span class="stat lvl" id="stLvl" title="Level">Lv 1</span><button type="button" id="avBtn" class="avbtn" aria-label="Je poppetje aanpassen"></button></div>
     <div class="prog"><span class="num"><b id="ovDone">0</b>/<span id="ovAll">0</span> lessen</span><div class="bar"><i id="ovBar" style="width:0"></i></div><span class="num" id="ovWeek">Week 1</span></div>
   </div>
@@ -2931,7 +2994,7 @@ function renderPlan(S, ci, planIdx){
       '<p class="techl">4 Lessen</p><ol class="tl">');
     p.steps.forEach(s => {
       const i = ALL.indexOf(s), ok = isDone(s.id), cur = i===ci;
-      h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'NU · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
+      h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'Nu · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
         '<div class="sb"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
         extrasFold(s)+'</div>'+
         '<div>'+watchList(s)+keepList(s)+
@@ -3127,7 +3190,7 @@ function renderStats(){
   const pct = Math.min(1, td/goalToday()), C = 2*Math.PI*27;
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
-  $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
+  $("goalXp").textContent = td; $("goalOf").textContent = "van "+goalToday();
   $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald. Alles wat je nu doet is bonus." : "XP-doel binnen. Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP: je wissels en je les." : (st>0 ? "Hou je reeks van "+st+(st===1?" dag":" dagen")+" vast." : "Verdien "+goalToday()+" XP vandaag.");
   if(IS_J){ const dw = daysThisWeek(); $("streakN").textContent = Math.min(dw,7)+"/"+weekNeed(); $("streakL").textContent = "dagen deze week · "+st+(st===1?" week":" weken")+" op rij"; $("bigFlame").classList.toggle("on", dw>=weekNeed() || td>0); }
   else { $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0); }
