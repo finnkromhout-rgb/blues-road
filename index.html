@@ -1257,6 +1257,38 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .avbtn{background:#e7e7e3}
 .ivr{list-style:none;margin:0;padding:0;counter-reset:ivr}.ivr>li{border-top:1px solid var(--line);padding:10px 0 10px 30px;position:relative;counter-increment:ivr}.ivr>li::before{content:counter(ivr);position:absolute;left:4px;top:10px;font-weight:600;color:var(--muted)}.ivr>li.on::before{color:var(--accent)}.ivr>li.done{opacity:.55}.ivr>li.done::before{content:"\2713";color:var(--good)}.ivr p{margin:4px 0 0;font-size:var(--t-small)}.ivrh{display:flex;justify-content:space-between;gap:8px}.ivr li.on .ivrh b{color:var(--ink)}#ivrClock{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
 .ivrerr ul{margin:2px 0 0;padding-left:18px;font-size:var(--t-small);list-style:disc}.ivrerr li{margin:1px 0;padding:0;border:0}
+/* Oefenkamer: Vandaag als setlist, elk onderdeel als focusscherm */
+#jumpBar{display:none}
+#p-vandaag:not(.focus) .blocks{display:none}
+.slh{margin:18px 2px 4px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.setlist{display:flex;flex-direction:column;margin:0 -8px 8px}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 8px;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer;width:100%;min-height:56px}
+.srow:hover{background:var(--sunk)}
+.srow .si{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:600;color:var(--muted);border:1.5px solid var(--line);box-sizing:border-box}
+.srow .si svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.srow .st{flex:1;min-width:0}.srow .st b{display:block;font-weight:600;font-size:.98rem}.srow .st small{display:block;font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sm{flex:none;font-size:.84rem;color:var(--muted)}
+.srow.done .si{border:0;background:var(--good-soft);color:var(--good)}.srow.done .st b{color:var(--muted)}
+.srow.now{background:var(--sunk);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,var(--line))}
+.srow.now .si{border:0;background:var(--accent);color:var(--bg)}.srow.now .si svg{fill:currentColor;stroke:none}.srow.now .st small{color:var(--accent)}
+.srow.lock{opacity:.5}
+.sgo{margin:10px 8px 0;width:calc(100% - 16px);justify-content:center;min-height:50px;background:var(--accent);border-color:var(--accent);color:#0e0e10;font-size:1rem}
+.fhead,.fnext{display:none}
+#p-vandaag.focus > .pane-head,#p-vandaag.focus > .slh,#p-vandaag.focus > .setlist,#p-vandaag.focus > #gmodeBox,#p-vandaag.focus > #catchUp,#p-vandaag.focus > .jamdet,#p-vandaag.focus > #vidBox,#p-vandaag.focus .blocks > .blk:not(.cur){display:none!important}
+#p-vandaag.focus .fhead{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.fhead p{margin:0 0 6px;font-size:.84rem;color:var(--muted);font-weight:500}.fhead > div{flex:1}
+.fback{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--sunk);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.fback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fbar{display:flex;gap:5px}.fbar i{flex:1;height:4px;border-radius:2px;background:var(--line)}.fbar i.d{background:var(--good)}.fbar i.c{background:var(--accent)}
+#p-vandaag.focus .blk.cur{border:0;background:none}
+#p-vandaag.focus .blk.cur > .bb{display:block!important}
+#p-vandaag.focus .blk.cur > .bh{cursor:default;padding-left:0;padding-right:0}
+#p-vandaag.focus .blk.cur > .bh h2::after{display:none}
+#p-vandaag.focus .blk.cur > .bh .bn{display:none}
+#p-vandaag.focus .blk.cur > .bh h2{font-size:1.6rem;letter-spacing:-.025em}
+#p-vandaag.focus .fnext{display:block;position:sticky;bottom:0;z-index:11;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+@media (max-width:720px){#p-vandaag.focus .fnext{bottom:calc(64px + env(safe-area-inset-bottom))}}
+.fnext .btn{width:100%;justify-content:center;min-height:50px;font-size:1rem}
 </style>
 </head>
 <body>
@@ -1323,8 +1355,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 <section id="p-vandaag" role="tabpanel">
   <div class="pane-head">
     <p class="kicker" id="todayDate"></p>
-    <h1>Je oefening van vandaag</h1>
-    <p>Doe de blokken van boven naar beneden. Het blok dat aan de beurt is staat open; tik op een titel om een ander blok te openen.</p>
+    <h1>Vandaag</h1>
     <div class="goalcard" id="goalCard" role="button" tabindex="0" aria-label="Open je XP-agenda">
       <div class="ring" id="goalRing"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" class="rb"/><circle cx="32" cy="32" r="27" class="rf" id="goalArc"/></svg><div class="rt"><b class="num" id="goalXp">0</b><small id="goalOf">/ 40 XP</small></div></div>
       <div class="gtxt"><p class="kicker" style="margin:0">Dagdoel</p><p class="gmsg" id="goalMsg">Verdien 40 XP vandaag.</p><div class="daysum"><span class="pill"><span class="dots" id="dayDots"></span><span id="dayCount">0 van 4 blokken</span></span></div></div>
@@ -1332,6 +1363,9 @@ svg.bo{width:40px;height:40px;box-shadow:none}
       <div class="week" id="weekBars" aria-label="XP per dag deze week"></div>
       <p class="gopen">Bekijk je hele jaar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></p>
     </div>
+    <div id="catchUp"></div>
+    <p class="slh">Je setlist</p>
+    <nav class="setlist" id="setList" aria-label="Oefeningen van vandaag"></nav>
     <div id="jmini"></div>
     <div id="coach"></div>
   </div>
@@ -1345,7 +1379,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
     <button type="button" class="c-tech" data-jump="b-tech"><b>4</b>Les</button>
   </nav>
   <div id="gmodeBox"></div>
-  <div id="catchUp"></div>
+  <div class="fhead" id="fHead"><button type="button" class="fback" data-fx="back" aria-label="Terug naar je setlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><div><p id="fStep"></p><div class="fbar" id="fBar"></div></div></div>
   <div class="blocks">
     <!-- Bram: jam als blok 1 -->
     <article class="blk c-ear" id="b-jam" hidden>
@@ -1446,6 +1480,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
       <div class="bb"><div id="tTech"></div></div>
     </article>
   </div>
+  <div class="fnext" id="fNext"><button type="button" class="btn" data-fx="next"></button></div>
   <details class="jamdet" id="songDet" hidden></details>
   <details class="jamdet" id="elDet" hidden></details>
   <div id="vidBox"></div>
@@ -5626,10 +5661,42 @@ function blkAccordion(){
 document.addEventListener("click", e => { const h = e.target.closest(".blk > .bh"); if(!h || e.target.closest("button,a,input,label")) return; const b = h.parentElement;
   if(b.classList.contains("locked")){ const C = catchUpInfo(); toast("Eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1))+". Of tik bovenaan op 'Toch alles openzetten'."); return; }
   blkOpen[b.id] = b.classList.contains("shut"); b.classList.toggle("shut", !blkOpen[b.id]); });
+/* Oefenkamer: setlist + focusscherm (hergebruikt de bestaande blokken) */
+let focusId = null;
+/* Coach-knoppen en "naar blok"-links scrollen naar iets in een blok; dat blok staat nu alleen in het focusscherm, dus open dat eerst. */
+const _siv = Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView = function(o){ const b = this.closest && this.closest("#p-vandaag .blocks > .blk"); if(b && focusId !== b.id) setFocus(b.id, true); return _siv.call(this, o); };
+function slInfo(){ const td = today(), C = catchUpInfo(), vis = [...document.querySelectorAll(".blocks > .blk")].filter(b => !b.hidden);
+  const rows = vis.map(b => { const k = b.id.slice(2), bk = b.querySelector(".bk"), raw = bk ? (bk.dataset.orig || bk.textContent) : "", m = raw.match(/±\s*(\d+)\s*min/);
+    return {b, k, name: BLK_NAME[k] || k, sub: (b.querySelector("h2")||{}).textContent || "", min: m ? m[1]+" min" : "", done: isDone(dayId(td,k)), lock: C.lock.includes(k), need: C.need.includes(k)}; });
+  const now = rows.find(r => r.need) || rows.find(r => !r.done && !r.lock);
+  return {rows, now}; }
+function renderSetlist(){ const el = $("setList"); if(!el) return; const {rows, now} = slInfo();
+  const ck = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', pl = '<svg viewBox="0 0 10 10"><path d="M2.5 1.5l6 3.5-6 3.5z"/></svg>';
+  el.innerHTML = rows.map((r,i) => { const isNow = r===now, cls = r.done ? "done" : isNow ? "now" : r.lock ? "lock" : "";
+    return '<button type="button" class="srow '+cls+'" data-fx="open" data-blk="'+r.b.id+'"><span class="si">'+(r.done ? ck : isNow ? pl : (i+1))+'</span><span class="st"><b>'+esc(r.name)+'</b><small>'+esc(isNow ? "Nu · "+r.sub : r.lock ? "Eerst inhalen" : r.sub)+'</small></span><span class="sm">'+esc(r.min)+'</span></button>'; }).join("") +
+    (now ? '<button type="button" class="btn sgo" data-fx="open" data-blk="'+now.b.id+'">'+(rows.some(r => r.done) ? "Verder met " : "Begin met ")+esc(now.name)+'</button>' : '<div class="check goal1"><b>Alles gedaan voor vandaag.</b> Mooi gespeeld.</div>');
+  if(focusId) setFocus(focusId, true); }
+function setFocus(id, keep){ const P = $("p-vandaag"), b = id && $(id);
+  document.querySelectorAll(".blocks > .blk.cur").forEach(x => x.classList.remove("cur"));
+  if(!b || b.hidden){ focusId = null; P.classList.remove("focus"); return; }
+  focusId = id; P.classList.add("focus"); b.classList.add("cur"); b.classList.remove("shut");
+  const {rows} = slInfo(), i = rows.findIndex(r => r.b===b), r = rows[i], nx = rows.slice(i+1).find(x => !x.done && !x.lock);
+  $("fStep").textContent = (i+1)+" van "+rows.length+" · "+r.name;
+  $("fBar").innerHTML = rows.map((x,j) => '<i class="'+(j===i ? "c" : x.done ? "d" : "")+'"></i>').join("");
+  $("fNext").querySelector("button").textContent = (r.done ? "" : "Klaar, ") + (nx ? "volgende: "+nx.name : "terug naar je setlist");
+  if(!keep) window.scrollTo(0,0); }
+document.addEventListener("click", e => { const t = e.target.closest("[data-fx]"); if(!t){ if(e.target.closest('[data-tab="vandaag"]') && focusId) setFocus(null); return; }
+  const f = t.dataset.fx;
+  if(f==="open"){ const b = $(t.dataset.blk); if(b && b.classList.contains("locked")){ const C = catchUpInfo(); toast("Eerst blok "+andJoin(C.need.map(x => DAYK.indexOf(x)+1))+". Of tik bovenaan op 'Toch alles openzetten'."); return; } setFocus(t.dataset.blk); }
+  else if(f==="back"){ setFocus(null); window.scrollTo(0,0); }
+  else if(f==="next"){ const b = $(focusId); if(!b) return; const dc = b.querySelector(".daychk"); if(dc && dc.getAttribute("aria-pressed")!=="true") dc.click();
+    const {rows} = slInfo(), i = rows.findIndex(r => r.b===b), nx = rows.slice(i+1).find(x => !x.done && !x.lock);
+    setFocus(nx ? nx.b.id : null); if(!nx) window.scrollTo(0,0); } });
 function render(){
   try{ if(!IS_J && !IS_B && !isDone("a0") && ["w1","w2","w3","w4","w5"].every(id => trDone(id))){ state.done["a0"] = {on:true, t:Date.now()}; save(); } }catch(e){ console.error(e); }
   try{ renderOefen(); }catch(e){ console.error(e); }
-  setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); }catch(e){ console.error(e); } }, 0);
+  setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); renderSetlist(); }catch(e){ console.error(e); } }, 0);
   try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
