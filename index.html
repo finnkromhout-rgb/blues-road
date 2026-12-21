@@ -1251,7 +1251,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 .rig .stg{fill:#ecebe7}.rig .stgf{fill:#dfddd7}.rig .stgl{fill:#fff;opacity:.35}
 @media (prefers-color-scheme: dark){ .rig .stg{fill:#1c1c1f}.rig .stgf{fill:#141416}.rig .stgl{fill:#e2a84b;opacity:.05} }
 .gimg{background:#f1f0ec!important;border:0!important}
-@media (prefers-color-scheme: dark){ .gimg{background:#ecebe6!important} }
+@media (prefers-color-scheme: dark){ .gimg{background:radial-gradient(circle at 50% 46%,#4a4a52,#1d1d20 72%)!important;border:1px solid #27272b!important} }
 .gcard.on .gimg{box-shadow:0 0 0 2px var(--accent)!important}
 .gi [stroke="#00000055"],.gi [stroke="#00000040"],.rig [stroke="#00000055"]{stroke:none}
 .avbtn{background:#e7e7e3}
@@ -1289,6 +1289,25 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 #p-vandaag.focus .fnext{display:block;position:sticky;bottom:0;z-index:11;padding:10px 0;background:linear-gradient(transparent,var(--bg) 35%)}
 @media (max-width:720px){#p-vandaag.focus .fnext{bottom:calc(64px + env(safe-area-inset-bottom))}}
 .fnext .btn{width:100%;justify-content:center;min-height:50px;font-size:1rem}
+/* Oefenkamer stap 2: één knoppenset, amber alleen voor "nu", blokkleur alleen als stip */
+:root{--yt:var(--ink)}
+.vid .p{background:var(--sunk)}.vid .p svg{fill:var(--ink)}.vid:hover{border-color:var(--muted)}
+#p-vandaag .blk{--c:var(--ink);--cs:var(--sunk)}
+.blk.c-ear{--dot:var(--c-ear)}.blk.c-iv{--dot:var(--c-iv)}.blk.c-fret{--dot:var(--c-fret)}.blk.c-tech{--dot:var(--c-tech)}
+#p-vandaag .blk .bh .bk{color:var(--muted);display:flex;align-items:center;gap:7px}
+#p-vandaag .blk .bh .bk::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--muted));flex:none}
+#p-vandaag details.tool>summary .ic{background:var(--sunk);color:var(--ink)}
+.btn.done{background:var(--good-soft);border-color:transparent;color:var(--good)}
+.chip.yt svg{fill:currentColor}
+/* stap 3: compacte kop en dagdoel */
+.stats{gap:10px;padding:3px 4px 3px 12px;border-radius:99px;background:var(--sunk);border:1px solid var(--line)}
+.stats .stat{background:none;border:0;padding:0}
+@media (max-width:720px){ .appbar .prog{display:none} }
+#weekBars,.goalcard .gopen{display:none}
+.goalcard .gmsg{font-size:1rem;line-height:1.35}
+.goalcard{grid-template-areas:"ring txt streak"}
+.coach .tip{border-left:1px solid var(--line)}
+@media (max-width:720px){ .appbar .wrap{flex-wrap:nowrap} .appbar .logo{white-space:nowrap} .stats{gap:8px;padding-left:10px} }
 </style>
 </head>
 <body>
@@ -1340,7 +1359,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
   <div class="wrap" role="tablist">
     <button type="button" role="tab" data-tab="vandaag" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>Vandaag</button>
     <button type="button" role="tab" data-tab="reis" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Reis</button>
-    <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Leaderboard</span><i class="tdot" id="samenDot" hidden></i></button>
+    <button type="button" role="tab" data-tab="samen" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6"/><path d="M12 13v4M8.5 20h7"/></svg><span class="tlong">Samen</span><i class="tdot" id="samenDot" hidden></i></button>
     <button type="button" role="tab" data-tab="setup" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="12" cy="14.5" r="3"/><path d="M6.5 6.5h.01M9.5 6.5h.01M12.5 6.5h.01"/></svg>Setup</button>
     <button type="button" role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
     <button type="button" role="tab" data-tab="jam" aria-selected="false" id="tabJam"><svg viewBox="0 0 24 24"><path d="M19.5 2.5l2 2-1.5 1.5-2-2z"/><path d="M18 4.5l-6.2 6.2"/><path d="M11.8 10.7c-1.1-1.1-3-1-4 .4l-.6.8c-.3.4-.8.6-1.3.6-1.5 0-2.9 1.1-3.2 2.6-.4 2 .6 4 2.4 5.2 1.8 1.2 4.2 1.2 5.6-.3.9-.9 1.1-2.1.9-3.2-.1-.5.1-1 .5-1.3l.8-.6c1.3-1 1.4-2.9.3-4z"/><circle cx="8.6" cy="15.4" r="1.3"/></svg>Jam</button>
@@ -1488,14 +1507,14 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 
 <!-- ===================== REIS ===================== -->
 <section id="p-samen" role="tabpanel" hidden>
-  <div class="pane-head"><h1>Leaderboard</h1><p>Wie oefent er deze week het meest? Stuur je maat een duwtje als hij achterloopt; twee per dag.</p></div>
-  <div id="samen"><div class="samen"><p class="muted small" style="margin:0">Leaderboard laden…</p></div></div>
+  <div class="pane-head"><h1>Samen</h1><p>Wie oefent het meest deze week? Twee duwtjes per dag.</p></div>
+  <div id="samen"><div class="samen"><p class="muted small" style="margin:0">Laden…</p></div></div>
 </section>
 
 <section id="p-reis" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Je reis</h1>
-    <p>Van je zolderkamer naar een uitverkocht stadion. Elke les brengt je een stap verder; rond je een sectie af, dan speel je je optreden en ga je door naar een groter podium.</p>
+    <p>Van je zolderkamer naar een uitverkocht stadion.</p>
     <button type="button" class="relink" data-tab="plan">Het hele jaarplan per week →</button>
   </div>
   <div id="journey"></div>
@@ -1514,7 +1533,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 <section id="p-setup" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Je setup</h1>
-    <p>Verdien plectrums met oefenen en koop gear voor je setup. Hoe verder je reis, hoe vetter de winkel.</p>
+    <p>Verdien plectrums met oefenen, koop er gear voor.</p>
   </div>
   <div class="rigcard">
     <div id="rigBox" class="rigbox"></div>
@@ -1532,7 +1551,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 <section id="p-plan" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Je jaarplan</h1>
-    <p>Eén plan in zes fases. Elke fase heeft een reeks lessen (blok 4 van je dag). Daarnaast oefen je elke dag kort je oor, intervallen en fretboard (blok 1 tot 3); per fase zie je wat dat dan is.</p>
+    <p>Zes fases, elk met een reeks lessen.</p>
   </div>
   <div class="legend"><span><i style="background:var(--c-ear)"></i>1 Oortraining</span><span><i style="background:var(--c-iv)"></i>2 Intervallen</span><span><i style="background:var(--c-fret)"></i>3 Fretboard &amp; theorie</span><span><i style="background:var(--c-tech)"></i>4 Lessen</span></div>
   <div id="planList"></div>
@@ -1541,14 +1560,14 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 <!-- ===================== OORTRAINING ===================== -->
 <section id="p-xp" role="tabpanel" hidden>
   <button type="button" class="backbtn" data-tab="vandaag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Vandaag</button>
-  <div class="pane-head"><h1>Je XP-agenda</h1><p>Elke dag van je jaar: hoeveel XP je haalde, of je je dagdoel haalde en waar je reeks brak. Tik op een dag voor meer.</p></div>
+  <div class="pane-head"><h1>Je XP-agenda</h1><p>Je hele jaar per dag. Tik op een dag voor meer.</p></div>
   <div id="xpCal"></div>
 </section>
 
 <section id="p-jam" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Jammen</h1>
-    <p>Improviseer over echte backing tracks. Kies een toonsoort, druk op play en speel met de toonladder die eronder op de hals staat.</p>
+    <p>Kies een toonsoort, druk op play en speel mee.</p>
   </div>
   <details class="card jamdet" id="toneCard" style="padding:14px"><summary><b>Mijn klank: versterker en gitaar</b> <span class="muted">· per nummer</span></summary><div data-tonebox></div></details>
   <details class="card jamdet" id="roadCard" style="padding:14px"><summary><b>Gewoon spelen: de akkoorden-routekaart</b> <span class="muted">· Andrew Clarke</span></summary>
@@ -1561,7 +1580,7 @@ svg.bo{width:40px;height:40px;box-shadow:none}
 <section id="p-oor" role="tabpanel" hidden>
   <div class="pane-head">
     <h1>Oortraining: alle lijsten</h1>
-    <p>Je oefent dit elke dag via Vandaag. Hier zie je de hele route en kun je zelf iets afvinken of terugzetten.</p>
+    <p>De hele route. Je oefent dit elke dag via Vandaag.</p>
   </div>
   <div class="two">
     <div class="card" style="grid-column:1/-1"><h2>Jouw sterke en zwakke punten</h2><p class="muted small" style="margin:0 0 8px">De coach houdt bij hoe het gaat en geeft op Vandaag gerichte tips.</p><div id="insights"></div></div>
@@ -3036,7 +3055,7 @@ function renderStats(){
   $("goalArc").style.strokeDasharray = C; $("goalArc").style.strokeDashoffset = C*(1-pct);
   $("goalRing").classList.toggle("full", td>=goalToday());
   $("goalXp").textContent = td; $("goalOf").textContent = "/ "+goalToday()+" XP";
-  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald en "+blocksToday()+" blokken gedaan. Alles wat je nu nog doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP vandaag: twee minuten akkoordwissels en je les. Speel 5 dagen per week, dan is je week binnen." : (st>0 ? "Oefen vandaag om je reeks van "+st+(st===1?" dag":" dagen")+" vast te houden." : "Verdien "+goalToday()+" XP vandaag. Je dagdoel groeit met je reeks: +2 XP per dag, tot 100.");
+  $("goalMsg").textContent = td>=goalToday() ? (blocksToday()>=DAY_FULL ? "Dagdoel gehaald. Alles wat je nu doet is bonus." : "XP-doel binnen! Voor een complete dag: "+blocksLeftTxt()+".") : td>0 ? "Nog "+(goalToday()-td)+" XP voor je dagdoel." : IS_J ? "Verdien 30 XP: je wissels en je les." : (st>0 ? "Hou je reeks van "+st+(st===1?" dag":" dagen")+" vast." : "Verdien "+goalToday()+" XP vandaag.");
   if(IS_J){ const dw = daysThisWeek(); $("streakN").textContent = Math.min(dw,7)+"/"+weekNeed(); $("streakL").textContent = "dagen deze week · "+st+(st===1?" week":" weken")+" op rij"; $("bigFlame").classList.toggle("on", dw>=weekNeed() || td>0); }
   else { $("streakN").textContent = st; $("streakL").textContent = st===1 ? "dag op rij" : "dagen op rij"; $("bigFlame").classList.toggle("on", td>0); }
   const days = []; for(let i=6;i>=0;i--){ const d = new Date(); d.setDate(d.getDate()-i); days.push(d); }
@@ -3859,7 +3878,7 @@ function coachTips(){
     if(tries >= 2) tips.push({p:8, ic:"ear", t:"'"+cur.song[0]+"' lukt nog niet ("+tries+" pogingen).", d:"Speel hem 3 keer af en zing mee voordat je zoekt. Zoek alleen de eerste 3 à 4 noten. Of start op de A-snaar in plaats van de G-snaar. Blijft hij lastig? Sla hem gerust over; je komt hem later weer tegen.", act:{l:"Sla deze melodie over", v:"skipmel:"+cur.id}}); }
   // 6. les duurt lang
   const ci = curIdx();
-  if(ci >= 0){ const s = ALL[ci], prev = ALL[ci-1], since = prev && state.done[prev.id] ? state.done[prev.id].t : parseDay(state.start).getTime(), days = Math.floor((Date.now()-since)/86400000);
+  if(ci >= 0){ const s = ALL[ci], prev = ALL[ci-1], st0 = parseDay(state.start).getTime() || Date.now(), pt = prev && state.done[prev.id] && +state.done[prev.id].t, since = pt > st0 ? pt : st0, days = Math.floor((Date.now()-since)/86400000);
     if(days > s.w*7 + 7) tips.push({p:6, ic:"tech", t:"Je zit al "+days+" dagen op '"+short(s.title)+"'.", d:"Heel normaal. Maak het kleiner: kies één onderdeel uit de lijst 'Volg in de video', speel het op half tempo, en vink de les pas af als dat ene stuk lekker loopt.", act:{l:"Open de les", v:"openstep:"+s.id}}); }
   // 7. blok overgeslagen
   const days = []; for(let i=1;i<=14;i++){ const d = new Date(); d.setDate(d.getDate()-i); days.push(dkey(d)); }
@@ -3916,7 +3935,7 @@ function boFace(ic){ return ic==="good" ? "knipoog" : "blij"; }
 function renderCoach(){
   const el = $("coach"); if(!el) return;
   const tips = (IS_J ? coachTipsJ() : IS_B ? [] : coachTips()).slice(0,2), hi = boHello(), e = tips[0] ? boFace(tips[0].ic) : hi.e;
-  el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map((t,i) => '<details class="tip c-'+t.ic+'"'+(i===0?' open':'')+'><summary><b>'+esc(t.t)+'</b></summary><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</details>').join("")+'</div>';
+  el.innerHTML = '<div class="coach bocoach"><div class="bohd">'+boSvg(e)+'<div class="bobub"><b>Bo <span class="muted small">· je coach</span></b><p>'+esc(hi.t)+'</p></div></div>'+tips.map((t,i) => '<details class="tip c-'+t.ic+'"><summary><b>'+esc(t.t)+'</b></summary><p>'+esc(t.d)+'</p>'+(t.act?'<button class="btn small" type="button" data-coach="'+esc(t.act.v)+'">'+esc(t.act.l)+'</button>':'')+'</details>').join("")+'</div>';
   renderInsights();
 }
 /* Bo-bericht na tikken op een melding */
@@ -6129,7 +6148,7 @@ function samenRow(p, rank, lead){
 }
 function renderSamen(){
   const el = $("samen"); if(!el || NEEDPICK) return;
-  if(!board){ el.innerHTML = boardErr==="offline" ? '<div class="samen"><div class="sh"><h2>Samen</h2></div><p class="muted small" style="margin:0">Het leaderboard laadt als je internet hebt.</p></div>' : '<div class="samen"><p class="muted small" style="margin:0">Leaderboard laden…</p></div>'; return; }
+  if(!board){ el.innerHTML = boardErr==="offline" ? '<div class="samen"><div class="sh"><h2>Samen</h2></div><p class="muted small" style="margin:0">Dit laadt als je internet hebt.</p></div>' : '<div class="samen"><p class="muted small" style="margin:0">Leaderboard laden…</p></div>'; return; }
   const ps = board.players.slice().sort((a,b) => ((b.stats||{}).week||0) - ((a.stats||{}).week||0));
   if(!ps.length){ el.innerHTML = ""; return; }
   const topW = (ps[0].stats||{}).week||0, tie = ps.length > 1 && ((ps[1].stats||{}).week||0) === topW;
