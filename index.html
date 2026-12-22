@@ -1465,6 +1465,11 @@ body{word-spacing:.04em}
 .tvc.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--accent-edge)}
 .tvhint,.tvcap{font-size:.8rem;color:var(--muted);margin:0}
 .tvcap{margin:2px 0 6px}
+.cols>div{min-width:0}
+.cols a.chip.yt{white-space:normal;max-width:100%;height:auto;line-height:1.3}
+.stepkop{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--ink)}
+.stepkop span,.vwarm>summary .ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1206;font:800 .9rem var(--body);flex:none}
+.vwarm.klaar>summary .ic{background:var(--good,#4caf7a);color:#fff}
 .tvsrc{font-size:.75rem;color:var(--muted);margin:-6px 0 10px}
 .tvstrip{display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap}
 .tvs{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;background:var(--surface);border:1px solid var(--line);transition:transform .12s,background-color .12s}
@@ -3005,11 +3010,10 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je het doeltempo al gehaald, of de pentatonische en de majeur-toonladder op 2 dagen met een tempo genoteerd? Rond de les dan af met de knop onderaan. Daarna staan er elke dag 3 oefeningen bovenaan dit blok als opwarmer: de pentatonische en de majeur-toonladder plus één wisselende. De spider walk loopt als zijspoor mee.</p>'+vwHtml()+'<div class="btnrow">'+'<button class="btn" type="button" data-finish="'+s.id+'">'+(ready ? 'Les afronden, volgende les' : 'Doel al gehaald? Door naar de volgende les')+'</button>'+'</div>';
       if(tq) tqRender(); return; }
     const vwarm = (IS_J || IS_B) ? '' : vwHtml();
-    $("tTech").innerHTML = tvHtml(s)+vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div>'+smartText(s.goal)+(s.reel ? '<p class="tvsrc">Theorie '+esc(s.reel)+' · volgorde uit de reel van Brandon D&#39;Eon en Lexi Rose</p>' : '')+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
-      extrasFold(s)+
-      '<div style="margin-top:12px">'+watchList(s)+'</div></div><div>'+keepList(s)+
+    $("tTech").innerHTML = vwarm+(vwarm ? '<p class="stepkop"><span>2</span> De les</p>' : '')+'<div class="cols"><div>'+smartText(s.goal)+(s.reel ? '<p class="tvsrc">Theorie '+esc(s.reel)+' · volgorde uit de reel van Brandon D&#39;Eon en Lexi Rose</p>' : '')+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : '')+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+keepList(s)+
+      '</div><div>'+chordsHtml(s)+
       (s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+
-      '<button class="btn" type="button" data-finish="'+s.id+'">Ik kan dit, volgende les</button>'+
+      watchList(s)+extrasFold(s)+hardHtml("les:"+s.id, "les")+'<button class="btn" type="button" data-finish="'+s.id+'">Ik kan dit, volgende les</button>'+
       (LST[ci+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(LST[ci+1].title))+(LST[ci+2]?', dan '+esc(short(LST[ci+2].title)):'')+'. <button type="button" class="linkbtn" data-goto="plan">Jaarplan</button></p>' : '')+
       '</div></div>';
   }
@@ -3571,7 +3575,7 @@ function extrasFold(s){ if(!s.ex || !s.ex.length) return ''; const isWeb = e => 
     (webs.length ? '<details class="fold"><summary>Om te lezen (websites, geen video) <span class="cnt">'+webs.length+'</span></summary><div class="extras">'+webs.map(e=>'<a class="vid mini web" href="'+e[0]+'" target="_blank" rel="noopener"><span class="p">'+DOC_ICO+'</span><span><b>'+esc(e[1])+'</b><small>'+esc(e[0].replace(/^https?:\/\/(www\.)?/,"").split("/")[0])+'</small></span></a>').join("")+'</div></details>' : ''); }
 const DOC_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>';
 function watchList(s){ if(!s.watch || !s.watch.length) return ""; return '<details class="fold"><summary>Volg in de video <span class="cnt">'+s.watch.length+' momenten</span></summary><ul class="watch">'+s.watch.map(w=>'<li><a href="'+tlink(w[2]||s.v[0],w[0])+'" target="_blank" rel="noopener" class="ts">'+w[0]+'</a><span>'+esc(w[1])+'</span></li>').join("")+'</ul></details>'; }
-function keepList(s){ return '<details class="fold" open><summary>Blijf herhalen <span class="cnt">'+s.keep.length+'</span></summary><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></details>'; }
+function keepList(s){ return '<details class="fold" open><summary>Dit oefen je <span class="cnt">'+s.keep.length+'</span></summary><ul class="todo">'+s.keep.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></details>'; }
 function laneIdx(items, wn){ const f = state.months/12; if(wn < Math.round((items[0].w[0]-1)*f)+1) return -1; for(let i=0;i<items.length;i++){ if(wn <= Math.round(items[i].w[1]*f)) return i; } return items.length-1; }
 const playSvg = PLAY;
 function vid(id, title, sub, cls){ return '<a class="vid '+(cls||'')+'" href="'+YT(id)+'" target="_blank" rel="noopener"><span class="p">'+playSvg+'</span><span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span></a>'; }
@@ -5632,7 +5636,7 @@ function vwHtml(){
   const T = TRAINERS.vingers, st = id => T.steps.find(x=>x.id===id), P = vwPlan(), cs = [st("w0"), st("w6")].concat(P.ids.map(st));
   const nm = x => x.t.replace(/^\d+\.\s*/,""), dt = x => x.tool && x.tool.type==="timer" ? timerDays(x).has(today()) : isDone("trp:"+x.id+":"+today()), doneToday = cs.filter(dt).length, first = cs.find(x=>!dt(x));
   const w0 = st("w0"), w0days = timerDays(w0).size, w0done = trDone("w0");
-  let h = '<details class="tool vwarm"'+(doneToday>=cs.length?'':' open')+'><summary><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Opwarmen voor '+VW_DN[new Date().getDay()]+' <small>· '+doneToday+' van '+cs.length+' gedaan · '+cs.map(nm).join(" + ")+'</small></span><span class="chev">▶</span></summary><div class="toolb">'+
+  let h = '<details class="tool vwarm'+(doneToday>=cs.length?' klaar':'')+'"><summary><span class="ic">'+(doneToday>=cs.length ? '✓' : '1')+'</span><span>'+(doneToday>=cs.length ? 'Opwarmen klaar' : 'Opwarmen')+' <small>· '+doneToday+' van '+cs.length+' · zo\'n 12 minuten · tik om te openen</small></span><span class="chev">▶</span></summary><div class="toolb">'+
     '<p class="hint" style="margin:0 0 8px"><b>Samen zo\'n 12 à 13 minuten.</b> Eerst 5 minuten spider walk (Lauren Bateman: '+(w0done?'je 60 dagen zijn gehaald, mooi':'dag '+w0days+' van 60')+'), dan 5 minuten minimale beweging (Justin), die meteen je majeur-toonladder is. '+esc(P.why)+' Speel ze van boven naar beneden; dan gaat de volgende open.</p>'+
     (doneToday>=cs.length ? '<div class="check goal1"><b>Opwarmen klaar voor vandaag.</b> Door naar je les.</div>' : '');
   cs.forEach((x,i) => { const done = dt(x), open = x===first;
