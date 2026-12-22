@@ -4665,7 +4665,7 @@ const TRAINERS = {
   {id:"h10", t:"10. Horen en vinden: alle intervallen", tool:{type:"quiz", nogtr:1, q:"ivhoor", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[6], need:8, days:2},
    do:["De app speelt twee noten. Alleen de eerste staat op de hals (R).","Herken het interval met je oor en tik de tweede noot aan.","Twijfel je? Druk op Nog eens, zing hem mee en speel hem na op je gitaar."],
    pass:"8 van 10 goed, op 2 verschillende dagen, waarvan minstens één keer zonder gitaar."},
-  {id:"h10s", t:"Snelheid: intervallen over de hele hals", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"]], tool:{type:"snel", kind:"iv", n:16, ms:2500, days:2},
+  {id:"h10s", t:"Snelheid: intervallen over de hele hals", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"],["https://learn.truefire.com/how-to-memorize-the-guitar-fretboard","","TrueFire: zeg de noot hardop terwijl je hem speelt, dat slijpt hem beter in"],["https://pubmed.ncbi.nlm.nih.gov/19966244/","","Karpicke & Roediger: een tweede keer ophalen houdt het langer vast (vandaar de extra check)"]], tool:{type:"snel", kind:"iv", n:16, ms:2500, days:2},
    do:["De grondtoon (R) staat steeds op een andere plek, over de hele hals. Tik zo snel mogelijk het interval omhoog aan, dicht bij de grondtoon (binnen 4 fretten). De klok loopt mee.","Zo leer je de vormen overal te zien, niet alleen vanaf de A-snaar. Let op de B-snaar: daar schuift de vorm 1 fret op.","Na elke ronde zie je per interval en per plek op de hals hoe snel je was. Rood = daar zit je nog te zoeken.","Daarna 'Focus op je trage plekken': alleen je 3 traagste intervallen."],
    pass:"Een ronde van 16 intervallen met gemiddeld 2,5 seconden of sneller en hooguit 1 fout, op 2 verschillende dagen."},
   {id:"h11", t:"11. Omlaag zoeken", tool:{type:"quiz", nogtr:1, q:"ivzie", set:[1,2,3,4,5,6,7,8,9,10,11,12], fresh:[], card:[3,4,5,7], dir:"both", need:9, days:2},
@@ -4703,7 +4703,7 @@ const TRAINERS = {
   {id:"f7", t:"B-snaar", ts:["7:31","Oefening 1"], cards:["spiek","octaaf"], spiekStr:4, drill:{kinds:["ladder"], s:4, goal:40, days:2}, tool:{type:"quiz", q:"zoek", strings:[4], need:9, days:2},
    do:["Op en neer met hardop zeggen: B C D E F G A B.","Hulp: shortcut 2 vanaf de D-snaar (3 omhoog, 2 snaren verder)."],
    pass:"De ladder op 40 bpm met hooguit 1 fout, en 9 van 10 in de quiz, op 2 verschillende dagen. Je kent nu alle snaren."},
-  {id:"f7s", t:"Snelheid: waar ben je nog traag?", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"]], tool:{type:"snel", kind:"noot", n:20, ms:2000, days:2},
+  {id:"f7s", t:"Snelheid: waar ben je nog traag?", kind:"Snelheid", src:[["https://apps.apple.com/app/id6745743460","","FretGenius: elke noot vinden binnen 2 seconden, heatmap van je zwakke plekken"],["https://learn.truefire.com/how-to-memorize-the-guitar-fretboard","","TrueFire: zeg de noot hardop terwijl je hem speelt, dat slijpt hem beter in"],["https://pubmed.ncbi.nlm.nih.gov/19966244/","","Karpicke & Roediger: een tweede keer ophalen houdt het langer vast (vandaar de extra check)"]], tool:{type:"snel", kind:"noot", n:20, ms:2000, days:2},
    do:["Je kent nu alle snaren. Nu gaat het om snelheid: de app wijst een plek op de hals aan, jij tikt zo snel mogelijk de noot. De klok loopt mee.","Na elke ronde zie je een kaart van de hals: groen is snel, oranje en rood is waar je nog moet nadenken.","Daarna 'Focus op je trage plekken': 12 vragen alleen over je rode noten. Doe die elke keer na een gewone ronde.","Doel van FretGenius: elke noot binnen 2 seconden."],
    pass:"Een ronde van 20 noten met gemiddeld 2 seconden of sneller en hooguit 1 fout, op 2 verschillende dagen."},
   {id:"f7t", t:"Het tweesnarensysteem: C majeur overal", kind:"Toonladder", src:[["pPeXYm89PLA","5:54","Daniel Seriff: het tweesnarensysteem"],["pPeXYm89PLA","3:08","Noten hebben ook nummers (1 t/m 7)"],["pPeXYm89PLA","9:07","Over de B-snaar: 1 fret opschuiven"]], tool:{type:"quiz", q:"twee", need:8, days:2},
@@ -5845,6 +5845,10 @@ function snAnswer(ok, extra){
   if(typeof srsTouch==="function" && !IS_J && !IS_B) srsTouch(sn.kind==="noot" ? "n:"+sn.pos : "i:"+sn.iv, ok);
   // fout: dezelfde vraag komt 3 vragen later terug, tot je hem goed hebt
   if(!ok){ const at = Math.min(sn.list.length, sn.i+3); sn.list.splice(at, 0, sn.list[sn.i]); sn.flags.splice(at, 0, 1); extra = (extra||"")+" Hij komt zo nog een keer."; }
+  // goed na een fout: nog één check verderop (tweede keer ophalen, Karpicke & Roediger)
+  else if(sn.flags[sn.i]===1){ const at = Math.min(sn.list.length, sn.i+6); sn.list.splice(at, 0, sn.list[sn.i]); sn.flags.splice(at, 0, 2); }
+  // laat de juiste noot horen, zodat klank, naam en plek samen blijven hangen (TrueFire)
+  if(ensureAudio()){ const [ps,pf] = sn.pos.split(",").map(Number); pluck(sn.kind==="noot" ? OPENM[ps]+pf : sn.tm, AC.currentTime+0.15, 0.35); }
   snSave(); sn.fb = {ok, t: ok ? (ms/1000).toFixed(1)+"s" : extra}; snDraw();
   setTimeout(() => { if(!sn) return; sn.i++; snNext(); }, ok ? 450 : 1400);
 }
@@ -5880,8 +5884,8 @@ function snPlayHtml(){
   const marks = {}, ms = sn.answered ? sn.last : 0;
   if(sn.kind==="noot") marks[sn.pos] = {c: sn.fb ? (sn.fb.ok ? "ok" : "bad") : "base", l: sn.fb ? sn.ans : "?"};
   else { marks[sn.pos] = {c:"base", l:"R"}; if(sn.fb){ (sn.fb.ok ? [sn.hit] : sn.near).forEach(p => marks[p] = {c:"ok", l:IVA[sn.iv]}); if(sn.badpos) marks[sn.badpos] = {c:"bad", l:"×"}; } }
-  const qt = sn.kind==="noot" ? "Welke noot is dit?" : "Tik de "+IVN[sn.iv].toLowerCase()+" omhoog aan ("+IVE[sn.iv]+").";
-  return '<p class="hint" style="margin:0">'+(sn.i+1)+' / '+sn.list.length+(sn.focus?' · focus':'')+(sn.flags && sn.flags[sn.i] ? ' · <b style="color:var(--accent)">nog een keer</b>' : '')+'</p><p class="snq">'+esc(qt)+'</p><div class="snt num" id="snT" style="color:'+(sn.answered ? (sn.fb.ok ? snCol(ms) : "var(--bad)") : snCol(0))+'">'+(sn.answered ? (sn.fb.ok ? (ms/1000).toFixed(1)+"s" : "fout") : "0.0s")+'</div>'+
+  const qt = sn.kind==="noot" ? "Welke noot is dit? Zeg hem hardop." : "Tik de "+IVN[sn.iv].toLowerCase()+" omhoog aan ("+IVE[sn.iv]+").";
+  return '<p class="hint" style="margin:0">'+(sn.i+1)+' / '+sn.list.length+(sn.focus?' · focus':'')+(sn.flags && sn.flags[sn.i] ? ' · <b style="color:var(--accent)">'+(sn.flags[sn.i]===2 ? 'nog één check' : 'nog een keer')+'</b>' : '')+'</p><p class="snq">'+esc(qt)+'</p><div class="snt num" id="snT" style="color:'+(sn.answered ? (sn.fb.ok ? snCol(ms) : "var(--bad)") : snCol(0))+'">'+(sn.answered ? (sn.fb.ok ? (ms/1000).toFixed(1)+"s" : "fout") : "0.0s")+'</div>'+
     '<div class="fbwrap">'+fbSvg([0,1,2,3,4,5], marks, {ro: sn.kind==="noot" || sn.answered})+'</div>'+
     (sn.kind==="noot" ? '<div class="iqa snopts">'+NATS.map(o => '<button type="button" data-sna="'+o+'"'+(sn.answered?' disabled':'')+'>'+o+'</button>').join("")+'</div>' : '')+
     (sn.fb && !sn.fb.ok ? '<p class="hint" style="margin:6px 0 0;color:var(--bad)">'+esc(sn.fb.t)+'</p>' : '')+
