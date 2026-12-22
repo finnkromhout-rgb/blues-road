@@ -1537,6 +1537,19 @@ body{word-spacing:.04em}
 .hfg .str{display:block;width:100%;height:2px;background:#93A9C0;opacity:.6;border-radius:2px}
 .hfg small{font-size:.72rem;color:var(--muted)}
 .tvcue{font-size:.9rem;font-weight:600;margin:0 0 10px;min-height:2.4em}
+
+/* vibrato-lab */
+.vbg{width:100%;height:auto;display:block;margin:0 0 8px;background:var(--surface);border-radius:14px;border:1px solid var(--line)}
+.vb0{stroke:#5299A3;stroke-width:1.5;stroke-dasharray:4 4}.vbt{stroke:#F0B544;stroke-width:1;stroke-dasharray:2 4;opacity:.7}
+.vbl{font:600 9px var(--body);fill:var(--muted)}
+.vbtg{fill:none;stroke:#8DB7E0;stroke-width:2.5;stroke-linecap:round}
+.vbme{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(217,155,38,.6))}
+.vbcur{stroke:var(--accent);stroke-width:2}
+.vbres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.vbres .tvhint{grid-column:1/-1}
+.vbnum{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.vbnum b{display:block;font-size:1.15rem}.vbnum small{display:block;font-size:.66rem;color:var(--muted);line-height:1.2}
+.vbnum.ok{border-color:#5299A3}.vbnum.ok b{color:#7fc0c8}.vbnum.no{border-color:#F07867}.vbnum.no b{color:#F07867}
 </style>
 </head>
 <body>
@@ -2649,6 +2662,11 @@ const ELEC = [
   watch:[["0:18","Vibrato met je hele arm"],["1:48","Wijsvinger op fret 8 van de B-snaar"],["1:50","Duwen en trekken met je hele arm"],["5:01","Naar beneden trekken voelt onhandiger; laat je armgewicht het werk doen"],["7:07","Justin: had ik maar 15 jaar eerder begonnen"]],
   keep:["Wijsvinger op fret 8 van de B-snaar: duw en trek met je hele arm, niet met je vinger (1:50).","Probeer het op verschillende plekken van de hals: het voelt overal anders.","Laat het gewicht van je arm helpen, als een bicep curl (5:01)."],
   done:"Je geeft een lange noot over een backing track een rustige, gelijkmatige vibrato met je hele arm."},
+ {id:"x10", w:2, title:"Vibrato die klinkt: zo oefen je hem", viz:{type:"vib"}, goal:"Vibrato heeft twee knoppen: breedte en snelheid. En hij komt altijd terug op de grondnoot. Begin overdreven en langzaam op de tik, maak hem daarna smaller: dan wordt hij vanzelf sneller.",
+  v:["__lTYlYlaCI","Mastering Vibrato for Blues Lead Guitar (JustinGuitar, 21 min)"], v2:["byuJQdMtkX0","Fix Your VIBRATO Quick! (The Art of Guitar, 6 min)"], ex:[["WNWqobkgdBA","Vibrato: de handbeweging (JustinGuitar TE-103, 9 min)"]],
+  watch:[["0:40","Pols-vibrato: dezelfde beweging als een bend"],["4:40","Eerst omlaag trekken, dat is makkelijker"],["5:20","Ringvinger op fret 7 van de G-snaar, middelvinger erachter"],["5:40","Trek, ontspan, laat hem terugkomen op de grondnoot"],["8:00","Breedte: minder dan een halve toon, een halve, een hele"],["9:40","De twee knoppen: breedte en snelheid"],["10:40","Vibrato met je wijsvinger"],["14:00","Zo oefen je: eerst één noot, dan in je licks"],["15:20","Dempen: geen snaren die meeklinken"],["18:40","Kopieer de vibrato van je helden"]],
+  keep:["Eerste dagen: overdreven breed en langzaam, één golf per tik op 90 bpm (Art of Guitar 2:00)","Elke golf zakt terug tot de grondnoot, niet eronder (2:00)","Daarna zonder tik: halve toon, dan kwart toon. Hij wordt vanzelf sneller (3:30)","Dan in je licks en in Gravity (Justin 14:00)"],
+  done:"Met ring en pink een gelijkmatige vibrato van een halve toon die steeds terugkomt op de grondnoot, en hem in een lick gebruiken."},
  {id:"x9", w:2, title:"De Mayer-sound: handen, versterker en overdrive", amp:true, goal:"Mayers klank zit voor een groot deel in zijn handen, en voor een deel in een simpele opzet: een heel schone versterker met een beetje overdrive ervoor. Hij speelt veel van zijn elektrische partijen met zijn vingers, net als jij. Deze les zet alles op een rij, met bronnen; daarna gebruik je het in elke solo.",
   v:["YG0DItQZArw","Blackstar: zo stel je Mayer-klanken in (Slow Dancing, Belief, Gravity en overdrive)"],
   ex:[["https://www.guitarworld.com/news/john-mayer-reveals-two-simple-tips-that-will-change-your-blues-guitar-solos-forever","Guitar World: Mayers eigen twee tips voor bluessolo's (Instagram-live, vanaf 31:21)"],["https://www.guitarworld.com/lessons/john-mayer-lyrical-solos","Guitar World: Mayers lyrische solo's, met klankadvies"],["https://www.musicradar.com/news/john-mayer-guitar-lesson","MusicRadar: 5 dingen die je van Mayers spel kunt leren"],["https://www.guitarplayer.com/news/watch-john-mayer-nail-gravity-with-a-youth-band-and-an-epiphone-les-paul","Guitar Player: Mayer speelt Gravity op een goedkope Epiphone en klinkt nog steeds als zichzelf"]],
@@ -2965,7 +2983,7 @@ function renderToday(S, ci, wn, total){
    en akkoordreeks. Alles klinkt via pluck(); tik op een noot om hem te horen. */
 const TV = {};           // staat per les
 let tvTimers = [];
-function tvStopAll(){ tvTimers.forEach(clearTimeout); tvTimers = []; Object.values(TV).forEach(x => x.run = 0); document.querySelectorAll(".tv .on").forEach(e => e.classList.remove("on")); document.querySelectorAll("[data-tva=play].busy").forEach(b => { b.classList.remove("busy"); b.textContent = b.dataset.lbl || "Speel"; }); }
+function tvStopAll(){ tvTimers.forEach(clearTimeout); tvTimers = []; Object.values(TV).forEach(x => { x.run = 0; if(x.mode) vibStop(x); }); document.querySelectorAll(".tv .on").forEach(e => e.classList.remove("on")); document.querySelectorAll("[data-tva=play].busy").forEach(b => { b.classList.remove("busy"); b.textContent = b.dataset.lbl || "Speel"; }); }
 const LET = ["C","D","E","F","G","A","B"], LPC = [0,2,4,5,7,9,11];
 const DEG = {1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14,11:17,13:21};
 function degSemi(d){ const m = String(d).match(/^(bb|b|#)?(\d+)$/); const acc = m[1]==="b" ? -1 : m[1]==="bb" ? -2 : m[1]==="#" ? 1 : 0; return DEG[+m[2]] + acc; }
@@ -3091,12 +3109,65 @@ function tvHand(s, st){
 function tvHandPlay(s, st){ if(!ensureAudio()) return; const step = [1.6,1.1,0.75][st.sp||0]; st.run = 1; let i = 0;
   const tick = () => { if(!st.run) return; st.hi = i % HAND_SEQ.length; const [str,f] = HAND_SEQ[st.hi]; pluck(TVOPEN[str]+f, AC.currentTime+0.02, 0.5); const box = document.querySelector('[data-tv="'+s.id+'"]'); if(!box){ st.run = 0; return; } box.innerHTML = tvHand(s, st); i++; tvTimers.push(setTimeout(tick, step*1000)); };
   tick(); }
-function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1, sp:0, hi:null, run:0, bad:0}); }
-function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="hand" ? tvHand(s, st) : t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
+/* vibrato-lab (elektrisch pad, les x10)
+   Breedte en snelheid als de twee knoppen, altijd terug naar de grondnoot (JustinGuitar __lTYlYlaCI 5:40, 8:00-9:40);
+   eerst overdreven en langzaam op 90 bpm, daarna smaller en vanzelf sneller (The Art of Guitar byuJQdMtkX0 2:00, 3:30).
+   "Meet mij" luistert via de microfoon en tekent je echte toonhoogte. */
+const VIBW = [["¼ toon",50],["½ toon",100],["Hele toon",200]];
+const VIBF = [["Ring · G-snaar fret 7","Ring op fret 7 van de G-snaar, middelvinger erachter (Justin 5:20)"],["Pink · B-snaar fret 8","Pink op fret 8 van de B-snaar, de andere vingers erachter (Art of Guitar 1:30)"],["Wijs · pols draait","Wijsvinger vast als scharnier, je hand draait (Justin 10:40)"]];
+function vibGraph(st){
+  const W = 320, H = 130, top = 12, bot = H-18, maxC = 230, y = c => bot - Math.max(0, Math.min(maxC, c))/maxC*(bot-top);
+  const tw = VIBW[st.w][1];
+  let g = '<line x1="0" y1="'+y(0)+'" x2="'+W+'" y2="'+y(0)+'" class="vb0"/><text x="4" y="'+(y(0)+12)+'" class="vbl">grondnoot</text>'+
+    '<line x1="0" y1="'+y(tw)+'" x2="'+W+'" y2="'+y(tw)+'" class="vbt"/><text x="4" y="'+(y(tw)-4)+'" class="vbl">doel: '+VIBW[st.w][0]+'</text>';
+  if(st.mode==="me" && st.pts && st.pts.length > 1){ const t1 = st.pts[st.pts.length-1][0], base = st.base||0;
+    g += '<polyline class="vbme" points="'+st.pts.filter(p => t1 - p[0] < 4000).map(p => (W - (t1 - p[0])/4000*W).toFixed(1)+','+y(p[1]-base).toFixed(1)).join(" ")+'"/>'; }
+  else { const rate = st.tick ? 1.5 : [1.5, 3.5, 5.5][st.w], pts = []; for(let x=0;x<=W;x+=3){ const t = x/W*3; pts.push(x+','+y(tw*(1-Math.cos(2*Math.PI*rate*t))/2).toFixed(1)); }
+    g += '<polyline class="vbtg" points="'+pts.join(" ")+'"/>'+(st.cur!=null ? '<line x1="'+st.cur+'" y1="'+top+'" x2="'+st.cur+'" y2="'+bot+'" class="vbcur"/>' : ''); }
+  return '<svg class="vbg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Toonhoogte van de vibrato">'+g+'</svg>';
+}
+function tvVib(s, st){
+  const res = st.res;
+  return '<div class="tvrow tvopts">'+VIBF.map((f,i) => '<button type="button" class="tvc'+(st.f===i?" sel":"")+'" data-tva="vf" data-v="'+i+'">'+esc(f[0])+'</button>').join("")+'</div>'+
+    '<p class="tvcue">'+esc(VIBF[st.f][1])+'</p>'+
+    '<div class="tvrow tvopts">'+VIBW.map((w,i) => '<button type="button" class="tvc'+(st.w===i?" sel":"")+'" data-tva="vw" data-v="'+i+'">'+w[0]+'</button>').join("")+'<span class="tvsp"></span><button type="button" class="tvc'+(st.tick?" sel":"")+'" data-tva="vt">Op de tik · 90</button></div>'+
+    '<div data-vbg>'+vibGraph(st)+'</div>'+
+    (st.mode==="me" ? '<div class="vbres" data-vbres>'+vibRes(st)+'</div>' : '<div class="tvlegend"><span class="kI">omhoog trekken</span><span class="kV">loslaten tot de grondnoot</span></div>')+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="vdemo">'+(st.mode==="demo"?"Stop":"Zo klinkt het")+'</button><button type="button" class="btn small ghost" data-tva="vme">'+(st.mode==="me"?"Stop meten":"Meet mij")+'</button></div>'+
+    (st.err ? '<p class="hint">'+esc(st.err)+'</p>' : '');
+}
+function vibRes(st){ const r = st.res; if(!r) return '<p class="tvhint">Speel een lange noot met vibrato. De lijn is jouw toonhoogte.</p>';
+  const wLab = r.w < 60 ? "kleiner dan een halve toon" : r.w < 140 ? "ongeveer een halve toon" : "ongeveer een hele toon";
+  return '<div class="vbnum"><b>'+r.w+'</b><small>cent breed<br>'+wLab+'</small></div><div class="vbnum"><b>'+r.hz.toFixed(1)+'</b><small>keer per seconde</small></div><div class="vbnum '+(r.back>=0.8?"ok":"no")+'"><b>'+Math.round(r.back*100)+'%</b><small>terug op de grondnoot</small></div><div class="vbnum '+(r.even?"ok":"no")+'"><b>'+(r.even?"Ja":"Nee")+'</b><small>gelijkmatig</small></div>'; }
+function vibAnalyse(st){ const pts = st.pts.filter(p => st.pts[st.pts.length-1][0] - p[0] < 4000); if(pts.length < 25) return null;
+  const c = pts.map(p => p[1]).sort((a,b)=>a-b), base = c[Math.floor(c.length*0.03)], peak = c[Math.floor(c.length*0.97)]; st.base = base; const w = Math.round(peak - base); if(w < 15) return {w, hz:0, back:0, even:false};
+  const mid = base + w/2; const ups = []; for(let i=1;i<pts.length;i++) if(pts[i-1][1] < mid && pts[i][1] >= mid) ups.push(pts[i][0]);
+  const per = ups.slice(1).map((t,i) => t - ups[i]), hz = per.length ? 1000/(per.reduce((a,b)=>a+b,0)/per.length) : 0;
+  let cyc = 0, okc = 0; for(let i=1;i<ups.length;i++){ const seg = pts.filter(p => p[0] >= ups[i-1] && p[0] < ups[i]).map(p => p[1]); if(seg.length){ cyc++; if(Math.min(...seg) - base < Math.max(20, w*0.2)) okc++; } }
+  const m = per.length ? per.reduce((a,b)=>a+b,0)/per.length : 0, sd = per.length > 1 ? Math.sqrt(per.reduce((a,b)=>a+(b-m)*(b-m),0)/per.length) : 0;
+  return {w, hz, back: cyc ? okc/cyc : 0, even: per.length >= 2 && sd/m < 0.25}; }
+function vibStop(st){ st.mode = null; st.cur = null; clearInterval(st.iv); clearInterval(st.mt); if(st.osc){ try{ st.osc.stop(); }catch(e){} st.osc = null; } if(st.sub){ MIC.subs.delete(st.sub); st.sub = null; micStop(); } }
+function vibDemo(s, st, box){ if(!ensureAudio()) return; st.mode = "demo"; const tw = VIBW[st.w][1], rate = st.tick ? 1.5 : [1.5,3.5,5.5][st.w], f0 = 293.66, t0 = AC.currentTime + 0.05, dur = 6;
+  const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = "sawtooth"; lp.type = "lowpass"; lp.frequency.value = 1800; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.09, t0+0.02); g.gain.exponentialRampToValueAtTime(0.03, t0+dur-0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  for(let i=0;i<=dur*60;i++){ const t = i/60; o.frequency.setValueAtTime(f0*Math.pow(2, tw*(1-Math.cos(2*Math.PI*rate*t))/2/1200), t0+t); }
+  o.connect(lp).connect(g).connect(AC.destination); o.start(t0); o.stop(t0+dur+0.05); st.osc = o;
+  if(st.tick) for(let b=0; b<dur*1.5; b++) tone(b%4===0 ? 1568 : 1175, t0 + b/1.5, 0.05, 0.05, "triangle");
+  const start = performance.now(); st.iv = setInterval(() => { const t = (performance.now()-start)/1000; if(t > dur){ vibStop(st); box.innerHTML = tvVib(s, st); return; } st.cur = (t % 3)/3*320; const gEl = box.querySelector("[data-vbg]"); if(gEl) gEl.innerHTML = vibGraph(st); }, 50);
+  box.innerHTML = tvVib(s, st); }
+async function vibMe(s, st, box){ st.err = ""; const ok = await micStart(); if(!ok){ st.err = MIC.err || "De microfoon starten lukte niet."; box.innerHTML = tvVib(s, st); return; }
+  st.mode = "me"; st.pts = []; st.res = null; st.base = 0;
+  st.sub = (note, rms, r) => { if(!r || !r.f || rms < 0.003) return; const now = performance.now(), m = 1200*Math.log2(r.f/440); const last = st.pts[st.pts.length-1]; if(last && Math.abs(m - last[1]) > 400) st.pts = []; st.pts.push([now, m]); if(st.pts.length > 200) st.pts.shift(); };
+  MIC.subs.add(st.sub);
+  if(st.tick) st.mt = setInterval(() => { if(AC) tone(1175, AC.currentTime+0.01, 0.05, 0.05, "triangle"); }, 667);
+  st.iv = setInterval(() => { if(st.mode!=="me") return; st.res = vibAnalyse(st) || st.res; const gEl = box.querySelector("[data-vbg]"), rEl = box.querySelector("[data-vbres]"); if(gEl) gEl.innerHTML = vibGraph(st); if(rEl) rEl.innerHTML = vibRes(st); }, 120);
+  box.innerHTML = tvVib(s, st); }
+function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1, sp:0, hi:null, run:0, bad:0, f:0, w:2, tick:1, mode:null}); }
+function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="vib" ? tvVib(s, st) : t==="hand" ? tvHand(s, st) : t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
 function tvHtml(s){ return s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : ''; }
-function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id) || Object.values(TRAINERS).flatMap(t => t.steps).find(x => x.id===id); }
+function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id) || Object.values(TRAINERS).flatMap(t => t.steps).find(x => x.id===id) || ELEC.find(x => x.id===id); }
 document.addEventListener("click", e => { const a = e.target.closest("[data-tva]"); if(!a) return; const box = a.closest("[data-tv]"); if(!box) return; const s = tvLookup(box.dataset.tv); if(!s || !s.viz) return; const st = tvState(s), k = a.dataset.tva, v = a.dataset.v;
   if(k==="note"){ ensureAudio() && pluck(+a.dataset.m, AC.currentTime+0.02, 0.5); a.classList.add("on"); setTimeout(()=>a.classList.remove("on"), 450); return; }
+  if(s.viz.type==="vib"){ const was = st.mode; vibStop(st); if(k==="vf") st.f = +v; if(k==="vw") st.w = +v; if(k==="vt") st.tick = st.tick ? 0 : 1; if(k==="vdemo" && was!=="demo") return vibDemo(s, st, box); if(k==="vme" && was!=="me") return vibMe(s, st, box); box.innerHTML = tvInner(s); return; }
   if(s.viz.type==="hand" && (k==="play" || k==="opt" || k==="bad")){ const was = st.run; st.run = 0; tvStopAll(); if(k==="opt") st.sp = +v; if(k==="bad") st.bad = st.bad ? 0 : 1; if(k==="play" && !was) return tvHandPlay(s, st); if(k==="play") st.hi = null; box.innerHTML = tvHand(s, st); if(was && k!=="play") tvHandPlay(s, st); return; }
   if(k==="play"){ const busy = a.classList.contains("busy"); tvStopAll(); if(busy) return; a.classList.add("busy"); a.textContent = "Stop"; const t = s.viz.type; (t==="scale" ? tvScalePlay : t==="circle" ? tvCirclePlay : t==="chord" ? (x,y) => tvPlay([tvChordMidis(y)], 1.2, i => { if(i<0) tvDone(x); }) : t==="prog" ? tvProgPlay : tvRhythmPlay)(s, st); return; }
   if(k==="arp"){ tvStopAll(); const ms = tvChordMidis(st); tvPlay(ms, 0.38, i => box.querySelectorAll(".tvchord .tvn").forEach((n,j,all) => n.classList.toggle("on", i>=0 && all.length-1-j===i))); return; }
@@ -4891,7 +4962,7 @@ async function micStart(){
       MIC.cur = note; MIC.gap = 0; MIC.pend = false; note.ev = MIC.ev; note.evAt = MIC.evAt;
       if(window.__micdbg && note.evAt===ts) console.log('ev', MIC.ev, TUNE_NM[note.pc]+(Math.floor(note.midi/12)-1), Math.round(ts));
     } else { MIC.gap++; if(MIC.gap >= 4) MIC.cur = null; }
-    MIC.subs.forEach(fn => { try{ fn(note, r.rms); }catch(e){} });
+    MIC.subs.forEach(fn => { try{ fn(note, r.rms, r); }catch(e){} });
   };
   MIC.raf = requestAnimationFrame(loop);
   return true;
