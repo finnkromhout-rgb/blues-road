@@ -1572,6 +1572,9 @@ body.iqopen{overflow:hidden}
 #iqDet.iqres #iqQuit{flex:1;order:5;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)}
 #iqDet.iqres .btnrow{order:5;margin-top:12px}
 #iqDet.iqres .score{order:1}
+.snretry{margin:8px 0 0;display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer;font-weight:600}
+.snretry[aria-pressed="true"]{background:var(--teal);color:#fff}
+.snretry svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:3}
 </style>
 </head>
 <body>
@@ -5811,6 +5814,7 @@ const snSave = () => { try{ localStorage.setItem(SNK, JSON.stringify(SPD)); }cat
 const SN_POS = []; for(let s=0;s<6;s++) for(let f=0;f<=12;f++) if(isNatPc(pcOf(s,f))) SN_POS.push(s+","+f);
 const SN_IV = [1,2,3,4,5,6,7,8,9,10,11,12];
 let sn = null, snTick = 0;
+let SN_RETRY = true; try{ SN_RETRY = localStorage.getItem("bluesroad.snretry")!=="0"; }catch(e){}
 const snCol = ms => ms<=1000 ? "#2e9a5a" : ms<=1600 ? "#8fb339" : ms<=2200 ? "#e0a434" : ms<=3200 ? "#e8743a" : "#d9433f";
 const snSc = d => d ? d.t + (d.w||0)*700 : 0;
 function snUpd(map, k, ms, ok){ const d = map[k]; if(ok) map[k] = d ? {n:d.n+1, t:Math.round(d.t*0.6+ms*0.4), w:Math.max(0,(d.w||0)-0.5)} : {n:1, t:ms, w:0}; else map[k] = d ? {n:d.n+1, t:Math.max(d.t, 3000), w:(d.w||0)+1} : {n:1, t:3500, w:1}; }
@@ -5826,7 +5830,7 @@ function snStart(step, mode){
   } else {
     const ivs = focus ? snWeak("iv", 3).map(k => +k.slice(2)) : SN_IV; while(list.length<n) list = list.concat(snShuffle(ivs.slice())); list = list.slice(0,n);
   }
-  sn = {step:step.id, kind, focus, list, i:0, times:[], wrong:0}; snNext();
+  sn = {step:step.id, kind, focus, list, flags:list.map(()=>0), retry: focus && SN_RETRY, i:0, times:[], wrong:0}; snNext();
 }
 function snNext(){
   if(!sn) return; if(sn.i >= sn.list.length){ snEnd(); return; }
@@ -5843,6 +5847,8 @@ function snAnswer(ok, extra){
   if(ok) sn.times.push(ms); else sn.wrong++;
   if(sn.kind==="noot") snUpd(SPD.noot, sn.pos, ms, ok); else { snUpd(SPD.iv, "i:"+sn.iv, ms, ok); snUpd(SPD.iv, "r:"+sn.pos, ms, ok); }
   if(typeof srsTouch==="function" && !IS_J && !IS_B) srsTouch(sn.kind==="noot" ? "n:"+sn.pos : "i:"+sn.iv, ok);
+  // fout bij je trage plekken: dezelfde vraag komt 3 vragen later terug, tot je hem goed hebt
+  if(!ok && sn.retry){ const at = Math.min(sn.list.length, sn.i+3); sn.list.splice(at, 0, sn.list[sn.i]); sn.flags.splice(at, 0, 1); extra = (extra||"")+" Hij komt zo nog een keer."; }
   snSave(); sn.fb = {ok, t: ok ? (ms/1000).toFixed(1)+"s" : extra}; snDraw();
   setTimeout(() => { if(!sn) return; sn.i++; snNext(); }, ok ? 450 : 1400);
 }
@@ -5870,7 +5876,7 @@ function snHtml(step){
   if(sn && sn.step===step.id) return h + snPlayHtml() + '</div>';
   h += (snLast[step.id]||'');
   h += seen ? '<p class="lbl" style="margin:0 0 6px">Jouw kaart: waar ben je traag?</p>'+snMapHtml(kind) : '<p class="hint" style="margin:0 0 8px">Na je eerste ronde zie je hier een kaart van de hals: groen is snel, rood is waar je nog traag bent.</p>';
-  h += '<div class="btnrow"><button class="btn small" type="button" data-snstart="'+step.id+':all">▶ '+(kind==="noot" ? 'Hele hals ('+q.n+' noten)' : 'Alle intervallen ('+q.n+')')+'</button>'+(canFocus ? '<button class="btn small ghost" type="button" data-snstart="'+step.id+':focus">Focus op je trage plekken (12)</button>' : '')+'</div>';
+  h += '<div class="btnrow"><button class="btn small" type="button" data-snstart="'+step.id+':all">▶ '+(kind==="noot" ? 'Hele hals ('+q.n+' noten)' : 'Alle intervallen ('+q.n+')')+'</button>'+(canFocus ? '<button class="btn small ghost" type="button" data-snstart="'+step.id+':focus">Focus op je trage plekken (12)</button>' : '')+'</div>'+(canFocus ? '<button type="button" class="chip snretry" data-snretry aria-pressed="'+SN_RETRY+'">'+(SN_RETRY ? CHECK+' ' : '')+'Fout? Dan krijg je hem nog een keer, tot hij goed is</button>' : '');
   if(canFocus){ const w = snWeak(kind, kind==="noot" ? 6 : 3); h += '<p class="hint" style="margin:6px 0 0">Focus van vandaag: '+esc(w.map(k => kind==="noot" ? (()=>{ const [s,f] = k.split(",").map(Number); return noteOf(s,f)+" ("+STRN[s]+", fret "+f+")"; })() : IVN[+k.slice(2)].toLowerCase()).join(", "))+'.</p>'; }
   return h + '</div>';
 }
@@ -5879,7 +5885,7 @@ function snPlayHtml(){
   if(sn.kind==="noot") marks[sn.pos] = {c: sn.fb ? (sn.fb.ok ? "ok" : "bad") : "base", l: sn.fb ? sn.ans : "?"};
   else { marks[sn.pos] = {c:"base", l:"R"}; if(sn.fb){ (sn.fb.ok ? [sn.hit] : sn.near).forEach(p => marks[p] = {c:"ok", l:IVA[sn.iv]}); if(sn.badpos) marks[sn.badpos] = {c:"bad", l:"×"}; } }
   const qt = sn.kind==="noot" ? "Welke noot is dit?" : "Tik de "+IVN[sn.iv].toLowerCase()+" omhoog aan ("+IVE[sn.iv]+").";
-  return '<p class="hint" style="margin:0">'+(sn.i+1)+' / '+sn.list.length+(sn.focus?' · focus':'')+'</p><p class="snq">'+esc(qt)+'</p><div class="snt num" id="snT" style="color:'+(sn.answered ? (sn.fb.ok ? snCol(ms) : "var(--bad)") : snCol(0))+'">'+(sn.answered ? (sn.fb.ok ? (ms/1000).toFixed(1)+"s" : "fout") : "0.0s")+'</div>'+
+  return '<p class="hint" style="margin:0">'+(sn.i+1)+' / '+sn.list.length+(sn.focus?' · focus':'')+(sn.flags && sn.flags[sn.i] ? ' · <b style="color:var(--accent)">nog een keer</b>' : '')+'</p><p class="snq">'+esc(qt)+'</p><div class="snt num" id="snT" style="color:'+(sn.answered ? (sn.fb.ok ? snCol(ms) : "var(--bad)") : snCol(0))+'">'+(sn.answered ? (sn.fb.ok ? (ms/1000).toFixed(1)+"s" : "fout") : "0.0s")+'</div>'+
     '<div class="fbwrap">'+fbSvg([0,1,2,3,4,5], marks, {ro: sn.kind==="noot" || sn.answered})+'</div>'+
     (sn.kind==="noot" ? '<div class="iqa snopts">'+NATS.map(o => '<button type="button" data-sna="'+o+'"'+(sn.answered?' disabled':'')+'>'+o+'</button>').join("")+'</div>' : '')+
     (sn.fb && !sn.fb.ok ? '<p class="hint" style="margin:6px 0 0;color:var(--bad)">'+esc(sn.fb.t)+'</p>' : '')+
@@ -5888,6 +5894,7 @@ function snPlayHtml(){
 function snDraw(){ if(!sn) return; const el = $("snBox-"+sn.step); if(el) el.innerHTML = snPlayHtml(); }
 document.addEventListener("click", e => {
   const st = e.target.closest("[data-snstart]"); if(st){ const [id, mode] = st.dataset.snstart.split(":"); snStart(findTr(id), mode); sfx("tap"); return; }
+  const rt = e.target.closest("[data-snretry]"); if(rt){ SN_RETRY = !SN_RETRY; try{ localStorage.setItem("bluesroad.snretry", SN_RETRY ? "1" : "0"); }catch(e2){} const box = rt.closest(".sn"); const id = box && box.id.replace("snBox-",""); if(id) box.outerHTML = snHtml(findTr(id)); return; }
   if(e.target.closest("[data-snstop]")){ const id = sn && sn.step; sn = null; clearInterval(snTick); const el = id && $("snBox-"+id); if(el) el.outerHTML = snHtml(findTr(id)); return; }
   if(!sn || sn.answered) return;
   const a = e.target.closest("[data-sna]"); if(a && sn.kind==="noot"){ const ok = a.dataset.sna===sn.ans; snAnswer(ok, "Het is een "+sn.ans+"."); return; }
