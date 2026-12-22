@@ -1550,6 +1550,28 @@ body{word-spacing:.04em}
 .vbnum{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
 .vbnum b{display:block;font-size:1.15rem}.vbnum small{display:block;font-size:.66rem;color:var(--muted);line-height:1.2}
 .vbnum.ok{border-color:#5299A3}.vbnum.ok b{color:#7fc0c8}.vbnum.no{border-color:#F07867}.vbnum.no b{color:#F07867}
+
+/* interval-quiz in één beeld */
+#iqQuit{display:none}
+#iqDet.iqrun{position:fixed;inset:0;z-index:90;margin:0;border:0;border-radius:0;background:radial-gradient(120% 60% at 50% -10%,#1D3557 0%,#0A1628 60%) fixed,#0A1628;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+#iqDet.iqrun > summary,#iqDet.iqrun .toolb > .hint,#iqDet.iqrun #iqLv,#iqDet.iqrun #iqInfo,#iqDet.iqrun #iqMode,#iqDet.iqrun #iqStart{display:none!important}
+#iqDet.iqrun .toolb{max-width:640px;margin:0 auto;padding:0;display:flex;flex-direction:column}
+#iqDet.iqrun .btnrow{order:2;display:flex;gap:10px;margin:0 0 12px}
+#iqDet.iqrun #iqAgain{flex:1;min-height:52px;font-size:1rem}
+#iqDet.iqrun #iqQuit{display:inline-flex;min-height:52px}
+#iqDet.iqrun #iqBody{order:1;display:contents}
+#iqDet.iqrun .iqq{order:1;margin:0 0 12px;font-size:1rem}
+#iqDet.iqrun .practag{order:0}
+#iqDet.iqrun .iqa{order:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#iqDet.iqrun .iqa button{min-height:64px;font-size:1.05rem;justify-content:center}
+#iqDet.iqrun .iqfb,#iqDet.iqrun .iqtip,#iqDet.iqrun .srcrow,#iqDet.iqrun #iqNext,#iqDet.iqrun #iqBody > *:not(.iqq):not(.iqa):not(.practag){order:4}
+#iqDet.iqrun #iqNext{width:100%;min-height:54px;font-size:1.05rem;margin-top:4px}
+body.iqopen .tabs,body.iqopen .fnext{display:none!important}
+body.iqopen{overflow:hidden}
+#iqDet.iqres #iqAgain{display:none}
+#iqDet.iqres #iqQuit{flex:1;order:5;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)}
+#iqDet.iqres .btnrow{order:5;margin-top:12px}
+#iqDet.iqres .score{order:1}
 </style>
 </head>
 <body>
@@ -1715,7 +1737,7 @@ body{word-spacing:.04em}
             <div class="seg" role="group" aria-label="Level" id="iqLv"></div>
             <div id="iqInfo"></div>
             <div class="seg hcsel" id="iqMode" style="margin:0 0 8px"><button type="button" data-iqm="0">Neuriën mag</button><button type="button" data-iqm="1">In mijn hoofd</button></div>
-            <div class="btnrow"><button class="btn" type="button" id="iqStart"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Start 15 vragen</button><button class="btn ghost" type="button" id="iqAgain" disabled>Nog eens horen</button></div>
+            <div class="btnrow"><button class="btn" type="button" id="iqStart"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>Start 15 vragen</button><button class="btn ghost" type="button" id="iqAgain" disabled>Nog eens horen</button><button class="btn ghost small" type="button" id="iqQuit" aria-label="Quiz stoppen">Stop</button></div>
             <div id="iqBody" aria-live="polite"></div>
           </div>
         </details>
@@ -6513,6 +6535,13 @@ document.addEventListener("click", e => {
       iqInfo(); }
   }
 });
+
+/* quiz in één beeld: tijdens het spelen staat de quiz schermvullend, zonder scrollen */
+let iqWasOn = false;
+function iqRunUi(){ const res = !iq && iqWasOn && !!$("iqBody").querySelector(".score"), on = !!iq || res; iqWasOn = on;
+  $("iqDet").classList.toggle("iqrun", on); $("iqDet").classList.toggle("iqres", res); document.body.classList.toggle("iqopen", on); $("iqQuit").textContent = res ? "Klaar" : "Stop"; }
+new MutationObserver(iqRunUi).observe($("iqBody"), {childList:true});
+$("iqQuit").addEventListener("click", () => { iq = null; iqWasOn = false; $("iqAgain").disabled = true; const keep = $("iqBody").querySelector(".score"); if(!keep) $("iqBody").innerHTML = ""; else $("iqBody").innerHTML = ""; iqRunUi(); setTimeout(()=>$("iqDet").scrollIntoView({block:"start"}), 30); });
 $("iqStart").addEventListener("click", () => {
   // Eerlijk verdeeld: elk interval komt (bijna) even vaak voor, in willekeurige volgorde,
   // en binnen stijgend, dalend en samen ook zo gelijk mogelijk. Nooit 3x hetzelfde achter elkaar.
