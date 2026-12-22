@@ -1454,6 +1454,72 @@ body{word-spacing:.04em}
 .goalcard .gstreak b{font-size:1.6rem;line-height:1}
 .goalcard .gstreak{max-width:118px;min-width:0}
 .goalcard .gstreak small{white-space:normal;line-height:1.2;text-align:right}
+
+/* interactieve theorie-visuals */
+.tv{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin:0 0 14px;color:var(--ink)}
+.tvrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.tvrow:last-child{margin-bottom:0}
+.tvsp{flex:1}
+.tvc{min-height:36px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .85rem var(--body);cursor:pointer;box-shadow:0 3px 0 #0c1d33;transition:transform .08s,box-shadow .08s}
+.tvc:active{transform:translateY(2px);box-shadow:0 1px 0 #0c1d33}
+.tvc.sel{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 var(--accent-edge)}
+.tvhint,.tvcap{font-size:.8rem;color:var(--muted);margin:0}
+.tvcap{margin:2px 0 6px}
+.tvsrc{font-size:.75rem;color:var(--muted);margin:-6px 0 10px}
+.tvstrip{display:flex;gap:4px;margin:0 0 8px;flex-wrap:wrap}
+.tvs{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;background:var(--surface);border:1px solid var(--line);transition:transform .12s,background-color .12s}
+.tvs b{font-size:.95rem}.tvs small{font-size:.7rem;color:var(--muted)}
+.tvs.r{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.tvs.r small{color:var(--on-accent);opacity:.8}
+.tvs.f{border-color:#8DB7E0;box-shadow:inset 0 0 0 1px #8DB7E0}
+.tvs.off{opacity:.35}
+.tvs.on,.tvn.on{transform:translateY(-3px);box-shadow:0 0 16px rgba(217,155,38,.55)}
+.tvsteps{display:flex;gap:4px;margin:-4px 0 8px;padding:0 17px}
+.tvsteps i{flex:1;text-align:center;font-style:normal;font-size:.68rem;color:var(--muted);border-top:2px solid var(--teal-2);padding-top:2px}
+.tvsteps i.h{color:var(--accent);border-color:var(--accent)}
+.tvfb{width:100%;height:auto;display:block;color:var(--muted);margin:2px 0 8px}
+.tvfn{font-size:8px;fill:var(--muted);text-anchor:middle}
+.tvd{cursor:pointer}.tvd circle{fill:#2a4a75;stroke:#5299A3;stroke-width:1}.tvd text{font:700 7.5px var(--body);fill:#EAF1F7;text-anchor:middle;pointer-events:none}
+.tvd.r circle{fill:var(--accent);stroke:#F0B544}.tvd.r text{fill:#0A1628}
+.tvd.f circle{fill:#8DB7E0;stroke:#bcd6ef}.tvd.f text{fill:#0A1628}
+.tvd.on circle{filter:drop-shadow(0 0 5px rgba(240,181,68,.9));stroke:#fff;stroke-width:2}
+.tvcirc{width:100%;max-width:330px;display:block;margin:0 auto 8px}
+.tvk{cursor:pointer}.tvk path{fill:var(--surface);stroke:var(--line);stroke-width:1.5}.tvk text{font:700 13px var(--body);fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tvk.m text{font-size:10.5px;fill:var(--muted)}
+.tvk .tvrn{font-size:9px;fill:#0A1628}
+.tvk.kI path{fill:var(--accent)}.tvk.kI text{fill:#0A1628}
+.tvk.kIV path,.tvk.kV path{fill:var(--teal)}.tvk.kIV text,.tvk.kV text{fill:#fff}
+.tvk.kvi path{fill:#8DB7E0}.tvk.kvi text{fill:#0A1628}
+.tvcc{font:700 30px var(--serif);fill:var(--ink);text-anchor:middle}
+.tvlegend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tvlegend span{font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px;transition:transform .12s}
+.tvlegend .kI{background:var(--accent);color:#0A1628}.tvlegend .kIV{background:#24426A;color:#EAF1F7}.tvlegend .kV{background:var(--teal);color:#fff}.tvlegend .kvi{background:#8DB7E0;color:#0A1628}
+.tvlegend span.on{transform:scale(1.12);box-shadow:0 0 14px rgba(217,155,38,.5)}
+.tvchord{display:flex;flex-direction:column;gap:6px;align-items:center;margin:4px 0 12px}
+.tvn{display:flex;align-items:center;gap:10px;min-width:120px;justify-content:space-between;padding:8px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);transition:transform .12s}
+.tvn b{font-size:1.1rem}.tvn small{color:var(--muted);font-size:.78rem}
+.tvn.r{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.tvn.r small{color:var(--on-accent)}
+.tvbars{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;margin:0 0 10px}
+.tvbars.b12{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tvbar{border-radius:12px;padding:8px 6px;text-align:center;border:1px solid var(--line);transition:transform .12s,box-shadow .12s}
+.tvbar b{display:block;font-size:1rem}.tvbar small{display:block;font-size:.68rem;opacity:.85;color:inherit!important}
+.tvbar em{display:block;font-style:normal;font-size:.72rem;margin-top:3px;opacity:.9}.tvbar em u{text-decoration:none;background:#8DB7E0;color:#0A1628;border-radius:4px;padding:0 3px}
+.tvbar.fI{background:var(--accent);color:#0A1628;border-color:var(--accent)}
+.tvbar.fIV{background:#24426A}
+.tvbar.fV{background:var(--teal);color:#fff}
+.tvbar.on{transform:translateY(-3px) scale(1.04);box-shadow:0 0 18px rgba(217,155,38,.6)}
+.tvrhythm{display:grid;gap:3px;margin:0 0 4px}
+.tvrhythm.n2{grid-template-columns:repeat(8,minmax(0,1fr))}.tvrhythm.n3{grid-template-columns:repeat(12,minmax(0,1fr))}
+.tvcell b{font-size:.72rem!important}.tvcell.beat b{font-size:.9rem!important}
+.tvrhythm .tvcell.beat{margin-left:4px}
+.tvcell{height:46px;border-radius:7px;background:#2a4a75;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;transition:transform .08s,background-color .08s}
+.tvcell b{font-size:.6rem;color:#EAF1F7;font-weight:600}
+.tvcell.beat{background:#5299A3}.tvcell.beat b{font-size:.78rem;color:#0A1628}
+.tvcell.rest{background:transparent;border:1px dashed #2a4a75}
+.tvcell.on{background:var(--accent);transform:scaleY(1.12)}.tvcell.on b{color:#0A1628}
+.tvrhythm.n3 .tvcell:nth-child(12n+1),.tvrhythm.n2 .tvcell:nth-child(8n+1){margin-left:0}
+@media (max-width:420px){ .tvrhythm.n3 .tvcell b{font-size:.5rem} .tvcell{height:40px} }
+.tvladder{flex-wrap:nowrap;gap:3px}.tvladder .tvs{min-width:0;padding:6px 0}.tvladder .tvs b{font-size:.8rem}
+@media (prefers-reduced-motion:reduce){ .tvs.on,.tvn.on,.tvbar.on,.tvcell.on{transform:none} }
 </style>
 </head>
 <body>
@@ -2424,6 +2490,129 @@ const PHASES_JOZEF = [
   ]}
 ];
 
+/* THEORIE IN DE HOOFDROUTE (dec 2026, Finn)
+   Volgorde en onderwerpen: Instagram-reel "What Guitar Theory To Learn In Order"
+   (brandondeonmusic & _lexiroseguitargirl_, 20 onderwerpen; Finn stuurde een schermopname).
+   Onderwerp 1-3 (snaren, noten op de hals, kruisen/mollen), 6 (intervallen) en 12 (akkoorden
+   van een toonsoort) zaten al in de app: Fretboard-blok, Intervallen-blok en de Theorie-lane.
+   Blues-extra's (bluesladder, dominant 7, quick change, turnaround, mixolydisch/dorisch)
+   komen uit de video's die bij elke les staan. Tijdstempels uit de hoofdstukken of het
+   transcript van die video's. */
+const TH = {
+ t1:{id:"t1", w:1, theory:1, reel:"4/20 Rhythm", title:"Ritme: tellen, triolen en de shuffle ¦ rhythm, triplets & shuffle",
+  goal:"Een tel deel je in twee (1 en) of in drie (1 trip-let). Laat 'trip' weg en je hebt de shuffle van de blues.",
+  viz:{type:"rhythm"},
+  v:["aMygcs5teLM","How To Strum The Guitar When Playing The Blues (JustinGuitar, 14 min)"],
+  v2:["fP_2IApL9zQ","Triplet Rhythms (JustinGuitar, 4 min)"],
+  ex:[["FDPWwviOYno","Maatsoorten: 4/4 en 6/8 (JustinGuitar, 6 min)"]],
+  watch:[["0:00","Wat is het shuffle-ritme"],["6:37","De shuffle uitgelegd"],["8:27","Een 12-maats blues strummen"],["11:01","Nadruk op tel 2 en 4"]],
+  keep:["Tel hardop met metronoom: 1 en 2 en, dan 1 trip-let 2 trip-let. De 1-2-3-4 blijft op de tik (Triplet Rhythms 3:00)","Shuffle: 1 - let 2 - let (6:37)","12-maats blues met shuffle, nadruk op 2 en 4 (11:01)"],
+  done:"Je telt triolen met de metronoom en speelt een 12-maats blues in shuffle."},
+ t4:{id:"t4", w:1, theory:1, reel:"8/20 Pentatonic scale", title:"De bluesladder en de blue note ¦ the blues scale",
+  goal:"Mineur pentatonisch + één noot (de b5) = de bluesladder. Begin op de 2e noot en je hebt de majeur-bluesladder.",
+  viz:{type:"scale", root:"A", roots:["A","E","G"], opts:[["Mineur pentatonisch",["1","b3","4","5","b7"]],["Bluesladder",["1","b3","4","b5","5","b7"],"b5"],["Majeur-blues",["1","2","b3","3","5","6"],"b3"]]},
+  v:["Pf1xm5DXLjs","What nobody teaches you about the BLUES SCALE (Paul Davids, 9 min)"],
+  ex:[["Hjp87ZyEqQw","5 blueslicks met de bluesladder (JustinGuitar, 18 min)"]],
+  watch:[["0:30","Van 5 naar 6 noten: de b5 erbij"],["2:30","Eén bluesladder over de hele 12-maats"],["3:00","De majeur-bluesladder"],["5:30","Mineur en majeur: dezelfde noten, ander thuis"],["7:00","A majeur-blues op A7, A mineur-blues op D7"]],
+  keep:["Blue note kort, als doorgangsnoot","A mineur-blues over de hele A-blues (2:30)","Bonus: majeur-blues op A7, mineur-blues op D7 (7:00)"],
+  done:"Je speelt de A-bluesladder in patroon 1 en gebruikt de blue note in een solo over een A-blues."},
+ t2:{id:"t2", w:1, theory:1, reel:"5/20 Major scale", title:"De majeurladder: heel, heel, half ¦ the major scale",
+  goal:"Elke majeurladder volgt één recept: heel-heel-half-heel-heel-heel-half. Bijna alle theorie komt hieruit.",
+  viz:{type:"scale", root:"C", roots:["C","G","D","A","E"], steps:1, opts:[["Majeur",["1","2","3","4","5","6","7"]]]},
+  v:["BmDiDy_Dzn8","The Essential Guide to Mastering the Major Scale on Guitar (Marty Music, 13 min)"],
+  watch:[["1:29","C majeur: de basis"],["3:01","Andere posities"],["4:11","Vingerzetting"],["6:26","Tertsen-oefening"],["8:13","Akkoorden maken met tertsen"]],
+  keep:["C majeur op één snaar: 1 fret = half, 2 = heel","Daarna in één positie (3:01)","Tertsen: 1-3, 2-4, 3-5… (6:26)"],
+  done:"Je speelt de majeurladder vanaf C en G op één snaar met het recept."},
+ t3:{id:"t3", w:1, theory:1, reel:"7/20 Minor scale", title:"Mineur en de relatieve mineur ¦ relative minor",
+  goal:"A mineur heeft dezelfde noten als C majeur, alleen is A thuis. Elke majeur heeft zo'n mineur: 3 fretten lager.",
+  viz:{type:"scale", root:"C", roots:["C","G","D","A","E"], rel:1, opts:[["Majeur",["1","2","3","4","5","6","7"]],["Relatief mineur",["1","2","b3","4","5","b6","b7"]]]},
+  v:["FJQ3aux1v5Q","What Are Relative Major/Minor Chords and Scales? (swiftlessons, 8 min)"],
+  ex:[["AEXCpWLf4Gw","Verdieping: de mineurladders horen en gebruiken (Active Melody EP542, 25 min)"]],
+  watch:[["0:30","C majeur en zijn 6e noot"],["1:00","A mineur: dezelfde noten"],["2:00","Akkoorden: C en Am"],["3:00","G majeur = E mineur pentatonisch"],["5:00","Solo: zelfde plek, ander thuis"],["6:00","Relatieve akkoorden als vervanger"]],
+  keep:["Relatieve mineur = 6e noot, of 3 fretten lager","C–Am, G–Em, D–Bm, A–F#m, E–C#m","Speel C majeur, dan dezelfde noten vanaf A"],
+  done:"Je noemt bij C, G, D, A en E de relatieve mineur en speelt beide ladders."},
+ t5:{id:"t5", w:1, theory:1, reel:"9/20 Circle of fifths", title:"De kwintencirkel ¦ circle of fifths",
+  goal:"Alle 12 toonsoorten in één cirkel. Links de IV, rechts de V, binnen de relatieve mineur.",
+  viz:{type:"circle"},
+  v:["qF3mJzDulJ8","Circle of Fifths Explained (For Guitar) (Active Melody, 15 min)"],
+  watch:[["2:36","De 1, 4 en 5 van een toonsoort"],["4:24","De relatieve mineur"],["6:07","De akkoordfamilie"],["11:20","Geleende akkoorden"],["12:00","Mineurtoonsoorten"],["12:19","Secundaire dominanten"]],
+  keep:["Kies een toonsoort: links IV, rechts V","Binnen = relatieve mineur","I-IV-V van A, E en G: de bluestoonsoorten"],
+  done:"Je vindt zonder spieken de I-IV-V en de relatieve mineur van A, E, G, C en D."},
+ t6:{id:"t6", w:1, theory:1, reel:"10-11/20 Triads & inversions", title:"Drieklanken bouwen en omkeren ¦ triads & inversions",
+  goal:"Een akkoord = noot 1, 3 en 5 uit de ladder. Een andere noot onderop = een omkering.",
+  viz:{type:"chord", root:"C", roots:["C","F","G","A","E"], types:["","m","dim"], inv:1},
+  v:["WdUb5HUKAu0","Music Theory - All About Major Triad Inversions (TomoFujitaMusic, 12 min)"],
+  ex:[["F1op2De8iwc","Drieklanken van een toonsoort op de D-, G- en B-snaar (Sean Daniel, 11 min)"]],
+  watch:[["2:00","Grondligging: 1-3-5"],["2:20","1e omkering: 3-5-1"],["3:25","2e omkering: 5-1-3"],["4:35","E majeur omgekeerd"],["7:40","D majeur omgekeerd"]],
+  keep:["Bouw C (C-E-G), F (F-A-C) en Am (A-C-E)","Elke omkering is nog hetzelfde akkoord","Daarna: Triaden over de hele hals"],
+  done:"Je bouwt majeur-, mineur- en verminderde drieklanken en speelt A in drie omkeringen."},
+ t7:{id:"t7", w:1, theory:1, reel:"13/20 7th chords", title:"Septiemakkoorden: maj7, 7 en m7 ¦ seventh chords",
+  goal:"Zet de 7 bovenop een drieklank. De dominant 7 (C7) is het akkoord van de blues.",
+  viz:{type:"chord", root:"C", roots:["C","D","G","A","E"], types:["maj7","7","m7","m7b5"]},
+  v:["eC8GxmOXKXo","It makes you sound better: SEVENTH CHORDS! (Paul Davids, 10 min)"],
+  watch:[["0:30","Vier noten in plaats van drie"],["1:00","Cmaj7: grote septiem"],["2:00","C7: kleine septiem"],["3:00","Cm7"],["4:00","Cm7b5"],["4:30","Bouwen vanuit de D-vorm"],["8:30","Vormen om te kennen"]],
+  keep:["D wordt Dmaj7 en D7: zet de octaaf op de B-snaar 1 of 2 fretten lager (5:00)","Dm7 en Dm7b5 (6:30)","Je shuffle met A7, D7 en E7"],
+  done:"Je speelt en hoort maj7, 7, m7 en m7b5 vanuit de D-vorm."},
+ t8:{id:"t8", w:1, theory:1, reel:"15/20 Chord progression functionality", title:"Spanning en ontspanning: de vorm van de blues ¦ quick change & turnaround",
+  goal:"I is thuis, IV gaat op pad, V wil terug. Met quick change en turnaround ken je elke 12-maats.",
+  viz:{type:"prog", key:"A", blues:1},
+  v:["QPZPPKyk9RE","The 12 Bar Blues - Quick Change VS Slow Change (Michael Palmisano, 4 min)"],
+  v2:["T4daEjLoG8A","Blues Turnarounds are Easier Than You Think! (Corey Congilio, 7 min)"],
+  ex:[["fDt8b2isjgc","Akkoordfuncties en spanning maken (Darryl Syms, 4 min)"]],
+  watch:[["0:30","12 maten van I, IV en V"],["1:00","Slow change, maat voor maat"],["2:00","Quick change: maat 2 naar de IV"],["3:00","Instappen op de turnaround"]],
+  keep:["12-maats in A: eerst slow, dan quick change","Turnaround: dominant-7-vorm chromatisch (Corey 1:00)","Hoor hoe V terug wil (Darryl 1:30)"],
+  done:"Je speelt een 12-maats blues in A en E met quick change en een turnaround."},
+ t9:{id:"t9", w:1, theory:1, reel:"14/20 Arpeggios", title:"Arpeggio's: speel de akkoorden mee ¦ dominant 7 arpeggios",
+  goal:"Een arpeggio = de akkoordnoten los. Wissel mee met A7, D7 en E7 en je solo volgt de blues.",
+  viz:{type:"scale", root:"A", fixed:1, opts:[["A7",["1","3","5","b7"],"","A"],["D7",["1","3","5","b7"],"","D"],["E7",["1","3","5","b7"],"","E"]]},
+  v:["DtySc0zjN74","Dominant 7th Arpeggios & How to Use Them (Anyone Can Play Guitar, 25 min)"],
+  ex:[["_V4SkUDX7qQ","Het dominant-7-arpeggio vanuit de E- en A-vorm (Active Melody EP150)"]],
+  watch:[["1:18","Zijn solo"],["3:28","5 vormen die je moet kennen"],["11:47","Vormen verbinden"],["15:14","De kleine terts erbij"],["16:59","Solo uitgelegd"]],
+  keep:["Eén A7-vorm rond fret 5 (3:28)","D7 en E7 in dezelfde positie","Kleine terts als opstapje naar de grote (15:14)"],
+  done:"Je speelt over een A-blues bij elk akkoord de noten van A7, D7 en E7 in één positie."},
+ t11:{id:"t11", w:1, theory:1, reel:"17/20 Chord extensions", title:"Uitbreidingen: 9 en 13 ¦ 9th & 13th chords",
+  goal:"Tel na de 7 door in tertsen: 9, 11, 13. In de blues wordt A7 vaak A9 of A13: zelfde rol, meer kleur.",
+  viz:{type:"chord", root:"C", roots:["C","F","G","A"], types:["7","9","13"]},
+  v:["FYWgO4ckyyk","Guitar Chord Extensions - 9th and 13th Chords (JustinGuitar BL-206, 17 min)"],
+  watch:[["2:00","C9 met grondtoon op de A-snaar"],["4:00","C9 zonder grondtoon"],["5:20","Blues in C: C9, F9, G9"],["6:40","Het 13e-akkoord"],["9:20","9 en 13 mixen"],["13:20","Ritme: 1 en de 'en' na 2"]],
+  keep:["C9, F9, G9 op één plek (5:20)","Voeg G13 toe (7:20)","Groove eerst, niet te veel akkoorden (11:20)"],
+  done:"Je speelt een 12-maats blues in C met 9e-akkoorden en één 13e."},
+ t10:{id:"t10", w:1, theory:1, reel:"16/20 Modes", title:"Modi: mixolydisch en dorisch ¦ mixolydian & dorian",
+  goal:"Zeven modi uit één ladder. Voor blues tellen er twee: mixolydisch (majeur met b7) en dorisch (mineur met 6).",
+  viz:{type:"scale", root:"A", roots:["A","E","G"], modes:1, opts:[["Ionisch",["1","2","3","4","5","6","7"]],["Dorisch ★",["1","2","b3","4","5","6","b7"],"b3 b7"],["Frygisch",["1","b2","b3","4","5","b6","b7"],"b2 b3 b6 b7"],["Lydisch",["1","2","3","#4","5","6","7"],"#4"],["Mixolydisch ★",["1","2","3","4","5","6","b7"],"b7"],["Aeolisch",["1","2","b3","4","5","b6","b7"],"b3 b6 b7"],["Locrisch",["1","b2","b3","4","b5","b6","b7"],"b2 b3 b5 b6 b7"]], sel:4},
+  v:["ksRYs0ZY1Yc","Modes: Mixolydian VS Dorian (StichMethod Guitar, 14 min)"],
+  v2:["ZPELVwO27lc","The Mixolydian Blues Hybrid Scale (swiftlessons, 13 min)"],
+  watch:[["1:30","Een mixolydische jam"],["2:15","Majeur met een b7"],["4:30","Grote terts en b7 benadrukken"],["6:45","Dorisch = mixolydisch met b3"],["9:00","Kleine terts en b7"],["12:00","Mixen"]],
+  keep:["A mixolydisch: A majeur met G in plaats van G#","A dorisch: met C (b3)","Hybride: blues + mixolydisch (swiftlessons 6:25)"],
+  done:"Je speelt A mixolydisch en A dorisch over een A7-jam en hoort het verschil."},
+ t13:{id:"t13", w:1, theory:1, reel:"20/20 Secondary dominants", title:"Secundaire dominanten ¦ secondary dominants",
+  goal:"Speel vóór een akkoord zijn eigen V7: even spanning, dan landen. Simpele akkoorden gaan ineens bluesy klinken.",
+  viz:{type:"prog", key:"G", vars:[["Gewoon",["G","Em","C","D"]],["Met V7 ervoor",["G","B7","Em","G7","C","A7","D"]],["Reel: in C",["D7","G7","C"],"C"]]},
+  v:["hVnnfgTBk8k","Secondary Dominant Chords (Active Melody EP370, 14 min)"],
+  watch:[["2:00","De V vinden in G"],["4:00","De akkoordfamilie"],["5:30","V7 vinden met de E- en A-vorm"],["8:00","G-Em-C-D met secundaire dominanten"],["12:00","In je solo: het arpeggio van de V7"]],
+  keep:["V7 van Em = B7, van C = G7, van D = A7","G-Em-C-D, met voor elk akkoord zijn V7","Solo: arpeggio van de V7 (12:00)"],
+  done:"Je zet in G-Em-C-D voor elk akkoord zijn V7 en speelt het mee."},
+ t12:{id:"t12", w:1, theory:1, reel:"18/20 Borrowed chords", title:"Geleende akkoorden en de backdoor ¦ borrowed chords & backdoor ii-V",
+  goal:"Leen akkoorden uit de mineur met dezelfde grondtoon. De backdoor (iv-m7, bVII7) brengt je via een zijdeur naar I.",
+  viz:{type:"prog", key:"C", vars:[["Voordeur",["Dm7","G7","C"]],["Backdoor",["Fm7","Bb7","C"]],["Geleend",["C","F","Fm","C"]]]},
+  v:["7IdttvJSedg","Writing Progressions with Borrowed Chords (Signals Music Studio, 14 min)"],
+  v2:["Z7JeN86JBJM","The Back Door II V (Jazzduets, 4 min)"],
+  watch:[["0:55","Lenen uit mineur"],["5:55","Geleende akkoorden die altijd werken"],["7:40","Lenen uit andere modi"],["10:58","In mineur schrijven"]],
+  keep:["C-F-Fm-C: hoor de geleende Fm","Backdoor: Fm7-Bb7-C (Jazzduets 1:30)","Vergelijk met de voordeur Dm7-G7-C"],
+  done:"Je speelt voordeur en backdoor naar C en hoort het verschil."},
+ t14:{id:"t14", w:1, theory:1, reel:"19/20 Tritone substitutions", title:"Tritonus-substitutie ¦ tritone substitution",
+  goal:"G7 en Db7 delen hun twee belangrijkste noten (B en F). Daarom mag Db7 de plek van G7 innemen.",
+  viz:{type:"prog", key:"C", notes:1, vars:[["Gewoon",["Dm7","G7","C"]],["Tritonus-sub",["Dm7","Db7","C"]]]},
+  v:["SbOaHQZwJg4","Tritone Substitution (JustinGuitar JA-028, 10 min)"],
+  ex:[["Djm-tN43Q2g","Tritonus-substitutie in jazz en blues (Alex Farran, 19 min)"]],
+  watch:[["0:30","Een dominant die naar I gaat, mag je vervangen"],["1:00","G7 wordt Db7"],["2:30","Waarom: de terts en de b7"],["3:30","F en B wisselen van rol"],["4:30","Dm-G7-C tegen Dm-Db7-C"],["7:30","Met 9 en 13"]],
+  keep:["Dm7-G7-C, dan Dm7-Db7-C","Zoek de gedeelde noten B en F","Daarna 9 of 13 op de vervanger (7:30)"],
+  done:"Je speelt Dm7-Db7-C en legt uit waarom Db7 voor G7 kan."}
+};
+/* waar elke theorieles in Finns route komt: na deze les-id */
+/* [na deze les, nieuwe les]; "<id" = vóór die les */
+const TH_AFTER = [["a1","t1"],["b1","t4"],["<c1","t2"],["t2","t3"],["d0","t5"],["d3","t6"],["d4","t7"],["t7","t8"],["<e1","t9"],["e1","t11"],["t11","t10"],["f1","t13"],["f2","t12"],["f3","t14"]];
+TH_AFTER.forEach(([after, id]) => { const before = after[0]==="<", ref = before ? after.slice(1) : after; for(const p of PHASES_FINN){ const i = p.steps.findIndex(s => s.id===ref); if(i>=0){ p.steps.splice(before ? i : i+1, 0, TH[id]); break; } } });
 const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
 /* Finn: elektrische reis. Alleen de vaardigheden die anders zijn op een elektrische gitaar; oor, intervallen, hals en snelle vingers zijn gedeeld. */
@@ -2744,7 +2933,7 @@ function renderToday(S, ci, wn, total){
       $("tTech").innerHTML = '<p class="lead">'+esc(s.goal)+'</p><p class="hint">Snelle vingers is een lange klus: 180 bpm in zestienden haal je niet in een week. Daarom hoef je niet te wachten. Heb je het doeltempo al gehaald, of de pentatonische en de majeur-toonladder op 2 dagen met een tempo genoteerd? Rond de les dan af met de knop onderaan. Daarna staan er elke dag 3 oefeningen bovenaan dit blok als opwarmer: de pentatonische en de majeur-toonladder plus één wisselende. De spider walk loopt als zijspoor mee.</p>'+vwHtml()+'<div class="btnrow">'+'<button class="btn" type="button" data-finish="'+s.id+'">'+(ready ? 'Les afronden, volgende les' : 'Doel al gehaald? Door naar de volgende les')+'</button>'+'</div>';
       if(tq) tqRender(); return; }
     const vwarm = (IS_J || IS_B) ? '' : vwHtml();
-    $("tTech").innerHTML = vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
+    $("tTech").innerHTML = tvHtml(s)+vwarm+hardHtml("les:"+s.id, "les")+'<div class="cols"><div>'+smartText(s.goal)+(s.reel ? '<p class="tvsrc">Theorie '+esc(s.reel)+' · volgorde uit de reel van Brandon D&#39;Eon en Lexi Rose</p>' : '')+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+(s.amp ? ampHtml() : (EL ? '<details class="jamdet" style="margin:10px 0"><summary><b>Mijn klank</b> <span class="muted">· versterker en gitaar per nummer</span></summary>'+ampHtml()+'</details>' : ''))+(s.road ? '<div data-roadbox>'+rdHtml()+'</div>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
       extrasFold(s)+
       '<div style="margin-top:12px">'+watchList(s)+'</div></div><div>'+keepList(s)+
       (s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+
@@ -2754,6 +2943,120 @@ function renderToday(S, ci, wn, total){
   }
 }
 
+/* ---------- interactieve theorie-visuals (dec 2026) ----------
+   Eén motor voor de theorielessen: ritme, ladder op de hals, kwintencirkel, akkoordbouwer
+   en akkoordreeks. Alles klinkt via pluck(); tik op een noot om hem te horen. */
+const TV = {};           // staat per les
+let tvTimers = [];
+function tvStopAll(){ tvTimers.forEach(clearTimeout); tvTimers = []; document.querySelectorAll(".tv .on").forEach(e => e.classList.remove("on")); document.querySelectorAll("[data-tva=play].busy").forEach(b => { b.classList.remove("busy"); b.textContent = b.dataset.lbl || "Speel"; }); }
+const LET = ["C","D","E","F","G","A","B"], LPC = [0,2,4,5,7,9,11];
+const DEG = {1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14,11:17,13:21};
+function degSemi(d){ const m = String(d).match(/^(bb|b|#)?(\d+)$/); const acc = m[1]==="b" ? -1 : m[1]==="bb" ? -2 : m[1]==="#" ? 1 : 0; return DEG[+m[2]] + acc; }
+function rootPc(r){ const i = LET.indexOf(r[0]); let p = LPC[i]; if(r[1]==="#") p++; if(r[1]==="b") p--; return (p+12)%12; }
+function spell(root, d){ const n = +String(d).replace(/\D/g,""), li = (LET.indexOf(root[0]) + n - 1) % 7, target = (rootPc(root) + degSemi(d)) % 12, diff = ((target - LPC[li]) % 12 + 18) % 12 - 6; return LET[li] + (diff===1 ? "#" : diff===2 ? "##" : diff===-1 ? "b" : diff===-2 ? "bb" : ""); }
+const TVOPEN = [64,59,55,50,45,40];  // e B G D A E, hoog naar laag
+function tvPlay(midis, gap, cb){ if(!ensureAudio()) { toast("Geluid afspelen lukt niet in deze browser."); return; } const t0 = AC.currentTime + 0.06; midis.forEach((m,i) => { [].concat(m).forEach((x,j) => pluck(x, t0 + i*gap + j*0.018, 0.45)); }); if(cb) midis.forEach((m,i) => tvTimers.push(setTimeout(() => cb(i), (i*gap+0.06)*1000))); tvTimers.push(setTimeout(() => cb && cb(-1), (midis.length*gap+0.3)*1000)); }
+function rootMidi(r, lo){ let m = 36 + rootPc(r); while(m < (lo||45)) m += 12; return m; }
+
+/* ladder / arpeggio op de hals */
+function tvScale(s, st){
+  const V = s.viz, op = V.opts[st.o], root = op[3] || st.root, degs = op[1], fresh = (op[2]||"").split(" ").filter(Boolean), rp = rootPc(root);
+  const relRoot = V.rel && st.o===1 ? spell(st.root, "6") : root, rpc = rootPc(relRoot);
+  const map = {}; degs.forEach(d => map[(rp + degSemi(d)) % 12] = d);
+  const dispDeg = pc => V.rel && st.o===1 ? (["1","b2","2","b3","3","4","b5","5","b6","6","b7","7"][(pc - rpc + 12) % 12]) : map[pc];
+  const W = 360, x0 = 22, fw = (W - x0 - 6)/12, y0 = 12, sp = 19;
+  let g = '<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+(y0+5*sp)+'" stroke="currentColor" stroke-width="3" opacity=".7"/>';
+  for(let f=1; f<=12; f++){ const x = x0 + f*fw; g += '<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+5*sp)+'" stroke="currentColor" opacity=".22"/>'; if([3,5,7,9,12].includes(f)) g += '<text x="'+(x - fw/2)+'" y="'+(y0+5*sp+14)+'" class="tvfn">'+f+'</text>'; }
+  for(let i=0;i<6;i++) g += '<line x1="'+x0+'" y1="'+(y0+i*sp)+'" x2="'+(W-6)+'" y2="'+(y0+i*sp)+'" stroke="currentColor" stroke-width="'+(0.6+i*0.25)+'" opacity=".45"/>';
+  for(let i=0;i<6;i++) for(let f=0; f<=12; f++){ const m = TVOPEN[i] + f, pc = m % 12; if(!(pc in map)) continue; const d = dispDeg(pc), x = f===0 ? x0 - 11 : x0 + (f-0.5)*fw, y = y0 + i*sp, isR = V.rel && st.o===1 ? pc===rpc : pc===rp, isF = fresh.includes(map[pc]);
+    const cls = isR ? "r" : isF ? "f" : ""; const lab = st.lab==="n" ? spell(V.rel && st.o===1 ? relRoot : root, d) : (d==="1" ? "R" : d);
+    g += '<g class="tvd '+cls+'" data-tva="note" data-m="'+m+'" data-pc="'+pc+'"><circle cx="'+x+'" cy="'+y+'" r="8.2"/><text x="'+x+'" y="'+(y+3)+'">'+esc(lab)+'</text></g>'; }
+  const strip = (V.rel && st.o===1 ? ["1","2","b3","4","5","b6","b7"] : degs).map(d => { const r = V.rel && st.o===1 ? relRoot : root; return '<span class="tvs'+(d==="1"?" r":fresh.includes(d)?" f":"")+'"><b>'+esc(spell(r,d))+'</b><small>'+esc(d==="1"?"R":d)+'</small></span>'; });
+  let steps = ""; if(V.steps){ const sm = degs.map(degSemi).concat(12); steps = '<div class="tvsteps">'+sm.slice(1).map((v,i) => '<i class="'+(v-sm[i]===1?"h":"")+'">'+(v-sm[i]===1?"half":"heel")+'</i>').join("")+'</div>'; }
+  return '<div class="tvrow">'+(V.roots && !op[3] ? V.roots.map(r => '<button type="button" class="tvc'+(r===st.root?" sel":"")+'" data-tva="root" data-v="'+r+'">'+r+'</button>').join("") : '')+'<span class="tvsp"></span><button type="button" class="tvc" data-tva="lab">'+(st.lab==="n"?"Noten":"Trappen")+'</button></div>'+
+    (V.opts.length>1 ? '<div class="tvrow tvopts">'+V.opts.map((o,i) => '<button type="button" class="tvc'+(i===st.o?" sel":"")+'" data-tva="opt" data-v="'+i+'">'+esc(o[0])+'</button>').join("")+'</div>' : '')+
+    '<div class="tvstrip">'+strip.join("")+'</div>'+steps+
+    '<svg class="tvfb" viewBox="0 -2 '+W+' '+(y0+5*sp+20)+'" role="img" aria-label="'+esc(op[0])+' op de hals">'+g+'</svg>'+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel de ladder">Speel de ladder</button><span class="tvhint">Tik op een noot om hem te horen</span></div>';
+}
+function tvScalePlay(s, st){ const V = s.viz, op = V.opts[st.o], root = V.rel && st.o===1 ? spell(st.root,"6") : (op[3] || st.root), degs = V.rel && st.o===1 ? ["1","2","b3","4","5","b6","b7"] : op[1], r0 = rootMidi(root, 45), seq = degs.map(d => r0 + degSemi(d)).concat(r0+12);
+  tvPlay(seq, 0.32, i => { document.querySelectorAll('[data-tv="'+s.id+'"] .tvd.on, [data-tv="'+s.id+'"] .tvs.on').forEach(e=>e.classList.remove("on")); if(i<0) return tvDone(s); const pc = seq[i]%12; document.querySelectorAll('[data-tv="'+s.id+'"] .tvd[data-pc="'+pc+'"]').forEach(e=>e.classList.add("on")); const sp = document.querySelectorAll('[data-tv="'+s.id+'"] .tvs')[i % degs.length]; if(sp) sp.classList.add("on"); }); }
+
+/* kwintencirkel */
+const COF = ["C","G","D","A","E","B","F#","Db","Ab","Eb","Bb","F"], COFm = ["Am","Em","Bm","F#m","C#m","G#m","Ebm","Bbm","Fm","Cm","Gm","Dm"];
+function tvCircle(s, st){
+  const k = st.k, c = 150, R1 = 128, R2 = 84, R3 = 44; let g = '';
+  const seg = (i, r0, r1) => { const a0 = (i*30 - 105)*Math.PI/180, a1 = (i*30 - 75)*Math.PI/180, p = (r,a) => (c + r*Math.cos(a)).toFixed(1)+' '+(c + r*Math.sin(a)).toFixed(1); return 'M'+p(r0,a0)+' L'+p(r1,a0)+' A'+r1+' '+r1+' 0 0 1 '+p(r1,a1)+' L'+p(r0,a1)+' A'+r0+' '+r0+' 0 0 0 '+p(r0,a0)+'Z'; };
+  for(let i=0;i<12;i++){ const role = i===k ? "I" : i===(k+11)%12 ? "IV" : i===(k+1)%12 ? "V" : "", a = (i*30 - 90)*Math.PI/180;
+    g += '<g class="tvk '+(role ? "k"+role : "")+'" data-tva="key" data-v="'+i+'"><path d="'+seg(i,R2,R1)+'"/><text x="'+(c+106*Math.cos(a)).toFixed(1)+'" y="'+(c+106*Math.sin(a)+5).toFixed(1)+'">'+COF[i]+'</text>'+(role ? '<text class="tvrn" x="'+(c+106*Math.cos(a)).toFixed(1)+'" y="'+(c+106*Math.sin(a)+18).toFixed(1)+'">'+role+'</text>' : '')+'</g>';
+    g += '<g class="tvk m '+(i===k ? "kvi" : "")+'" data-tva="key" data-v="'+i+'"><path d="'+seg(i,R3,R2-4)+'"/><text x="'+(c+64*Math.cos(a)).toFixed(1)+'" y="'+(c+64*Math.sin(a)+4).toFixed(1)+'">'+COFm[i]+'</text></g>'; }
+  g += '<text class="tvcc" x="'+c+'" y="'+(c+5)+'">'+COF[k]+'</text>';
+  return '<svg class="tvcirc" viewBox="0 0 300 300" role="img" aria-label="Kwintencirkel">'+g+'</svg>'+
+    '<div class="tvlegend"><span class="kI">I '+COF[k]+'</span><span class="kIV">IV '+COF[(k+11)%12]+'</span><span class="kV">V '+COF[(k+1)%12]+'</span><span class="kvi">vi '+COFm[k]+'</span></div>'+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel I-IV-V-I">Speel I-IV-V-I</button><span class="tvhint">Tik een toonsoort</span></div>';
+}
+function tvCirclePlay(s, st){ const k = st.k, roots = [COF[k], COF[(k+11)%12], COF[(k+1)%12], COF[k]]; tvPlay(roots.map(r => chordMidis(r)), 0.9, i => { document.querySelectorAll('[data-tv="'+s.id+'"] .tvlegend span').forEach((e,j) => e.classList.toggle("on", i>=0 && j===[0,1,2,0][i])); if(i<0) tvDone(s); }); }
+
+/* akkoorden */
+const CT = {"":["1","3","5"], m:["1","b3","5"], dim:["1","b3","b5"], maj7:["1","3","5","7"], "7":["1","3","5","b7"], m7:["1","b3","5","b7"], m7b5:["1","b3","b5","b7"], "9":["1","3","5","b7","9"], "13":["1","3","5","b7","9","13"]};
+const CTN = {"":"majeur", m:"mineur", dim:"verminderd", maj7:"maj7", "7":"dominant 7", m7:"m7", m7b5:"m7b5", "9":"9", "13":"13"};
+function parseChord(n){ const m = n.match(/^([A-G][#b]?)(.*)$/); return {root:m[1], type:m[2]}; }
+function chordMidis(n){ const c = parseChord(n), r = rootMidi(c.root, 43), degs = CT[c.type] || CT[""]; return degs.filter(d => c.type!=="13" || d!=="9").map(d => r + degSemi(d)); }
+function tvChord(s, st){
+  const V = s.viz, degs = CT[st.t], inv = st.inv||0, order = degs.slice(0,3).map((d,i,a) => a[(i+inv)%3]).concat(degs.slice(3));
+  const ladder = ["1","2","3","4","5","6","7","9","11","13"].map(d => { const hit = degs.find(x => x.replace(/\D/g,"")===d); return '<span class="tvs'+(hit ? (d==="1"?" r":" f") : " off")+'"><b>'+esc(hit ? spell(st.root, hit) : spell(st.root, d))+'</b><small>'+esc(hit ? (hit==="1"?"R":hit) : d)+'</small></span>'; }).join("");
+  return '<div class="tvrow">'+V.roots.map(r => '<button type="button" class="tvc'+(r===st.root?" sel":"")+'" data-tva="root" data-v="'+r+'">'+r+'</button>').join("")+'</div>'+
+    '<div class="tvrow tvopts">'+V.types.map(t => '<button type="button" class="tvc'+(t===st.t?" sel":"")+'" data-tva="type" data-v="'+t+'">'+esc(st.root+t)+'</button>').join("")+'</div>'+
+    '<p class="tvcap">Om de noot uit de ladder: '+esc(st.root+st.t)+' ('+esc(CTN[st.t])+')</p><div class="tvstrip tvladder">'+ladder+'</div>'+
+    '<div class="tvchord">'+order.map((d,i) => '<span class="tvn'+(d==="1"?" r":"")+'" style="--i:'+i+'"><b>'+esc(spell(st.root,d))+'</b><small>'+esc(d==="1"?"R":d)+'</small></span>').reverse().join("")+'</div>'+
+    (V.inv ? '<div class="tvrow tvopts">'+["Grondligging","1e omkering","2e omkering"].map((l,i) => '<button type="button" class="tvc'+(i===inv?" sel":"")+'" data-tva="inv" data-v="'+i+'">'+l+'</button>').join("")+'</div>' : '')+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel samen">Speel samen</button><button type="button" class="btn small ghost" data-tva="arp">Noot voor noot</button></div>';
+}
+function tvChordMidis(st){ const degs = CT[st.t], inv = st.inv||0, r = rootMidi(st.root, 48); let ms = degs.map(d => r + degSemi(d)); for(let i=0;i<inv;i++) ms[i] += 12; ms = ms.slice(0,3).sort((a,b)=>a-b).concat(ms.slice(3)); return ms; }
+
+/* akkoordreeksen (blues-vorm, secundaire dominanten, backdoor, tritonus) */
+const FN = n => { return n; };
+function tvProgBars(s, st){ const V = s.viz; if(V.blues){ const k = V.key, I = k+"7", IV = spell(k,"4")+"7", Vv = spell(k,"5")+"7"; return [I, st.q ? IV : I, I, I, IV, IV, I, I, Vv, IV, I, st.ta ? Vv : I].map(c => ({c, f: c===I ? "I" : c===IV ? "IV" : "V"})); }
+  const key = V.vars[st.o][2] || V.key; return V.vars[st.o][1].map(c => { const r = parseChord(c).root, iv = (rootPc(r) - rootPc(key) + 12) % 12; return {c, f: iv===0 ? "I" : /7$/.test(c) && !/m7/.test(c) ? "V" : "IV"}; }); }
+function tvProg(s, st){
+  const V = s.viz, bars = tvProgBars(s, st);
+  const notes = c => { const p = parseChord(c); return (CT[p.type]||CT[""]).map(d => spell(p.root, d)); };
+  const shared = V.notes && st.o===1 ? ["B","F","Cb"] : V.notes ? ["B","F"] : [];
+  return (V.blues ? '<div class="tvrow tvopts"><button type="button" class="tvc'+(st.q?" sel":"")+'" data-tva="q">Quick change</button><button type="button" class="tvc'+(st.ta?" sel":"")+'" data-tva="ta">Turnaround</button></div>' :
+      '<div class="tvrow tvopts">'+V.vars.map((v,i) => '<button type="button" class="tvc'+(i===st.o?" sel":"")+'" data-tva="opt" data-v="'+i+'">'+esc(v[0])+'</button>').join("")+'</div>')+
+    '<div class="tvbars'+(V.blues?" b12":"")+'">'+bars.map((b,i) => '<div class="tvbar f'+b.f+'" data-i="'+i+'"><b>'+esc(b.c)+'</b><small>'+(V.blues ? (i+1)+' · '+b.f : b.f==="I" ? "thuis" : b.f==="V" ? "spanning" : "op pad")+'</small>'+(V.notes ? '<em>'+notes(b.c).map(n => shared.includes(n) && b.f==="V" ? '<u>'+esc(n)+'</u>' : esc(n)).join(" ")+'</em>' : '')+'</div>').join("")+'</div>'+
+    '<div class="tvlegend"><span class="kI">thuis</span><span class="kIV">op pad</span><span class="kV">spanning</span></div>'+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel">Speel</button><span class="tvhint">Kijk welk vak oplicht</span></div>';
+}
+function tvProgPlay(s, st){ const bars = tvProgBars(s, st), blues = s.viz.blues, beat = blues ? 0.42 : 0.55, per = blues ? 2 : 4; const seq = []; bars.forEach(b => { for(let i=0;i<per;i++) seq.push(chordMidis(b.c)); });
+  tvPlay(seq, beat, i => { const el = document.querySelector('[data-tv="'+s.id+'"]'); if(!el) return; el.querySelectorAll(".tvbar").forEach((e,j) => e.classList.toggle("on", i>=0 && j===Math.floor(i/per))); if(i<0) tvDone(s); }); }
+
+/* ritme: 2 maten, elke tel in 2 of 3 */
+const RH = [["Achtsten","1 en 2 en", [1,1]],["Triolen","1 trip-let", [1,1,1]],["Shuffle","1 · let", [1,0,1]]];
+function tvRhythm(s, st){ const r = RH[st.o], n = r[2].length, cnt = st.o===0 ? ["","en"] : st.o===1 ? ["","trip","let"] : ["","","let"];
+  let cells = ""; for(let b=0;b<4;b++) for(let j=0;j<n;j++) cells += '<span class="tvcell'+(j===0?" beat":"")+(r[2][j]?"":" rest")+'" data-i="'+(b*n+j)+'"><b>'+(j===0 ? (b%4)+1 : cnt[j])+'</b></span>';
+  return '<div class="tvrow tvopts">'+RH.map((x,i) => '<button type="button" class="tvc'+(i===st.o?" sel":"")+'" data-tva="opt" data-v="'+i+'">'+x[0]+'</button>').join("")+'</div>'+
+    '<div class="tvrhythm n'+n+'">'+cells+'</div><p class="tvcap">Tel: '+esc(r[1])+'</p>'+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel 2 maten">Speel 2 maten</button><span class="tvhint">Klik = tel, noot = aanslag</span></div>';
+}
+function tvRhythmPlay(s, st){ if(!ensureAudio()) return; const r = RH[st.o], n = r[2].length, beat = 0.6, t0 = AC.currentTime + 0.08;
+  for(let b=0;b<8;b++){ tone(b%4===0 ? 1568 : 1175, t0 + b*beat, 0.05, 0.05, "triangle"); for(let j=0;j<n;j++){ const t = t0 + b*beat + j*beat/n, i = b*n+j; if(r[2][j]) pluck(j===0 ? 45 : 52, t, j===0 ? 0.5 : 0.35); tvTimers.push(setTimeout(() => { const el = document.querySelector('[data-tv="'+s.id+'"]'); if(el) el.querySelectorAll(".tvcell").forEach(c => c.classList.toggle("on", +c.dataset.i===i % (4*n))); }, (t - AC.currentTime)*1000)); } }
+  tvTimers.push(setTimeout(() => tvDone(s), (8*beat + 0.3)*1000)); }
+
+function tvDone(s){ const el = document.querySelector('[data-tv="'+s.id+'"]'); if(!el) return; el.querySelectorAll(".on").forEach(e => e.classList.remove("on")); const b = el.querySelector("[data-tva=play]"); if(b){ b.classList.remove("busy"); b.textContent = b.dataset.lbl; } }
+function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1}); }
+function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
+function tvHtml(s){ return s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : ''; }
+function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id); }
+document.addEventListener("click", e => { const a = e.target.closest("[data-tva]"); if(!a) return; const box = a.closest("[data-tv]"); if(!box) return; const s = tvLookup(box.dataset.tv); if(!s || !s.viz) return; const st = tvState(s), k = a.dataset.tva, v = a.dataset.v;
+  if(k==="note"){ ensureAudio() && pluck(+a.dataset.m, AC.currentTime+0.02, 0.5); a.classList.add("on"); setTimeout(()=>a.classList.remove("on"), 450); return; }
+  if(k==="play"){ const busy = a.classList.contains("busy"); tvStopAll(); if(busy) return; a.classList.add("busy"); a.textContent = "Stop"; const t = s.viz.type; (t==="scale" ? tvScalePlay : t==="circle" ? tvCirclePlay : t==="chord" ? (x,y) => tvPlay([tvChordMidis(y)], 1.2, i => { if(i<0) tvDone(x); }) : t==="prog" ? tvProgPlay : tvRhythmPlay)(s, st); return; }
+  if(k==="arp"){ tvStopAll(); const ms = tvChordMidis(st); tvPlay(ms, 0.38, i => box.querySelectorAll(".tvchord .tvn").forEach((n,j,all) => n.classList.toggle("on", i>=0 && all.length-1-j===i))); return; }
+  tvStopAll();
+  if(k==="root") st.root = v; else if(k==="opt") st.o = +v; else if(k==="type") st.t = v; else if(k==="inv") st.inv = +v; else if(k==="key") st.k = +v; else if(k==="lab") st.lab = st.lab==="n" ? "d" : "n"; else if(k==="q") st.q = st.q ? 0 : 1; else if(k==="ta") st.ta = st.ta ? 0 : 1;
+  box.innerHTML = tvInner(s);
+  if(k==="key") tvCirclePlay(s, st); else if(k==="type" || k==="inv") tvPlay([tvChordMidis(st)], 1.2);
+});
 /* ---------- lastig stukje (Kevin Nickens: oefen alleen wat je nog niet kunt) ---------- */
 const HKEY = "bluesroad.hard."+PROFILE;
 function hardGet(){ try{ return JSON.parse(localStorage.getItem(HKEY)||"{}"); }catch(e){ return {}; } }
@@ -3005,7 +3308,7 @@ function renderPlan(S, ci, planIdx){
     p.steps.forEach(s => {
       const i = ALL.indexOf(s), ok = isDone(s.id), cur = i===ci;
       h += '<li class="'+(ok?'ok':'')+(cur?' cur':'')+'"><details class="s" data-id="'+s.id+'"'+(openNow.has(s.id)?' open':'')+'><summary><span class="dot">'+CHECK+'</span><span class="st">'+T(s.title)+'</span><span class="wk">'+(cur?'Nu · ':'')+wl(S[s.id])+'</span><span class="chev">▶</span></summary>'+
-        '<div class="sb"><div>'+smartText(s.goal)+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
+        '<div class="sb"><div>'+tvHtml(s)+smartText(s.goal)+(s.reel ? '<p class="tvsrc">Theorie '+esc(s.reel)+' · volgorde uit de reel van Brandon D&#39;Eon en Lexi Rose</p>' : '')+'<div class="check goal1"><b>Doel van deze les:</b> '+esc(s.done)+'</div>'+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+vid(s.v[0], s.v[1], "Hoofdles · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede hoofdles · opent op YouTube") : "")+
         extrasFold(s)+'</div>'+
         '<div>'+watchList(s)+keepList(s)+
         '<label class="done" for="cb-'+s.id+'"><input type="checkbox" id="cb-'+s.id+'" data-step="'+s.id+'"'+(ok?' checked':'')+'> Deze les kan ik</label></div>'+
