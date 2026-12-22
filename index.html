@@ -587,7 +587,7 @@ label.ed.cur{background:var(--c-ear-s)}
 @media (max-width:520px){.avtop{flex-direction:column;align-items:flex-start}.avprev{width:130px;height:130px}}
 .avcats{position:sticky;top:58px;z-index:5;background:var(--bg);padding:6px 0;overflow-x:auto;flex-wrap:nowrap}
 .avcats button{flex:none}
-.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:6px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:6px}
 .avgrid.colors{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}
 .avlbl{margin:16px 0 8px}
 .avsw small{display:grid;place-items:center;height:100%;font-size:.62rem;font-weight:800;color:#fff;text-shadow:0 1px 2px #0008;line-height:1.1;text-align:center}
@@ -1572,6 +1572,21 @@ body.iqopen{overflow:hidden}
 #iqDet.iqres #iqQuit{flex:1;order:5;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)}
 #iqDet.iqres .btnrow{order:5;margin-top:12px}
 #iqDet.iqres .score{order:1}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:0 0 8px}
+.chcell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.chbox{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:8px 6px;color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.chbox:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.chbox b{font-family:var(--serif);font-size:1.05rem}
+.chbox small{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.25}
+.chsvg{width:100%;max-width:120px;height:auto}
+.chsvg .chs,.chsvg .chf{stroke:var(--muted);stroke-width:1}
+.chsvg .chf.nut{stroke:var(--ink);stroke-width:4}
+.chsvg .chdot{fill:var(--accent)}
+.chsvg .chnum{fill:#1a1206;font:700 10px var(--body);text-anchor:middle}
+.chsvg .chx{fill:var(--muted);font:700 12px var(--body);text-anchor:middle}
+.chsvg .cho{fill:none;stroke:var(--ink);stroke-width:1.4}
+.chsvg .chbase{fill:var(--muted);font:700 10px var(--body);text-anchor:end}
+.chcell .ts{font-size:.75rem}
 </style>
 </head>
 <body>
@@ -2097,6 +2112,7 @@ const PHASES_FINN = [
     watch:[["0:25","De makkelijkste versie in A, om de vorm te leren"],["1:10","De standaard 12-maats riff"],["3:04","De shuffle, deel 1"],["5:16","De shuffle, deel 2"],["7:22","Zo oefen je het: tips en trucs"],["9:47","Jammen: meespelen"]],
     keep:["Eerst de makkelijke versie tot je de 12 maten uit je hoofd kent","Daarna de shuffle, met metronoom vanaf 60 bpm","Speel mee met het jamstuk aan het eind (9:47)"],
     done:"3 rondes van 12 maten shuffle op 70 bpm zonder te stoppen.", tab:"shuffle"},
+   {id:"s7", w:1, title:"Septiemakkoorden: de 6 blues-grepen ¦ open 7th chords", goal:"De akkoorden waar de blues op draait. Justin noemt E7, A7, D7, G7, C7 en B7 de zes grepen voor de blues: in elke 12-maats kom je ze tegen. C7 ken je al. E7, A7 en D7 leer je het snelst, B7 kost het meeste werk.", v:["JBUKxR_y0nA", "7th Chord Grips & Variations For Beginners Guitar Players (JustinGuitar, 13 min)"], ex:[], watch:[["0:01", "Wat een septiemakkoord is: je voegt de noot een hele toon onder de grondtoon toe"], ["1:22", "E7: til bij E je ringvinger op"], ["2:24", "Vollere E7: pink op de B-snaar, 3e fret"], ["3:15", "A7: begin met middel- en ringvinger"], ["3:39", "Bluesier A7 met een wijsvinger-barré en de G op de hoge e"], ["4:30", "D7: de omgekeerde driehoek van D"], ["5:44", "G7: ringvinger op de lage E, wijsvinger op de hoge e"], ["6:43", "C7: C plus je pink op de G-snaar, 3e fret"], ["8:08", "B7: de lastigste, en die heb je nodig voor blues in E"], ["10:21", "Zo oefen je ze: eerst los, dan wissels E7–B7, B7–A7, G7–C7 en C7–D7"]], keep:["Speel elk akkoord los en check of elke snaar klinkt", "1-minuut-wissels: E7–B7, B7–A7, G7–C7 en C7–D7", "Speel je 12-maats shuffle in E met E7, A7 en B7", "Leer ze uit je hoofd, zonder plaatje"], done:"Alle zes de grepen staan binnen een paar seconden, en een 12-maats in E met E7, A7 en B7 loopt zonder stoppen.", chords:[{"n": "E7", "f": "0,2,0,1,0,0", "g": "0,2,0,1,0,0", "t": "1:22"}, {"n": "E7", "d": "met pink, voller", "f": "0,2,2,1,3,0", "g": "0,2,3,1,4,0", "t": "2:24"}, {"n": "A7", "f": "x,0,2,0,2,0", "g": "0,0,2,0,3,0", "t": "3:15"}, {"n": "A7", "d": "bluesier (Clapton)", "f": "x,0,2,2,2,3", "g": "0,0,1,1,1,0", "t": "3:39"}, {"n": "D7", "f": "x,x,0,2,1,2", "g": "0,0,0,2,1,3", "t": "4:30"}, {"n": "G7", "f": "3,x,0,0,0,1", "g": "3,0,0,0,0,1", "t": "5:44"}, {"n": "C7", "f": "x,3,2,3,1,0", "g": "0,3,2,4,1,0", "t": "6:57"}, {"n": "B7", "f": "x,2,1,2,0,2", "g": "0,2,1,3,0,4", "t": "9:14"}]},
    {id:"a3", w:1, title:"Eerste Mayer-nummer: Free Fallin'", chain:"Neem je mee: je duim op de basnoot en een vast picking-patroon. Dat komt terug in Heart of Life en Stop This Train, en aan het eind speel je de volledige live-versie.", goal:"Zijn live-versie van Tom Petty's nummer (Where the Light Is). Makkelijke akkoorden en je speelt meteen echte muziek.",
     v:["dNlZSQCO92Q","Free Fallin' John Mayer-versie, met tabs (GuitarZero2Hero)"],
     ex:[["xf7Qf1JXgnY","Makkelijker: alleen akkoorden en strumming (Guitar Legend)"]],
@@ -2108,7 +2124,7 @@ const PHASES_FINN = [
     ex:[["y5FSu_WqJhg","5 Simple Barre Chord Tips (GuitarZero2Hero, 7 min): bouw het akkoord op vanuit een powerchord"],["BkUwCSRmlEw","Week 2: mineur barré-akkoorden in 3 stappen (JustinGuitar, 11 min)"]],
     watch:[["4:01","Welk akkoord speel je? De grondtoon op de lage E-snaar"],["6:49","Op een akoestische gitaar is het zwaarder dan elektrisch: dat is normaal"],["9:11","Tip 1: wijsvinger vlak achter de fret en iets op zijn kant rollen, licht gebogen"],["13:40","Tip 2: duim ongeveer achter je wijsvinger"],["14:35","Tip 3: een piepklein draaitje in je pols geeft extra druk"],["15:37","Tip 4: pols plat en licht terugtrekken met je arm, in plaats van knijpen"],["21:44","Nog steeds te zwaar? Misschien ligt het aan je gitaar (hoge snaarligging)"],["22:48","Oefenen: zet hem neer, strum, check elke snaar los en zoek per snaar de fout"],["27:12","Daarna nummers spelen met alleen barré-akkoorden, tot je hand moe is"]],
     keep:["5 minuten: akkoord neerzetten met alle stappen, strum, elke snaar los checken, loslaten, hand schudden, opnieuw","5 minuten: een nummer met alleen barré-akkoorden, zo lang als je kunt, dan even rust","Begin rond de 5e fret; schuif pas later naar F op de 1e fret","Klinkt het nog niet? Powerchord, dan middelvinger erbij, dan pas de hele barré","Daarna in elke fase 2 minuten per dag: blijf ze bijhouden"],
-    done:"Een majeur barré-akkoord rond de 5e fret staat binnen een paar seconden en alle zes snaren klinken. In week 2 hetzelfde voor mineur.", tab:"barre"}
+    done:"Een majeur barré-akkoord rond de 5e fret staat binnen een paar seconden en alle zes snaren klinken. In week 2 hetzelfde voor mineur.", chords:[{"n": "A", "d": "E-vorm, 5e fret", "f": "5,7,7,6,5,5", "g": "1,3,4,2,1,1", "t": "4:01"}, {"n": "Am", "d": "E-vorm, 5e fret", "f": "5,7,7,5,5,5", "g": "1,3,4,1,1,1"}], tab:"barre"}
   ]},
  {n:2, title:"Pentatonisch & bluestaal ¦ pentatonic scale & blues licks", why:"Eén toonladdervorm, met de technieken en licks die er blues van maken. Daarna je eerste improvisatie en je eerste akkoorden van gehoor.",
   steps:[
@@ -2136,6 +2152,7 @@ const PHASES_FINN = [
     watch:[["0:35","Waarom vibrato het verschil maakt"],["2:10","Wijsvinger op de 10e fret van de B-snaar"],["2:33","Hefboom: je knokkel en de beweging"],["3:33","Snel of langzaam, afhankelijk van de sfeer"],["4:01","Hetzelfde met je ringvinger"],["5:05","Houd het tempo van je vibrato gelijk"],["6:18","Vibrato op een bend"]],
     keep:["Vibrato met wijsvinger en ringvinger, elke dag even","Bend eerst zuiver, pas dan vibrato"],
     done:"Gelijkmatig vibrato op een noot en op een bend."},
+   {id:"s7b", w:2, title:"Septiemakkoorden als barré: blues in elke toonsoort ¦ barre 7th chords", goal:"Met de barré-vormen speel je een blues in elke toonsoort, ook waar geen open akkoorden voor zijn. E-vorm: til bij je barré-akkoord je pink op. A-vorm: Justins bluesversie met je pink op de hoge e. En Justins kleine greep van 3 noten, die hij zelf het meest gebruikt.", v:["i36Py9SmIck", "7th Barre Chords + mini Hack! (JustinGuitar, 13 min)"], ex:[["X8y6qz9tN6A", "A Shape Barre Chords: Dominant 7ths, perfect for Blues (JustinGuitar, 8 min)"]], watch:[["1:04", "E-vorm: til je pink op (hier A7 op de 5e fret)"], ["1:37", "Klinkt de D-snaar niet? Check je barré, ringvinger en middelvinger"], ["4:20", "Mooiere variant: pink 3 fretten boven de barré op de B-snaar"], ["5:45", "Justin speelt meestal een kleiner akkoord"], ["6:10", "De greep van 3 noten: grondtoon, b7 en grote terts"], ["7:16", "Blues in G met het kleine vormpje"], ["9:57", "Oefenen: een 12-maats in G (G7, C7, D7) of in C"], ["1:00", "A-vorm voor blues: pink één fret boven je ringvinger op de hoge e", "X8y6qz9tN6A"], ["2:13", "A-vorm, de klassieke versie", "X8y6qz9tN6A"], ["5:09", "Oefen in A♭ of B♭: daar heb je geen open akkoorden", "X8y6qz9tN6A"]], keep:["5 minuten: barré majeur, mineur en 7 neerzetten en elke snaar checken", "5 minuten: een 12-maats in G met alleen barré-septiemakkoorden", "Groove gaat voor: niet elke noot hoeft perfect te klinken als het goed voelt (Justin, 8:32)", "Probeer de greep van 3 noten in dezelfde blues"], done:"Een 12-maats in G (G7, C7, D7) helemaal met barré-grepen of de greep van 3 noten, zonder te stoppen.", chords:[{"n": "A7", "d": "E-vorm", "f": "5,7,5,6,5,5", "g": "1,3,1,2,1,1", "t": "1:04"}, {"n": "A7", "d": "E-vorm met pink", "f": "5,7,5,6,8,5", "g": "1,3,1,2,4,1", "t": "4:20"}, {"n": "A7", "d": "3 noten", "f": "5,x,5,6,x,x", "g": "1,0,2,3,0,0", "t": "6:10"}, {"n": "C7", "d": "A-vorm, blues", "f": "x,3,5,5,5,6", "g": "0,1,3,3,3,4", "t": "1:00", "v": "X8y6qz9tN6A"}, {"n": "C7", "d": "A-vorm, klassiek", "f": "x,3,5,3,5,3", "g": "0,1,3,1,4,1", "t": "2:13", "v": "X8y6qz9tN6A"}]},
    {id:"b4", w:3, title:"Je eerste 5 blueslicks ¦ 5 blues licks", goal:"Licks zijn de woorden van de bluestaal. Je leert ze in patroon 1, de vorm die je al kent.",
     v:["Gu2esZ-PzFM","5 Blues Guitar Licks from Minor Pentatonic Scales (JustinGuitar, 15 min)"],
     ex:[["hAuPpjcpZSU","Daarna: je eerste bluessolo met 8 makkelijke licks (Marc Guitar)"]],
@@ -2176,6 +2193,7 @@ const PHASES_FINN = [
     watch:[["0:43","Leer de vorm heel langzaam"],["1:58","Grondtoon: 10e fret op de B-snaar"],["2:55","Hoe hij aansluit op patroon 1"],["5:41","Vingerzetting"],["8:28","Bends zijn het belangrijkst, met je ringvinger"],["11:42","Metronoom: 60, 65, 70 bpm…"],["13:05","Welke noten wel en niet goed zijn om te benden"]],
     keep:["Zoek de grondtonen, speel er een lickje omheen (Justins tip)","Zoek waar die lick aansluit op patroon 1"],
     done:"Vloeiend schuiven tussen patroon 1 en 2.", tab:"pent2"},
+   {id:"s9", w:2, title:"9- en 13-akkoorden: de funky blues-kleur ¦ 9th & 13th chords", goal:"Een C9 of C13 mag bijna altijd op de plek van C7. Justin geeft drie 9-grepen (grondtoon op de A-, de lage E- en de D-snaar) en twee 13-grepen. Kies er een paar die je mooi vindt: groove gaat voor veel akkoorden.", v:["FYWgO4ckyyk", "Guitar Chord Extensions - 9th and 13th Chords (JustinGuitar, 17 min)"], ex:[], watch:[["1:01", "C9, C11 en C13 zijn vervangers voor C7: als het goed klinkt, is het goed"], ["2:04", "C9: ringvinger-barré over de dunste 3 snaren, middelvinger reikt eroverheen"], ["3:04", "C9 zonder de hoge e"], ["4:01", "C9 met de grondtoon op de lage E (die speel je niet)"], ["5:09", "F9 met de grondtoon op de D-snaar"], ["5:34", "Blues in C op één plek: C9, F9, G9"], ["7:07", "G13"], ["8:03", "C13: C9 plus je pink twee fretten hoger"], ["11:09", "Meer akkoorden is niet beter: groove telt"], ["13:13", "Ritme: op 1 en op de 'en' na 2, kort afgedempt"]], keep:["Blues in C met C9, F9 en G9 op één plek (5:34)", "Ritme op 1 en 2-en, kort en afgedempt", "Kies 2 grepen die je mooi vindt en meng ze met je septiemakkoorden"], done:"Een 12-maats in C met C9, F9 en G9 in Justins ritme, met één 13-akkoord ertussen.", chords:[{"n": "C9", "d": "grondtoon A-snaar", "f": "x,3,2,3,3,3", "g": "0,2,1,3,3,3", "t": "2:04"}, {"n": "C9", "d": "zonder hoge e", "f": "x,3,2,3,3,x", "g": "0,2,1,3,4,0", "t": "3:04"}, {"n": "C9", "d": "grondtoon lage E, niet gespeeld", "f": "x,7,8,7,8,x", "g": "0,1,3,2,4,0", "t": "4:01"}, {"n": "F9", "d": "grondtoon D-snaar", "f": "x,x,3,2,4,3", "g": "0,0,2,1,4,3", "t": "5:09"}, {"n": "G13", "f": "3,x,3,4,5,x", "g": "1,0,2,3,4,0", "t": "7:07"}, {"n": "C13", "f": "x,3,2,3,3,5", "g": "0,2,1,3,3,4", "t": "8:03"}]},
    {id:"d4", w:2, title:"Triaden over de hele hals ¦ triads across the neck", goal:"Kleine akkoordjes op twee of drie snaren: de basis van Mayers akkoordspel. Deze les vindt ze zonder theorie, met een simpel systeem.",
     v:["8Ou9-S-mDTs","TRIADS all across the fretboard - No theory (Learning Guitar Secrets, 17 min)"],
     ex:[["W4ZeaKoynv4","Daarna dieper: Demystifying Triads and CAGED (Fret Science)"],["pJ1dvXUR7EY","Oefeningen: triaden met CAGED (Molly Miller)"]],
@@ -2660,7 +2678,7 @@ const TH = {
 };
 /* waar elke theorieles in Finns route komt: na deze les-id */
 /* [na deze les, nieuwe les]; "<id" = vóór die les */
-const TH_AFTER = [["a1","t1"],["d0","t2"],["t2","t3"],["t3","t5"],["b1","t4"],["b4","t6"],["t6","t7"],["t7","t8"],["f1","t9"],["e1","t11"],["t11","t10"],["e4","t13"],["<f3","t12"],["f3","t14"]];
+const TH_AFTER = [["a1","t1"],["d0","t2"],["t2","t3"],["t3","t5"],["b1","t4"],["b4","t6"],["t6","t7"],["t7","t8"],["f1","t9"],["s9","t11"],["e1","t10"],["e4","t13"],["<f3","t12"],["f3","t14"]];
 TH_AFTER.forEach(([after, id]) => { const before = after[0]==="<", ref = before ? after.slice(1) : after; for(const p of PHASES_FINN){ const i = p.steps.findIndex(s => s.id===ref); if(i>=0){ p.steps.splice(before ? i : i+1, 0, TH[id]); break; } } });
 const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
@@ -3182,7 +3200,34 @@ async function vibMe(s, st, box){ st.err = ""; const ok = await micStart(); if(!
   box.innerHTML = tvVib(s, st); }
 function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1, sp:0, hi:null, run:0, bad:0, f:0, w:2, tick:1, mode:null}); }
 function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="vib" ? tvVib(s, st) : t==="hand" ? tvHand(s, st) : t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
-function tvHtml(s){ return s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : ''; }
+function tvHtml(s){ return (s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : '')+chordsHtml(s); }
+/* akkoordplaatjes: snaren verticaal (lage E links), zoals in elk akkoordboek. f = fret per snaar (x = niet spelen), g = vinger per snaar (0 = geen nummer) */
+function chordBox(c){
+  const F = c.f.split(","), G = (c.g||"0,0,0,0,0,0").split(",");
+  const fr = F.map(x => x==="x" ? -1 : +x), used = fr.filter(x => x>0), lo = used.length ? Math.min(...used) : 1, hi = used.length ? Math.max(...used) : 1;
+  const base = hi <= 4 ? 1 : lo, rows = Math.max(4, hi-base+1), sx = 16, sy = 20, x0 = 22, y0 = 30, W = x0*2+sx*5, H = y0+sy*rows+14;
+  let o = '<svg viewBox="0 0 '+W+' '+H+'" class="chsvg" role="img" aria-label="'+esc(c.n)+': '+F.join(" ")+'">';
+  for(let i=0;i<=rows;i++) o += '<line x1="'+x0+'" y1="'+(y0+i*sy)+'" x2="'+(x0+sx*5)+'" y2="'+(y0+i*sy)+'" class="chf'+(i===0 && base===1 ? ' nut' : '')+'"/>';
+  for(let i=0;i<6;i++) o += '<line x1="'+(x0+i*sx)+'" y1="'+y0+'" x2="'+(x0+i*sx)+'" y2="'+(y0+rows*sy)+'" class="chs"/>';
+  if(base>1) o += '<text x="'+(x0-9)+'" y="'+(y0+sy*0.5+3)+'" class="chbase">'+base+'</text>';
+  const bars = {};
+  fr.forEach((f,i) => { const g = +G[i]||0; if(f>0 && g){ const k = g+":"+f; (bars[k] = bars[k]||[]).push(i); } });
+  const inBar = new Set();
+  Object.entries(bars).forEach(([k, ss]) => { if(ss.length<2) return; const [g,f] = k.split(":").map(Number), a = Math.min(...ss), b = Math.max(...ss), y = y0+(f-base+0.5)*sy;
+    for(let i=a;i<=b;i++) if(fr[i]===f) inBar.add(i);
+    o += '<rect x="'+(x0+a*sx-7)+'" y="'+(y-7)+'" width="'+((b-a)*sx+14)+'" height="14" rx="7" class="chdot"/><text x="'+(x0+(a+b)/2*sx)+'" y="'+(y+4)+'" class="chnum">'+g+'</text>'; });
+  fr.forEach((f,i) => { const x = x0+i*sx;
+    if(f<0) o += '<text x="'+x+'" y="'+(y0-8)+'" class="chx">×</text>';
+    else if(f===0) o += '<circle cx="'+x+'" cy="'+(y0-12)+'" r="4.5" class="cho"/>';
+    else if(!inBar.has(i)){ const y = y0+(f-base+0.5)*sy, g = +G[i]||0; o += '<circle cx="'+x+'" cy="'+y+'" r="7" class="chdot"/>'+(g ? '<text x="'+x+'" y="'+(y+4)+'" class="chnum">'+g+'</text>' : ''); } });
+  o += '</svg>';
+  const midis = fr.map((f,i) => f<0 ? null : OPENM[i]+f).filter(x => x!==null).join(",");
+  return '<button type="button" class="chbox" data-chm="'+midis+'" aria-label="'+esc(c.n)+' laten horen"><b>'+esc(c.n)+'</b>'+o+(c.d ? '<small>'+esc(c.d)+'</small>' : '')+'</button>';
+}
+function chordsHtml(s){ if(!s.chords) return ""; const v = s.v && s.v[0];
+  return '<div class="chgrid">'+s.chords.map(c => '<div class="chcell">'+chordBox(c)+(c.t ? '<a class="ts" href="'+tlink(c.v||v, c.t)+'" target="_blank" rel="noopener">▶ '+c.t+'</a>' : '')+'</div>').join("")+'</div><p class="tvsrc">Tik op een akkoord om hem te horen. Cijfers = vingers: 1 wijsvinger, 2 middelvinger, 3 ringvinger, 4 pink. × = snaar niet spelen, ○ = losse snaar, een getal links = op welke fret het plaatje begint.</p>'; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-chm]"); if(!b || !ensureAudio()) return; const t = AC.currentTime+0.03; b.dataset.chm.split(",").map(Number).forEach((m,i) => pluck(m, t+i*0.045, 0.32)); });
+
 function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id) || Object.values(TRAINERS).flatMap(t => t.steps).find(x => x.id===id) || ELEC.find(x => x.id===id); }
 document.addEventListener("click", e => { const a = e.target.closest("[data-tva]"); if(!a) return; const box = a.closest("[data-tv]"); if(!box) return; const s = tvLookup(box.dataset.tv); if(!s || !s.viz) return; const st = tvState(s), k = a.dataset.tva, v = a.dataset.v;
   if(k==="note"){ ensureAudio() && pluck(+a.dataset.m, AC.currentTime+0.02, 0.5); a.classList.add("on"); setTimeout(()=>a.classList.remove("on"), 450); return; }
