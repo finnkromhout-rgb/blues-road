@@ -1467,6 +1467,7 @@ body{word-spacing:.04em}
 .tvcap{margin:2px 0 6px}
 .cols>div{min-width:0}
 .cols a.chip.yt{white-space:normal;max-width:100%;height:auto;line-height:1.3}
+.replist{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
 .stepkop{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--ink)}
 .stepkop span,.vwarm>summary .ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1206;font:800 .9rem var(--body);flex:none}
 .vwarm.klaar>summary .ic{background:var(--good,#4caf7a);color:#fff}
@@ -1782,10 +1783,13 @@ body.iqopen{overflow:hidden}
         <button type="button" class="daychk" data-day="tech" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
       <div class="bb"><div id="tTech"></div></div>
     </article>
+    <article class="blk c-tech c-song" id="b-song" hidden>
+      <div class="bh"><span class="bn">5</span><div class="bt"><p class="bk" id="songKicker">Nummer · ± 10 min</p><h2 id="songTitle">Nummer</h2></div>
+        <button type="button" class="daychk" data-day="song" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Vandaag geoefend</span></button></div>
+      <div class="bb"><div id="tSong"></div></div>
+    </article>
   </div>
   <div class="fnext" id="fNext"><button type="button" class="btn" data-fx="next"></button></div>
-  <details class="jamdet" id="songDet" hidden></details>
-  <details class="jamdet" id="elDet" hidden></details>
   <div id="vidBox"></div>
 </section>
 
@@ -2118,12 +2122,6 @@ const PHASES_FINN = [
     keep:["Eerst de makkelijke versie tot je de 12 maten uit je hoofd kent","Daarna de shuffle, met metronoom vanaf 60 bpm","Speel mee met het jamstuk aan het eind (9:47)"],
     done:"3 rondes van 12 maten shuffle op 70 bpm zonder te stoppen.", tab:"shuffle"},
    {id:"s7", w:1, title:"Septiemakkoorden: de 6 blues-grepen ¦ open 7th chords", goal:"De akkoorden waar de blues op draait. Justin noemt E7, A7, D7, G7, C7 en B7 de zes grepen voor de blues: in elke 12-maats kom je ze tegen. C7 ken je al. E7, A7 en D7 leer je het snelst, B7 kost het meeste werk.", v:["JBUKxR_y0nA", "7th Chord Grips & Variations For Beginners Guitar Players (JustinGuitar, 13 min)"], ex:[], watch:[["0:01", "Wat een septiemakkoord is: je voegt de noot een hele toon onder de grondtoon toe"], ["1:22", "E7: til bij E je ringvinger op"], ["2:24", "Vollere E7: pink op de B-snaar, 3e fret"], ["3:15", "A7: begin met middel- en ringvinger"], ["3:39", "Bluesier A7 met een wijsvinger-barré en de G op de hoge e"], ["4:30", "D7: de omgekeerde driehoek van D"], ["5:44", "G7: ringvinger op de lage E, wijsvinger op de hoge e"], ["6:43", "C7: C plus je pink op de G-snaar, 3e fret"], ["8:08", "B7: de lastigste, en die heb je nodig voor blues in E"], ["10:21", "Zo oefen je ze: eerst los, dan wissels E7–B7, B7–A7, G7–C7 en C7–D7"]], keep:["Speel elk akkoord los en check of elke snaar klinkt", "1-minuut-wissels: E7–B7, B7–A7, G7–C7 en C7–D7", "Speel je 12-maats shuffle in E met E7, A7 en B7", "Leer ze uit je hoofd, zonder plaatje"], done:"Alle zes de grepen staan binnen een paar seconden, en een 12-maats in E met E7, A7 en B7 loopt zonder stoppen.", chords:[{"n": "E7", "f": "0,2,0,1,0,0", "g": "0,2,0,1,0,0", "t": "1:22"}, {"n": "E7", "d": "met pink, voller", "f": "0,2,2,1,3,0", "g": "0,2,3,1,4,0", "t": "2:24"}, {"n": "A7", "f": "x,0,2,0,2,0", "g": "0,0,2,0,3,0", "t": "3:15"}, {"n": "A7", "d": "bluesier (Clapton)", "f": "x,0,2,2,2,3", "g": "0,0,1,1,1,0", "t": "3:39"}, {"n": "D7", "f": "x,x,0,2,1,2", "g": "0,0,0,2,1,3", "t": "4:30"}, {"n": "G7", "f": "3,x,0,0,0,1", "g": "3,0,0,0,0,1", "t": "5:44"}, {"n": "C7", "f": "x,3,2,3,1,0", "g": "0,3,2,4,1,0", "t": "6:57"}, {"n": "B7", "f": "x,2,1,2,0,2", "g": "0,2,1,3,0,4", "t": "9:14"}]},
-   {id:"a3", w:1, title:"Eerste Mayer-nummer: Free Fallin'", chain:"Neem je mee: je duim op de basnoot en een vast picking-patroon. Dat komt terug in Heart of Life en Stop This Train, en aan het eind speel je de volledige live-versie.", goal:"Zijn live-versie van Tom Petty's nummer (Where the Light Is). Makkelijke akkoorden en je speelt meteen echte muziek.",
-    v:["dNlZSQCO92Q","Free Fallin' John Mayer-versie, met tabs (GuitarZero2Hero)"],
-    ex:[["xf7Qf1JXgnY","Makkelijker: alleen akkoorden en strumming (Guitar Legend)"]],
-    watch:[["1:17","De akkoordenreeks: die blijft het hele nummer gelijk"],["3:50","Het intro-riffje"],["10:15","Het picking-patroon"],["13:54","Playthrough om mee te spelen"]],
-    keep:["Eerst de akkoorden met simpele strum (of de makkelijke video)","Daarna het picking-patroon","Meespelen met de opname"],
-    done:"Het hele nummer meespelen zonder te stoppen."},
    {id:"d0", w:2, title:"Barré-akkoorden, eindelijk zonder gevecht ¦ barre chords", goal:"Je struikelblok van vroeger, nu met de techniek erbij. Het is vooral techniek, geen kracht. Begin niet met F op de 1e fret maar rond de 5e fret (A), dat is veel lichter. De grondtoon op de lage E-snaar bepaalt welk akkoord je speelt; die noten leer je erbij in Leer de hals.",
     v:["IxXG5S8vSd8","Fail-Proof Guide To Easy Barre Chords on Guitar (JustinGuitar, 31 min)"],
     ex:[["y5FSu_WqJhg","5 Simple Barre Chord Tips (GuitarZero2Hero, 7 min): bouw het akkoord op vanuit een powerchord"],["BkUwCSRmlEw","Week 2: mineur barré-akkoorden in 3 stappen (JustinGuitar, 11 min)"]],
@@ -2205,12 +2203,6 @@ const PHASES_FINN = [
     watch:[["1:34","Het enige wat je moet snappen: de twee-snaren-aanpak"],["3:04","Per snarenpaar: twee fretten opschuiven"],["7:04","Uitgaan van een C-akkoordvorm"],["10:22","Doorschuiven naar de dunnere snaren"],["11:11","En naar de dikkere snaren"],["13:36","Drie verschillende kleuren = een triade"]],
     keep:["Vind A, D en E als triade op de bovenste 3 snaren","Speel een blues met alleen triaden"],
     done:"Een 12-maats blues spelen met triaden in één gebied van de hals."},
-   {id:"c4", w:2, title:"Daughters", chain:"Bouwt voort op: Free Fallin' (strummen en picken). Nieuw: rijkere akkoordvormen, met een rek.", goal:"Prachtig nummer met mooie akkoorden. Justin legt de akkoordvormen geduldig uit, ook de lastige rek.",
-    v:["JFimkHUAB8w","Daughters by John Mayer (JustinGuitar, 20 min)"],
-    ex:[["iWBNfPs6kFI","Daarna: het complete nummer incl. leadpartijen (GuitarZero2Hero)"]],
-    watch:[["2:50","De akkoordvormen"],["8:54","Akkoorden en ritme van het couplet"],["18:19","De bridge samengevat"]],
-    keep:["Eerst de akkoordvormen los, dan het ritme","Daarna de leads uit de GuitarZero2Hero-les (14:31 intro-lead)"],
-    done:"Daughters van begin tot eind."},
    {id:"d1", w:2, title:"Pentatonisch patroon 3 ¦ pentatonic shape 3", goal:"Patroon 3 rond de 10e fret, plus waar de blue note zit.",
     v:["4DV9cskraBY","How to play pattern 3 of the minor pentatonic (JustinGuitar, 19 min)"], ex:[],
     watch:[["1:09","Begin en eindig op de laagste grondtoon"],["2:09","Vingerzetting per snaar"],["3:18","Langzaam, gelijkmatig, geen andere snaren laten meeklinken"],["6:58","Probeer het over een backing track"],["15:12","Maak een beeld van de vorm in je hoofd"],["16:15","Gebruik je licks uit patroon 1 en 2 en schuif door naar 3"]],
@@ -2243,12 +2235,6 @@ const PHASES_FINN = [
     watch:[["2:27","Waar je wisselt: majeur op het I-akkoord, mineur bij het IV-akkoord"],["3:48","Wat er over het D-akkoord (IV) gebeurt"],["5:11","Over de IV gewoon A mineur pentatonisch"],["9:50","Het draait erom dat je weet waar de wissel komt"],["11:08","Oefenroutine: eerste 4 maten majeur, dan mineur bij de IV"],["13:41","Licks zijn taal, maar snap ook het concept"]],
     keep:["Improviseer over een A-blues met bewuste wissels","Speel het met de majeur box en patroon 1 (zie tab)"],
     done:"Een chorus van 12 maten waarin je majeur en mineur bewust wisselt.", tab:"majbox"},
-   {id:"d5", w:3, title:"Your Body Is a Wonderland", chain:"Nieuw: Drop D, de eerste keer dat je een snaar anders stemt (lage E een hele toon omlaag naar D). Dat bereidt je voor op Heart of Life (alles een halve toon lager) en Neon (lage snaar naar C).", goal:"Een akoestisch Mayer-nummer op jouw niveau: JustinGuitar zet het bij zijn Grade 5-nummers, en Marty Music laat de akkoorden en het ritme zien. Justin speelt het in Drop D-stemming.",
-    v:["A2511LDfuGs","John Mayer Your Body Is A Wonderland Guitar Lesson + Tutorial (Marty Music)"],
-    ex:[["uLVzhZm__Hk","GuitarZero2Hero: acoustic cover met tabs en akkoorden"],["https://www.justinguitar.com/songs/john-mayer-your-body-is-a-wonderland-chords-tabs-guitar-lesson-sg-161","JustinGuitar: de les in Drop D, met akkoorden en tab"]],
-    watch:[["1:26","Stemmen: lage E een hele toon omlaag naar D"],["1:50","Het patroon voor het hele nummer: duim-bas, knijpen, tik, knijpen"],["2:57","Hetzelfde patroon langzaam"],["3:08","Naar de volgende akkoorden, zelfde patroon"],["4:18","Variaties op de hoofdriff"],["6:13","Akkoorden van het refrein: Gm, Am, Bb, C"],["8:23","Bridge en solo: jam op D mineur 9"],["9:41","De double stops (twee snaren tegelijk knijpen)"]],
-    keep:["Stem je lage E een hele toon omlaag naar D (Drop D), zoals in Justins les","Eerst de akkoorden en het ritme met Marty, dan meespelen met de opname","Zet de overgang waar je op vastloopt in 'lastig stukje'"],
-    done:"Your Body Is a Wonderland van begin tot eind meespelen met de opname."},
    {id:"f1", w:2, title:"Hoe je een solo transcribeert ¦ how to transcribe a solo", goal:"Het proces van gehoor naar spelen, nu voor een hele solo.",
     v:["xNlyoGud2A0","The transcribing process (JustinGuitar, 12 min)"],
     ex:[["WF4s8txqDYA","Transcriptie in 7 stappen"],[REMI,"Remi J: vergelijk je resultaat met zijn breakdown"]],
@@ -2263,57 +2249,17 @@ const PHASES_FINN = [
     ex:[["eWV8n2CuqHU","Triaden mengen met pentatonisch (Active Melody)"],[REMI,"Remi J: kanaal met breakdowns en theorie van Mayers spel (vanaf nu wekelijks een video)"]],
     watch:[["2:51","Het 'boxje' boven een majeur akkoordvorm"],["3:37","Hetzelfde boxje een hele toon hoger"],["5:14","De progressie met alleen A-vormen: het Hendrix-majeurakkoord"],["7:01","Barré plus hammer-on"],["8:19","Omkeringen van D en A"],["9:33","Denken in 'de wereld van' een akkoord"]],
     keep:["De versieringen op A, D en E","Twee akkoorden afwisselen met fills ertussen"],
-    done:"2 minuten versierd spelen over A–D zonder te haperen.", tab:"emb"},
-   {id:"e2", w:3, title:"Slow Dancing in a Burning Room (akoestisch)", chain:"Bouwt voort op: je akkoordversieringen uit de vorige les (hammer-ons en fills rond een akkoordvorm). Heb je hem op je elektrische zijpad al geleerd, dan ken je het nummer al; nu de akoestische versie.", goal:"Eerst de makkelijke versie, daarna de live-versie.",
-    v:["ygqjB6uWZ6c","Slow Dancing in a Burning Room acoustic lesson (GuitarZero2Hero)"],
-    ex:[["oGTuAbCroxU","Justin: de riffs uitgelegd (elektrische versie, 1 miljoen weergaven)"],["KMa-_IXKXfs","Zartimus: live akoestische versie"]],
-    watch:[["1:46","Intro en couplet (makkelijke versie)"],["5:25","Refrein (makkelijke versie)"],["8:11","De break"]],
-    keep:["Makkelijke versie eerst helemaal","Daarna de live-versie uit dezelfde les"],
-    done:"Het hele nummer, makkelijke versie of beter."},
+    done:"2 minuten versierd spelen over A–D zonder te haperen.", tab:"emb"}
+  ]},
+ {n:6, title:"Zelfstandig spelen", why:"Alles komt samen: liedjes zelf uitzoeken en erover improviseren, zonder eerst een tutorial te zoeken.",
+  steps:[
    {id:"f2", w:2, title:"De juiste noten vinden op gehoor ¦ target notes", goal:"Weten welke noot goed klinkt op welk akkoord, puur op je oor. Hiermee improviseer je in elk nummer.",
     v:["3F0U1kXlaUQ","Ear training: simple formula for finding the right notes (Active Melody, 18 min)"],
     ex:[["ayT3VPZyI1U","Zangmelodieën transcriberen"]],
     watch:[["1:14","Achtergrond: de akkoorden in A"],["6:58","Hoe je noten hoort ten opzichte van het akkoord"],["7:47","Klinkt het onaf? Eén stap omhoog of omlaag in de toonladder"],["13:56","Level 2: chromatische tussennoten"],["17:05","Alles samen in een voorbeeld"]],
     keep:["Zoek de akkoorden van een nieuw nummer zelf (bijv. Waiting on the World to Change)","Improviseer erover met deze methode","Speel dezelfde blues in E, A, G, C en D"],
-    done:"Een nieuw nummer zelf uitzoeken én erover improviseren."},
-   {id:"e3", w:3, title:"Heart of Life", chain:"Bouwt voort op: de slap-flick (fase 3) en je duim op de bas (Free Fallin'). Alles een halve toon lager stemmen ken je al van Drop D.", goal:"Slap-flick plus duimbas in een echt nummer. Let op: Mayer stemt hier alle snaren een halve toon lager.",
-    v:["ws0hjCJjSBQ","Heart of Life (live) met tab (Zartimus, 45 min)"],
-    ex:[["dgEQvqHTQbw","Snelle start: intro en couplet heel helder uitgelegd (Six String Fingerpicking)"]],
-    watch:[["0:53","De slap-flick techniek"],["2:53","Intro en couplet"],["8:58","Refrein"],["13:47","Laatste refrein en outro"],["38:34","Waarom de akkoorden zo werken"]],
-    keep:["Begin met de Six String Fingerpicking-les voor intro en couplet","Daarna Zartimus voor de rest van het nummer"],
-    done:"Heart of Life van begin tot eind."},
-   {id:"e4", w:3, title:"Stop This Train", chain:"Bouwt voort op: slap-flick en duimbas uit Heart of Life. Justin: geen beginnersmateriaal, dus het komt pas nu.", goal:"Zijn beroemdste akoestische stuk. Justin zegt het zelf: geen beginnersmateriaal, dus neem de tijd.",
-    v:["s-XS84Ivlxc","How to play Stop This Train, part 1 (JustinGuitar, 18 min)"],
-    ex:[["2_plihlQLNA","Het complete nummer incl. slap-flick (GuitarZero2Hero)"],["J5VlMMKAiBo","Paul Davids: waarom dit nummer zo moeilijk en zo mooi is"],["pE53mKhUfmE","Zartimus: de live-versie"]],
-    watch:[["4:41","De akkoorden"],["5:26","Vingerzetting die halverwege wisselt"],["6:59","De magie zit in de rechterhand"],["7:56","Wat de duim doet"],["8:46","De duim dempt ook een snaar"],["11:22","Samen aanslaan met een hammer-on"],["12:07","Kleine upstrum met de wijsvinger"],["16:43","Oefen de 'thud' van de duim"]],
-    keep:["Rechterhand eerst los, heel langzaam","Per akkoord, dan aan elkaar"],
-    done:"Stop This Train volledig spelen."},
-   {id:"e5", w:3, title:"Why Georgia", chain:"Bouwt voort op: fingerpicking en strummen door elkaar, zoals in Stop This Train. Andy Guitar en Lick Library noemen het een gevorderd akoestisch nummer, dus het komt na je andere fingerstyle-nummers.", goal:"Van Mayers eerste album Room for Squares. GuitarZero2Hero legt het in delen uit: eerst het intro-riffje, dan elk stuk van het nummer.",
-    v:["yoi6oVr_eIM","Why Georgia Guitar Tutorial, fingerpicking + strumming (GuitarZero2Hero)"],
-    ex:[],
-    watch:[["0:47","Intro-riff"],["4:52","Riff van couplet 1"],["9:25","Pre-chorus en akkoorden"],["11:42","Akkoorden van het refrein"],["15:21","Break 1"],["18:03","Couplet 2"],["19:43","Break 2"],["25:04","Couplet 3"]],
-    keep:["Eerst het intro-riff tot het vanzelf gaat","Dan per deel, in de volgorde van de les","Lastige overgang? Zet hem in 'lastig stukje'"],
-    done:"Why Georgia van begin tot eind meespelen met de opname."}
-  ]},
- {n:6, title:"Zelfstandig spelen", why:"Alles komt samen: liedjes zelf uitzoeken en erover improviseren, zonder eerst een tutorial te zoeken.",
-  steps:[
-   {id:"f3", w:1, title:"Free Fallin', de volledige live-versie", chain:"Terug naar je eerste nummer, met alles wat je nu kunt.", goal:"Terug naar je eerste nummer, nu zoals hij het live speelt.",
-    v:["wUqA6tFr3gE","Free Fallin' (Where the Light Is) met tab"], ex:[],
-    watch:[["1:41","Fingerpicking en strumming"],["2:23","Intro"],["10:56","Couplet"],["20:30","Slide-break (optioneel)"]],
-    keep:["Per deel leren, dan aan elkaar"],
-    done:"De live-versie spelen."},
-   {id:"f5", w:3, title:"In Your Atmosphere", chain:"Bouwt voort op: andere stemmingen (Drop D en een halve toon lager). Nu een open stemming: E B E F# B E. Daarna gaat Neon met de lage snaar naar C.", goal:"MusicRadar noemt het complex akoestisch spel met hammer-ons, slides en flageoletten, in een open Esus2-stemming, waarbij de gitaar de melodie en de zang samenbrengt. Mayers live-versie staat op Where the Light Is.",
-    v:["DGqPAXqIrGg","In Your Atmosphere Guitar Tutorial: chords + riffs + tab (GuitarZero2Hero)"],
-    ex:[["https://tabs.ultimate-guitar.com/tab/john-mayer/in-your-atmosphere-tabs-702485","Tab met de stemming E B E F# B E"]],
-    watch:[["0:55","Stemmen: E B E F# B E"],["1:49","Intro-riff: flageoletten op fret 12"],["2:32","Duim over de hals op fret 5, die ook de A-snaar dempt"],["7:26","Simpele riff / break (makkelijkere versie)"],["8:24","Couplet-riff"],["12:11","Hoofd-break-riff"],["15:30","Refrein-riff"],["18:24","Bridge-riff"],["21:50","Speel het hele nummer mee"]],
-    keep:["Stem naar E B E F# B E (van laag naar hoog)","Eerst de riffs uit de les, dan het refrein","Flageoletten en hammer-ons: rustig en zacht"],
-    done:"In Your Atmosphere spelen in de open stemming, van intro tot refrein."},
-   {id:"f4", w:3, title:"Neon: de meesterproef", chain:"Bouwt voort op: je andere stemmingen (Drop D, een halve toon lager, de open stemming van In Your Atmosphere); nu gaat de lage snaar naar C. En je duim-techniek uit Stop This Train.", goal:"Lastige riff in een andere stemming: lage E naar C (C-A-D-G-B-E). Justin legt hem stap voor stap uit; de andere twee lessen zijn de makkelijke en de volledige versie.",
-    v:["z6oDmSANUOg","Neon Guitar Lesson (JustinGuitar, 24 min)"],
-    ex:[["SVlgOGtsOI4","Volgens de reacties de makkelijkste uitleg van Neon (Six String Fingerpicking)"],["Y1OQgMfQp48","Daarna: de complete live acoustic versie (Zartimus)"]],
-    watch:[["1:34","De linkerhand"],["6:33","Het picking-patroon van de intro"],["12:22","Oefentips"],["13:22","De akkoorden"],["15:16","Close-up"]],
-    keep:["Stem je lage E naar C","Elke dag een paar minuten, heel langzaam"],
-    done:"Neon spelen. Gefeliciteerd: je bent er."}
+    done:"Een nieuw nummer zelf uitzoeken én erover improviseren."}
+   
   ]}
 ];
 
@@ -2683,7 +2629,7 @@ const TH = {
 };
 /* waar elke theorieles in Finns route komt: na deze les-id */
 /* [na deze les, nieuwe les]; "<id" = vóór die les */
-const TH_AFTER = [["a1","t1"],["d0","t2"],["t2","t3"],["t3","t5"],["b1","t4"],["b4","t6"],["t6","t7"],["t7","t8"],["f1","t9"],["s9","t11"],["e1","t10"],["e4","t13"],["<f3","t12"],["f3","t14"]];
+const TH_AFTER = [["a1","t1"],["d0","t2"],["t2","t3"],["t3","t5"],["b1","t4"],["b4","t6"],["t6","t7"],["t7","t8"],["f1","t9"],["s9","t11"],["e1","t10"],["t10","t13"],["f2","t12"],["t12","t14"]];
 TH_AFTER.forEach(([after, id]) => { const before = after[0]==="<", ref = before ? after.slice(1) : after; for(const p of PHASES_FINN){ const i = p.steps.findIndex(s => s.id===ref); if(i>=0){ p.steps.splice(before ? i : i+1, 0, TH[id]); break; } } });
 const PHASES = IS_J ? PHASES_JOZEF : IS_B ? PHASES_BRAM : PHASES_FINN;
 const ALL = []; PHASES.forEach(p => p.steps.forEach(s => { s.phase = p.n; ALL.push(s); }));
@@ -2714,36 +2660,100 @@ const ELEC = [
   ex:[["https://www.guitarworld.com/news/john-mayer-reveals-two-simple-tips-that-will-change-your-blues-guitar-solos-forever","Guitar World: Mayers eigen twee tips voor bluessolo's (Instagram-live, vanaf 31:21)"],["https://www.guitarworld.com/lessons/john-mayer-lyrical-solos","Guitar World: Mayers lyrische solo's, met klankadvies"],["https://www.musicradar.com/news/john-mayer-guitar-lesson","MusicRadar: 5 dingen die je van Mayers spel kunt leren"],["https://www.guitarplayer.com/news/watch-john-mayer-nail-gravity-with-a-youth-band-and-an-epiphone-les-paul","Guitar Player: Mayer speelt Gravity op een goedkope Epiphone en klinkt nog steeds als zichzelf"]],
   watch:[["0:34","Waar de klank vandaan komt: een strat en een heel schone versterker"],["1:07","Schoon kanaal: gain en toon op 7, reverb rond 4"],["1:24","Slow Dancing: middelste element, volume 8, toon 6"],["2:02","Belief: zelfde instellingen, hals-element"],["2:32","Gravity: stand 4, hals + midden"],["3:20","Overdrive: gain rond 4, gitaarvolume helemaal open"],["4:04","Mayer zet vaak een Tube Screamer voor de versterker"]],
   keep:["Versterker zo schoon mogelijk: Mayer gebruikt zijn versterker 'als een grote schone microfoon' en haalt de vervorming uit pedalen (Guitar World).","Nog geen pedalen? Dan doet je versterker het werk: gain laag voor schoon, iets hoger voor een randje vervorming (MusicStrive: gain rond 2 schoon, 3 tot 4 voor drive). Draai het volume op je gitaar terug voor een schonere klank in zachte stukken (Guitarchalk).","Een Fender-achtige klank werkt prima; reverb is essentieel, delay helpt, en voor solo's een beetje overdrive, niet te veel (Guitar World).","Aanslag stuurt de vervorming: zacht spelen klinkt schoon, harder spelen geeft meer drive (MusicRadar). Oefen één lick zacht en hard.","Mayer speelt veel elektrisch met zijn vingers; dat geeft timing en dynamiek (Guitar Techniques). Jouw duim en vingers zijn dus precies goed.","Vibrato vrij ondiep maar snel, bends soms maar een kwarttoon, en double stops (MusicRadar).","Speel een frase soms net áchter de tel om hem nadruk te geven (MusicRadar).","Mayer zelf: ga tijdens een solo omhoog in toonhoogte, dan groeit het verhaal; en laat horen wanneer het akkoord wisselt door de noten te kiezen die bij dat akkoord horen (Instagram-live, 31:21).","Tone zit in je handen: zelfs op een goedkope gitaar met een klein versterkertje klinkt Mayer als Mayer (Guitar Player)."],
-  done:"Je hebt een Mayer-klank op je eigen versterker (schoon, beetje overdrive, reverb) en je hoort het verschil als je dezelfde lick zacht en hard speelt."},
+  done:"Je hebt een Mayer-klank op je eigen versterker (schoon, beetje overdrive, reverb) en je hoort het verschil als je dezelfde lick zacht en hard speelt."}];
+ELEC.forEach(x => x.phase = "E");
+/* Nummers: een eigen blok naast de les. Elk nummer start pas als de les met de skills ervoor klaar is (need). */
+const SONGS_FINN = [
+ {id:"a3", w:1, title:"Eerste Mayer-nummer: Free Fallin'", chain:"Neem je mee: je duim op de basnoot en een vast picking-patroon. Dat komt terug in Heart of Life en Stop This Train, en aan het eind speel je de volledige live-versie.", goal:"Zijn live-versie van Tom Petty's nummer (Where the Light Is). Makkelijke akkoorden en je speelt meteen echte muziek.",
+    v:["dNlZSQCO92Q","Free Fallin' John Mayer-versie, met tabs (GuitarZero2Hero)"],
+    ex:[["xf7Qf1JXgnY","Makkelijker: alleen akkoorden en strumming (Guitar Legend)"]],
+    watch:[["1:17","De akkoordenreeks: die blijft het hele nummer gelijk"],["3:50","Het intro-riffje"],["10:15","Het picking-patroon"],["13:54","Playthrough om mee te spelen"]],
+    keep:["Eerst de akkoorden met simpele strum (of de makkelijke video)","Daarna het picking-patroon","Meespelen met de opname"],
+    done:"Het hele nummer meespelen zonder te stoppen."},
+ {id:"c4", w:2, title:"Daughters", chain:"Bouwt voort op: Free Fallin' (strummen en picken). Nieuw: rijkere akkoordvormen, met een rek.", goal:"Prachtig nummer met mooie akkoorden. Justin legt de akkoordvormen geduldig uit, ook de lastige rek.",
+    v:["JFimkHUAB8w","Daughters by John Mayer (JustinGuitar, 20 min)"],
+    ex:[["iWBNfPs6kFI","Daarna: het complete nummer incl. leadpartijen (GuitarZero2Hero)"]],
+    watch:[["2:50","De akkoordvormen"],["8:54","Akkoorden en ritme van het couplet"],["18:19","De bridge samengevat"]],
+    keep:["Eerst de akkoordvormen los, dan het ritme","Daarna de leads uit de GuitarZero2Hero-les (14:31 intro-lead)"],
+    done:"Daughters van begin tot eind.", need:"d0"},
+ {id:"d5", w:3, title:"Your Body Is a Wonderland", chain:"Nieuw: Drop D, de eerste keer dat je een snaar anders stemt (lage E een hele toon omlaag naar D). Dat bereidt je voor op Heart of Life (alles een halve toon lager) en Neon (lage snaar naar C).", goal:"Een akoestisch Mayer-nummer op jouw niveau: JustinGuitar zet het bij zijn Grade 5-nummers, en Marty Music laat de akkoorden en het ritme zien. Justin speelt het in Drop D-stemming.",
+    v:["A2511LDfuGs","John Mayer Your Body Is A Wonderland Guitar Lesson + Tutorial (Marty Music)"],
+    ex:[["uLVzhZm__Hk","GuitarZero2Hero: acoustic cover met tabs en akkoorden"],["https://www.justinguitar.com/songs/john-mayer-your-body-is-a-wonderland-chords-tabs-guitar-lesson-sg-161","JustinGuitar: de les in Drop D, met akkoorden en tab"]],
+    watch:[["1:26","Stemmen: lage E een hele toon omlaag naar D"],["1:50","Het patroon voor het hele nummer: duim-bas, knijpen, tik, knijpen"],["2:57","Hetzelfde patroon langzaam"],["3:08","Naar de volgende akkoorden, zelfde patroon"],["4:18","Variaties op de hoofdriff"],["6:13","Akkoorden van het refrein: Gm, Am, Bb, C"],["8:23","Bridge en solo: jam op D mineur 9"],["9:41","De double stops (twee snaren tegelijk knijpen)"]],
+    keep:["Stem je lage E een hele toon omlaag naar D (Drop D), zoals in Justins les","Eerst de akkoorden en het ritme met Marty, dan meespelen met de opname","Zet de overgang waar je op vastloopt in 'lastig stukje'"],
+    done:"Your Body Is a Wonderland van begin tot eind meespelen met de opname.", need:"d4"},
+ {id:"e3", w:3, title:"Heart of Life", chain:"Bouwt voort op: de slap-flick (fase 3) en je duim op de bas (Free Fallin'). Alles een halve toon lager stemmen ken je al van Drop D.", goal:"Slap-flick plus duimbas in een echt nummer. Let op: Mayer stemt hier alle snaren een halve toon lager.",
+    v:["ws0hjCJjSBQ","Heart of Life (live) met tab (Zartimus, 45 min)"],
+    ex:[["dgEQvqHTQbw","Snelle start: intro en couplet heel helder uitgelegd (Six String Fingerpicking)"]],
+    watch:[["0:53","De slap-flick techniek"],["2:53","Intro en couplet"],["8:58","Refrein"],["13:47","Laatste refrein en outro"],["38:34","Waarom de akkoorden zo werken"]],
+    keep:["Begin met de Six String Fingerpicking-les voor intro en couplet","Daarna Zartimus voor de rest van het nummer"],
+    done:"Heart of Life van begin tot eind.", need:"c2"},
+ {id:"e2", w:3, title:"Slow Dancing in a Burning Room (akoestisch)", chain:"Bouwt voort op: je akkoordversieringen uit de vorige les (hammer-ons en fills rond een akkoordvorm). Heb je hem op je elektrische zijpad al geleerd, dan ken je het nummer al; nu de akoestische versie.", goal:"Eerst de makkelijke versie, daarna de live-versie.",
+    v:["ygqjB6uWZ6c","Slow Dancing in a Burning Room acoustic lesson (GuitarZero2Hero)"],
+    ex:[["oGTuAbCroxU","Justin: de riffs uitgelegd (elektrische versie, 1 miljoen weergaven)"],["KMa-_IXKXfs","Zartimus: live akoestische versie"]],
+    watch:[["1:46","Intro en couplet (makkelijke versie)"],["5:25","Refrein (makkelijke versie)"],["8:11","De break"]],
+    keep:["Makkelijke versie eerst helemaal","Daarna de live-versie uit dezelfde les"],
+    done:"Het hele nummer, makkelijke versie of beter.", need:"e1"},
+ {id:"e4", w:3, title:"Stop This Train", chain:"Bouwt voort op: slap-flick en duimbas uit Heart of Life. Justin: geen beginnersmateriaal, dus het komt pas nu.", goal:"Zijn beroemdste akoestische stuk. Justin zegt het zelf: geen beginnersmateriaal, dus neem de tijd.",
+    v:["s-XS84Ivlxc","How to play Stop This Train, part 1 (JustinGuitar, 18 min)"],
+    ex:[["2_plihlQLNA","Het complete nummer incl. slap-flick (GuitarZero2Hero)"],["J5VlMMKAiBo","Paul Davids: waarom dit nummer zo moeilijk en zo mooi is"],["pE53mKhUfmE","Zartimus: de live-versie"]],
+    watch:[["4:41","De akkoorden"],["5:26","Vingerzetting die halverwege wisselt"],["6:59","De magie zit in de rechterhand"],["7:56","Wat de duim doet"],["8:46","De duim dempt ook een snaar"],["11:22","Samen aanslaan met een hammer-on"],["12:07","Kleine upstrum met de wijsvinger"],["16:43","Oefen de 'thud' van de duim"]],
+    keep:["Rechterhand eerst los, heel langzaam","Per akkoord, dan aan elkaar"],
+    done:"Stop This Train volledig spelen.", need:"e1"},
+ {id:"e5", w:3, title:"Why Georgia", chain:"Bouwt voort op: fingerpicking en strummen door elkaar, zoals in Stop This Train. Andy Guitar en Lick Library noemen het een gevorderd akoestisch nummer, dus het komt na je andere fingerstyle-nummers.", goal:"Van Mayers eerste album Room for Squares. GuitarZero2Hero legt het in delen uit: eerst het intro-riffje, dan elk stuk van het nummer.",
+    v:["yoi6oVr_eIM","Why Georgia Guitar Tutorial, fingerpicking + strumming (GuitarZero2Hero)"],
+    ex:[],
+    watch:[["0:47","Intro-riff"],["4:52","Riff van couplet 1"],["9:25","Pre-chorus en akkoorden"],["11:42","Akkoorden van het refrein"],["15:21","Break 1"],["18:03","Couplet 2"],["19:43","Break 2"],["25:04","Couplet 3"]],
+    keep:["Eerst het intro-riff tot het vanzelf gaat","Dan per deel, in de volgorde van de les","Lastige overgang? Zet hem in 'lastig stukje'"],
+    done:"Why Georgia van begin tot eind meespelen met de opname.", need:"e1"},
+ {id:"f3", w:1, title:"Free Fallin', de volledige live-versie", chain:"Terug naar je eerste nummer, met alles wat je nu kunt.", goal:"Terug naar je eerste nummer, nu zoals hij het live speelt.",
+    v:["wUqA6tFr3gE","Free Fallin' (Where the Light Is) met tab"], ex:[],
+    watch:[["1:41","Fingerpicking en strumming"],["2:23","Intro"],["10:56","Couplet"],["20:30","Slide-break (optioneel)"]],
+    keep:["Per deel leren, dan aan elkaar"],
+    done:"De live-versie spelen.", need:"f1"},
+ {id:"f5", w:3, title:"In Your Atmosphere", chain:"Bouwt voort op: andere stemmingen (Drop D en een halve toon lager). Nu een open stemming: E B E F# B E. Daarna gaat Neon met de lage snaar naar C.", goal:"MusicRadar noemt het complex akoestisch spel met hammer-ons, slides en flageoletten, in een open Esus2-stemming, waarbij de gitaar de melodie en de zang samenbrengt. Mayers live-versie staat op Where the Light Is.",
+    v:["DGqPAXqIrGg","In Your Atmosphere Guitar Tutorial: chords + riffs + tab (GuitarZero2Hero)"],
+    ex:[["https://tabs.ultimate-guitar.com/tab/john-mayer/in-your-atmosphere-tabs-702485","Tab met de stemming E B E F# B E"]],
+    watch:[["0:55","Stemmen: E B E F# B E"],["1:49","Intro-riff: flageoletten op fret 12"],["2:32","Duim over de hals op fret 5, die ook de A-snaar dempt"],["7:26","Simpele riff / break (makkelijkere versie)"],["8:24","Couplet-riff"],["12:11","Hoofd-break-riff"],["15:30","Refrein-riff"],["18:24","Bridge-riff"],["21:50","Speel het hele nummer mee"]],
+    keep:["Stem naar E B E F# B E (van laag naar hoog)","Eerst de riffs uit de les, dan het refrein","Flageoletten en hammer-ons: rustig en zacht"],
+    done:"In Your Atmosphere spelen in de open stemming, van intro tot refrein.", need:"f2"},
+ {id:"f4", w:3, title:"Neon: de meesterproef", chain:"Bouwt voort op: je andere stemmingen (Drop D, een halve toon lager, de open stemming van In Your Atmosphere); nu gaat de lage snaar naar C. En je duim-techniek uit Stop This Train.", goal:"Lastige riff in een andere stemming: lage E naar C (C-A-D-G-B-E). Justin legt hem stap voor stap uit; de andere twee lessen zijn de makkelijke en de volledige versie.",
+    v:["z6oDmSANUOg","Neon Guitar Lesson (JustinGuitar, 24 min)"],
+    ex:[["SVlgOGtsOI4","Volgens de reacties de makkelijkste uitleg van Neon (Six String Fingerpicking)"],["Y1OQgMfQp48","Daarna: de complete live acoustic versie (Zartimus)"]],
+    watch:[["1:34","De linkerhand"],["6:33","Het picking-patroon van de intro"],["12:22","Oefentips"],["13:22","De akkoorden"],["15:16","Close-up"]],
+    keep:["Stem je lage E naar C","Elke dag een paar minuten, heel langzaam"],
+    done:"Neon spelen. Gefeliciteerd: je bent er.", need:"f2"}
+];
+const SONGS_EL = [
  {id:"x4", w:3, title:"Je eerste elektrische solo: Gravity", goal:"Op je elektrische zijpad leer je nu alleen de leadpartijen: de intro-lead en de solo. Het hele nummer (de ritmepartij) komt later. Je leert het van de video, niet op gehoor: met al die bends is uitzoeken nu nog te lastig. Mooi meegenomen: Dave van GuitarZero2Hero speelt de intro met duim en wijsvinger, net als jij.",
   v:["meTA94z56GE","GuitarZero2Hero: Gravity, de intro-lead (20:46) en de solo (24:31)"],
   ex:[["XHuOKpZNuKM","JustinGuitar: Gravity (Solo), tweede uitleg met extra tips"],["https://www.justinguitar.com/songs/john-mayer-gravity-solos-chords-tabs-guitar-lesson-st-806","Tab van de hoofdsolo (JustinGuitar-website)"],["https://www.guitarclub.io/blog/gravity-guitar-lesson-chords-lead","Your Guitar Academy: uitleg welke pentatonische vormen Mayer gebruikt"],["g0YBC1Ukwks","Later: JustinGuitar, de ritmepartij en akkoorden"],["3_yOc3VDU5I","Later: Marty Music, leadpartij en akkoorden"]],
   watch:[["20:49","Intro-lead: Mayer speelt dit met zijn vingers; duim op de G-snaar, wijsvinger op de B-snaar"],["21:20","De bend op fret 10: omhoog, loslaten, weer omhoog, tot de toon van fret 12"],["21:38","Oefentrucje: speel eerst fret 12, dan bend je fret 10 tot dezelfde toon"],["22:14","Laat je duim op de G-snaar rusten tijdens de bend, dan klinkt er niets mee"],["22:37","Bend met ring- én middelvinger samen, niet met één vinger"],["23:04","Frase 2 t/m 4 van de intro"],["24:31","De solo, regel 1: hammer-on en slide in één beweging"],["25:52","Regel 2: hoog op de E-snaar, twee keer bend en loslaten, dan sliden"],["27:22","Regel 3: het slot van de solo"],["27:53","De hele solo achter elkaar"],["28:30","Speel het hele nummer mee met Dave","meTA94z56GE"],["3:24","Justin: zacht spelen met een hardere versterker; demp de andere snaren","XHuOKpZNuKM"],["7:03","Justin: de omgekeerde bend","XHuOKpZNuKM"],["9:39","Justin: lange slides, kijk naar de fret waar je heen gaat","XHuOKpZNuKM"],["11:23","Justin: bij slides de druk erop houden, en waarom oude snaren dat lastiger maken","XHuOKpZNuKM"],["12:11","Justin: de flick-off van 15 naar 12","XHuOKpZNuKM"],["17:57","Justin: gevoel en toon tellen meer dan de noten","XHuOKpZNuKM"],["3:10","Vibrato houdt de toon gaande: eerst sliden, dan vibrato (Your Guitar Workshop)","nImvN5tQjKU"]],
   keep:["Eén frase tegelijk: eerst langzaam en zuiver, dan pas aan elkaar (GuitarZero2Hero).","Bends op toon: speel eerst de doelnoot, dan de bend erheen (GuitarZero2Hero).","Bend met twee vingers samen en laat je duim op de snaar eronder rusten tegen bijgeluid (GuitarZero2Hero).","Let op de details: slides, welke noten hard of zacht zijn (Justin).","Alles zit in G majeur pentatonisch; de intro in één vorm, de solo schuift met slides over de hals (Your Guitar Academy).","Wordt een noot zachter na een pull-off? Til je vinger niet op maar 'flick' hem van de snaar af, dan klinkt de lage noot door (Justin, 12:11).","Bij slides: blijf de hele weg goed drukken, anders sterft de noot uit. Oude, ruwe snaren glijden slechter; verse snaren helpen (Justin, 11:23).","Mayer zet zijn versterker vrij hard en speelt zelf zacht; dan klinken noten langer door. Te zacht volume laat ze sneller wegsterven (Justin, 3:24).","Vibrato houdt de noot langer gaande: eerst de slide, dan meteen vibrato, niet pas als de noot al wegvalt (Your Guitar Workshop, Gravity live, 3:10).","Speel mee met de Gravity backing track in de Jam-tab (In G)."],
-  done:"Je speelt de intro-lead en de solo mee met de backing track, met zuivere bends en vibrato."},
+  done:"Je speelt de intro-lead en de solo mee met de backing track, met zuivere bends en vibrato.", need:"x3"},
  {id:"x7", w:3, title:"Slow Dancing in a Burning Room (elektrisch)", goal:"Zo is het nummer bedoeld: op elektrische gitaar. Justin legt de riffs uit. Leer het hier eerst; de akoestische versie komt later in je gewone reis.",
   v:["oGTuAbCroxU","JustinGuitar: How to play Slow Dancing In A Burning Room"],
   ex:[],
   watch:[["1:42","Intro: je hebt duim-over-de-hals nodig"],["3:01","Hoofdriff deel 1: C#m, je duim speelt de bas"],["5:37","Naar A en E: zelfde trucje in Hendrix-stijl"],["7:50","Hoofdriff deel 2: het A-majeur-9-akkoord"],["9:11","Riff in z'n geheel"],["10:22","Tips: vibrato en de gedempte tik"],["11:23","Couplet: zelf versieren op C#m, A en E"],["14:20","Refrein-akkoorden"],["15:12","Motief van de tweede gitaar"],["16:16","Bridge"],["17:15","Leadmelodie met wijs- en middelvinger; je duim dempt de G-snaar"],["19:52","Waarom: een geharmoniseerde E-majeur-toonladder"]],
   keep:["Eerst de riffs, één tegelijk","In Justins les speel je de C#m met je duim over de lage snaren; leerlingen op zijn forum vragen daar het vaakst hulp bij, dus neem de tijd","Speel mee met de opname"],
-  done:"De riffs van Slow Dancing mee met de opname."},
+  done:"De riffs van Slow Dancing mee met de opname.", need:"x9"},
  {id:"x8", w:3, title:"Waiting on the World to Change (elektrisch)", goal:"Andy Guitar behandelt eerst de basisakkoorden, dan Mayer-achtige versieringen en licks in de slaggitaar, en daarna de hele solo. Leuk weetje van Jon McLennan: de solo komt bijna precies uit een leadpartij van Stevie Ray Vaughans 'Lenny'.",
   v:["eX90LDdQN2s","Andy Guitar: Waiting On The World To Change, les + solo"],
   ex:[["-VXA2fOg368","Mark Zabel: akkoorden, de solo en zelf improviseren over het nummer"],["https://www.jonmaclennan.com/blog/waiting-on-the-world-to-change-chords","Jon McLennan: akkoorden en het verband met SRV's 'Lenny'"]],
   watch:[["0:46","Basisakkoorden: D, Bm, G, D en A, Bm, G, D"],["1:33","Dezelfde akkoorden als barré-akkoorden"],["2:27","Mayer-vormen: duim op de grondtoon (lage E) dempt de A-snaar, drie vingers op de drieklank"],["3:52","Lickjes tussen de akkoorden: hammer-on met je pink op fret 10"],["4:36","Hendrix-achtige double stop op het D-akkoord"],["5:58","De solo: D majeur pentatonisch, veel op één snaar"],["8:41","Slides met één vinger, zoals Mayer en Derek Trucks"],["9:05","De melodie (vibrafoon-partij) met de majeur-toonladder"],["3:09","Mark Zabel: Mayers klank","-VXA2fOg368"],["4:20","Akkoorden en ritme","-VXA2fOg368"],["10:45","Mayers solo","-VXA2fOg368"],["15:39","Een uitgeschreven eigen solo","-VXA2fOg368"],["23:38","Improvisatie-demo: zelf soleren over het nummer","-VXA2fOg368"]],
   keep:["Eerst de basisakkoorden, dan de versieringen (Andy Guitar)","Dan de solo, stukje voor stukje","Daarna zelf improviseren over het nummer (Mark Zabel, 23:38)"],
-  done:"De solo meespelen met de opname, en een paar rondes zelf improviseren."},
+  done:"De solo meespelen met de opname, en een paar rondes zelf improviseren.", need:"x9"},
  {id:"x5", w:3, title:"De Belief-solo", goal:"8 maten in D mineur pentatonisch, over de hele hals. James Stelling noemt het een sterk voorbeeld van een korte solo: Mayer opent met de grondtoon, gespeeld met veel attitude.",
   v:["-TL651OlbD8","Your Guitar Academy: Belief, de solo"], ex:[["https://james-stelling.squarespace.com/blog-1/2021/3/30/belief-john-mayer","James Stelling: opbouw van de solo"],["jsk-HexSI9Q","Belief backing track (de solo begint op 2:25)"]], watch:[],
   keep:["Luister de solo in het origineel; hij begint op 2:26.","D mineur pentatonisch: zet je vormen neer vanaf D (kies D in de jam).","Eén stukje per elektrische dag, eerst langzaam.","Speel mee met de backing track; de solo begint op 2:25."],
-  done:"Je speelt de hele solo twee keer achter elkaar mee met de opname."},
+  done:"Je speelt de hele solo twee keer achter elkaar mee met de opname.", need:"x9"},
  {id:"x6", w:4, title:"De live-solo van Gravity (Nokia Theatre, 2007)", goal:"De versie van Where the Light Is, opgenomen op 8 december 2007 in het Nokia Theatre in Los Angeles. Deze live-versie won een Grammy. Live speelt Mayer de solo anders en langer dan op de plaat, dus dit is de grote stap ná de studiosolo.",
   v:["nImvN5tQjKU","Your Guitar Workshop: Gravity, de solo-intro van de live-versie (Where the Light Is)"],
   ex:[["Fo4746XZgw8","Luister eerst: Gravity live uit Where the Light Is"],["kEE7ouhOSqg","Brandon Joshua: de live-solo noot voor noot, deel 1"],["AM38D46Ew0U","Brandon Joshua: de live-solo noot voor noot, deel 2 (stuk met je vingers)"],["Rzg64VB_epM","Tom Feelz: Gravity (Live in LA) solo-les"],["https://www.chords-and-tabs.net/song/name/john-mayer-gravity-live","Tab van de live-versie (website, transcriptie door Cray Marx)"]],
   watch:[["0:54","Waarom het klinkt: veel melodie op één snaar, met slides"],["1:52","Intro-riff deel 1: één aanslag, de rest slides, hammer-ons en pull-offs"],["3:10","Vibrato: eerst de slide, dan pas vibrato"],["3:47","Intro-riff deel 2"],["4:41","Intro-riff deel 3"],["5:54","Akkoordendeel, met je duim op de bas"],["8:51","Solo deel 1, rond de 12e fret"],["14:20","Solo deel 2: dezelfde noten rond de 7e fret, helderder"],["19:11","Outro"],["0:57","Brandon deel 1: de solo zit in mineur pentatonisch; opening 13-12 op de B-snaar","kEE7ouhOSqg"],["1:38","Deel 1: halve bend op de B-snaar","kEE7ouhOSqg"],["3:32","Deel 1: hele-toon-bend op fret 15, terug en pull-off naar 12","kEE7ouhOSqg"],["4:26","Deel 1: typische Mayer-licks","kEE7ouhOSqg"],["5:54","Deel 1: hoger op de hals, bend op fret 17","kEE7ouhOSqg"],["7:24","Deel 1: laatste stukjes, B- en G-snaar tegelijk","kEE7ouhOSqg"],["0:04","Brandon deel 2: hier speelt Mayer met zijn vingers, middel- en wijsvinger tegelijk","AM38D46Ew0U"],["1:35","Deel 2: dezelfde groep noten met hammer-ons op de G-snaar","AM38D46Ew0U"],["3:48","Deel 2: dubbelnoten op B en hoge E met hammer-on","AM38D46Ew0U"],["5:52","Deel 2: laatste riff","AM38D46Ew0U"],["8:02","Deel 2: hele solo langzaam","AM38D46Ew0U"]],
   keep:["Eerst de studiosolo (vorige stap van je zijpad): de live-solo bouwt daarop verder.","Luister de live-versie een week lang en zing de frases mee voordat je ze speelt.","Leer hem in stukjes: één frase per elektrische dag, en zet de frase waar je op vastloopt in 'lastig stukje'.","Speel mee met de Gravity backing track in de Jam-tab (In G)."],
-  done:"Je speelt de solo-intro van de live-versie mee met de opname, en daarna stukje voor stukje de rest van de solo."}];
-ELEC.forEach(x => x.phase = "E");
+  done:"Je speelt de solo-intro van de live-versie mee met de opname, en daarna stukje voor stukje de rest van de solo.", need:"x10"}
+];
 const GMK = "bluesroad.gmode."+PROFILE;
 const ICO = {
   bolt:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
@@ -2854,7 +2864,7 @@ const PLAY = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z
 const short = s => s.split(" ¦ ")[0];
 const today = () => dkey(new Date());
 const dayId = (d,k) => "day:"+d+":"+k;
-const DAYK = IS_J ? ["wis","tech"] : IS_B ? ["jam","tech"] : ["ear","iv","fret","tech"];
+const DAYK = IS_J ? ["wis","tech"] : IS_B ? ["jam","tech"] : ["ear","iv","fret","tech","song"];
 /* Een dag is pas 'compleet' met XP-doel én minstens 3 van de 4 blokken (dus ook iets met je gitaar). */
 const DAY_FULL = (IS_J || IS_B) ? 2 : 3;
 function blocksToday(){ return DAYK.filter(k => isDone(dayId(today(), k))).length; }
@@ -3259,7 +3269,7 @@ function hardHtml(ctx, where){
     '<p class="small muted" style="margin:4px 0 10px">Speel alleen dit stukje, steeds opnieuw, tot het lukt. Pas daarna de rest. Vandaag: <b class="num">'+n+'×</b>'+(days>1?' · in totaal '+tot+'× op '+days+' dagen':'')+'</p>'+
     '<div class="btnrow" style="margin-top:0"><button type="button" class="btn small" data-hardrep="'+ctx+'">+1 keer gespeeld</button><button type="button" class="btn small ghost" data-hardok="'+ctx+'">Lukt nu</button><button type="button" class="linkbtn" data-hardclr="'+ctx+'">Ander stukje</button></div><p class="srcrow" style="margin:8px 0 0">'+hsrc()+'</p></div>';
 }
-function hardRefresh(){ try{ renderSong(); renderEl(); render(); }catch(e){ console.error(e); } }
+function hardRefresh(){ try{ render(); }catch(e){ console.error(e); } }
 document.addEventListener("click", e => {
   const st = e.target.closest("[data-hardset]"); if(st){ const c = st.dataset.hardset, inp = document.querySelector('[data-hardin="'+c+'"]'), v = (inp && inp.value || "").trim(); if(!v){ if(inp) inp.focus(); return; } const o = hardGet(); o[c] = {txt:v, t:Date.now(), reps:{}}; hardSet(o); hardRefresh(); return; }
   const rp = e.target.closest("[data-hardrep]"); if(rp){ const c = rp.dataset.hardrep, o = hardGet(); if(!o[c]) return; o[c].reps = o[c].reps||{}; o[c].reps[today()] = (o[c].reps[today()]||0)+1; hardSet(o); const n = o[c].reps[today()]; if(n===10) addXp(5, "10× je lastige stukje +5 XP"); hardRefresh(); return; }
@@ -6189,6 +6199,33 @@ if(!IS_J) document.addEventListener("click", e => {
     const el = b.closest("#jamBoxB,#jamReal"); if(el){ el.dataset.sel = ""; renderJamB(el); } if(!IS_B) renderJam(); if(was) jbLoad(jb.sel); return; }
   if(e.target.closest("[data-jbstart]")) jbLoad(jb.sel);
 });
+/* ---------- blok 5: nummer van nu (naast de les) ---------- */
+function songBodyHtml(s, L, i){
+  const extra = s.id==="a3" ? '<div id="ffSlot"></div>' : s.id==="x5" ? '<div id="blSlot"></div>' : '';
+  return '<div class="cols"><div>'+smartText(s.goal)+(s.chain ? '<p class="chain">'+esc(s.chain)+'</p>' : '')+'<div class="check goal1"><b>Doel:</b> '+esc(s.done)+'</div>'+
+    vid(s.v[0], s.v[1], "Les voor dit nummer · opent op YouTube")+(s.v2 ? vid(s.v2[0], s.v2[1], "Tweede les · opent op YouTube") : "")+(s.amp ? ampHtml() : '')+extra+keepList(s)+
+    '</div><div>'+chordsHtml(s)+(s.tab ? '<p class="lbl">Tab</p><pre class="tab">'+esc(TAB[s.tab])+'</pre><div style="height:14px"></div>' : '')+watchList(s)+extrasFold(s)+hardHtml("song:"+s.id, "nummer")+
+    '<button class="btn" type="button" data-sfin="'+s.id+'">Ik kan dit nummer</button>'+(L[i+1] ? '<p class="hint" style="margin-top:12px">Daarna: '+esc(short(L[i+1].title))+'.</p>' : '')+'</div></div>'; }
+function repHtml(L){ const d = L.filter(x => isDone(x.id)); if(!d.length) return '';
+  return '<p class="lbl">Je repertoire</p><ul class="replist">'+d.map(x => '<li><a class="chip yt" href="'+YT(x.v[0])+'" target="_blank" rel="noopener">▶ '+esc(short(x.title))+'</a></li>').join("")+'</ul>'; }
+function renderSongBlk(){ const b = $("b-song"); if(!b) return; b.hidden = IS_J || IS_B; if(b.hidden) return;
+  const EL = gmEl(), L = EL ? SONGS_EL : SONGS_FINN, LS = EL ? ELEC : ALL, i = L.findIndex(x => !isDone(x.id));
+  b.classList.toggle("elec", EL);
+  if(i < 0){ $("songKicker").textContent = (EL ? "Elektrische nummers" : "Nummers")+" · ± 10 min"; $("songTitle").textContent = "Alle nummers geleerd";
+    $("tSong").innerHTML = '<p class="lead">Speel elke dag één nummer uit je repertoire helemaal, zonder te stoppen.</p>'+repHtml(L); return; }
+  const s = L[i], ready = !s.need || isDone(s.need), nl = s.need && LS.find(x => x.id===s.need);
+  $("songKicker").textContent = (EL ? "Elektrisch nummer " : "Nummer ")+(i+1)+" van "+L.length+" · ± 10 min";
+  $("songTitle").innerHTML = (EL ? '<span class="elrib">'+ICO.bolt+' Zijpad elektrisch</span><br>' : '')+T(s.title);
+  if(!ready){ $("tSong").innerHTML = '<p class="lead">Dit nummer begint na je les <b>'+esc(short(nl ? nl.title : s.need))+'</b>. Daar leer je wat je ervoor nodig hebt.</p>'+
+      (L.some(x => isDone(x.id)) ? '<p>Tot dan: kies een nummer uit je repertoire en speel het vandaag één keer helemaal, zonder te stoppen.</p>'+repHtml(L) : '<p>Tot dan: speel je les van vandaag nog een keer mee.</p>');
+    return; }
+  $("tSong").innerHTML = songBodyHtml(s, L, i);
+  renderSong(); renderEl();
+}
+document.addEventListener("click", e => { const f = e.target.closest("[data-sfin]"); if(!f) return; const id = f.dataset.sfin;
+  state.done[id] = {on:true, t:Date.now()}; addXp(100, "Nummer geleerd: +100 XP"); save(); render(); celebrate();
+  const L = gmEl() ? SONGS_EL : SONGS_FINN, nx = L.find(x => !isDone(x.id)); toast(nx ? "Nummer geleerd. Volgende: "+short(nx.title) : "Alle nummers geleerd.");
+  $("b-song").scrollIntoView({block:"start"}); });
 /* ---------------- Finn: elektrische dagen, de Belief-solo ---------------- */
 const EL_STEPS = [
  ["Luister de solo in het origineel. Hij begint op 2:26 en is maar 8 maten lang.", "https://james-stelling.squarespace.com/blog-1/2021/3/30/belief-john-mayer", "James Stelling: een sterke solo van 8 maten"],
@@ -6208,20 +6245,18 @@ const SONG_STEPS = [
  ["De intro (3 regels), met het loopje op de A: hammer-on en pull-off op fret 3 van de B-snaar.", "dNlZSQCO92Q|3:50", "De intro (3:50)"],
  ["Speel het hele nummer mee met de playthrough met zang.", "dNlZSQCO92Q|13:46", "Meespelen (13:46)"]
 ];
-function renderSong(){ const el = $("songDet"); if(!el) return; el.hidden = IS_J || IS_B || gmEl(); if(el.hidden) return;
-  const was = el.open, n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
-  el.innerHTML = '<summary><b>Nummer van nu: Free Fallin\'</b> <span class="muted">· John Mayer · ± 10 min per dag · '+n+'/'+SONG_STEPS.length+'</span></summary>'+
-    '<p class="muted small" style="margin:0 0 10px">Na je blokken, niet in plaats daarvan. Eén stap tegelijk; vink af wat lukt. Les: GuitarZero2Hero.</p>'+hardHtml("song:ff","nummer")+'<div data-cdslot>'+cdHtml()+'</div>'+'<ol class="todo elsteps">'+
+function renderSong(){ const el = $("ffSlot"); if(!el) return;
+  const n = SONG_STEPS.filter((x,i) => isDone("song:ff:"+i)).length;
+  el.innerHTML = '<p class="lbl">Stap voor stap · '+n+'/'+SONG_STEPS.length+' (GuitarZero2Hero)</p>'+'<div data-cdslot>'+cdHtml()+'</div>'+'<ol class="todo elsteps">'+
     SONG_STEPS.map((x,i) => { const d = isDone("song:ff:"+i), [vid, ts] = x[1].split("|"), href = ts ? tlink(vid, ts) : YT(vid); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-song="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
-  el.open = was; }
+  }
 document.addEventListener("change", e => { const c = e.target.closest("[data-song]"); if(!c) return; const id = "song:ff:"+c.dataset.song; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Free Fallin': stap gehaald +5 XP"); } else delete state.done[id]; save(); renderSong(); });
-function renderEl(){ const el = $("elDet"); if(!el) return; el.hidden = IS_J || IS_B || !gmEl(); if(el.hidden) return;
-  const was = el.open, n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
-  el.innerHTML = '<summary><b>'+ICO.bolt+' De Belief-solo, stap voor stap</b> <span class="muted">· '+n+'/'+EL_STEPS.length+'</span></summary>'+
-    '<p class="muted small" style="margin:0 0 10px">Naast je gewone blokken, niet in plaats daarvan. Werk de stappen af in je eigen tempo; vink af wat lukt.</p>'+hardHtml("el:belief","solo")+'<ol class="todo elsteps">'+
+function renderEl(){ const el = $("blSlot"); if(!el) return;
+  const n = EL_STEPS.filter((x,i) => isDone("el:belief:"+i)).length;
+  el.innerHTML = '<p class="lbl">Stap voor stap · '+n+'/'+EL_STEPS.length+'</p>'+'<ol class="todo elsteps">'+
     EL_STEPS.map((x,i) => { const d = isDone("el:belief:"+i), href = x[1].startsWith("http") ? x[1] : YT(x[1]); return '<li><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-el="'+i+'"'+(d?' checked':'')+'> <span'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+esc(x[0])+'</span></label><p class="srcrow" style="margin:4px 0 0 26px"><a class="chip yt" target="_blank" rel="noopener" href="'+href+'">▶ '+esc(x[2])+'</a></p></li>'; }).join("")+'</ol>';
   const li = el.querySelectorAll(".elsteps li")[1]; if(li) li.insertAdjacentHTML("beforeend", '<p style="margin:4px 0 0 26px"><button type="button" class="btn ghost small" data-jamd="D">Open de jam in D</button></p>');
-  el.open = was; }
+  }
 document.addEventListener("click", e => { const b = e.target.closest("[data-jamd]"); if(!b) return; if(jam.on) jamStop(); jam.key = b.dataset.jamd; jamSave(); renderJam(); showTab("jam"); });
 document.addEventListener("change", e => { const c = e.target.closest("[data-el]"); if(!c) return; const id = "el:belief:"+c.dataset.el; if(c.checked){ state.done[id] = {on:true, t:Date.now()}; addXp(5, "Belief-solo: stap gehaald +5 XP"); } else delete state.done[id]; save(); renderEl(); });
 /* ---------------- Bram: voortgangsfilmpjes (alleen op dit toestel) ---------------- */
@@ -6291,7 +6326,7 @@ function profilePicker(){
 /* ---------------- render ---------------- */
 const blkOpen = {};
 /* ---- inhalen: blokken die je een paar dagen hebt overgeslagen gaan voor ---- */
-const BLK_NAME = IS_J ? {wis:"Wissels", tech:"Les"} : IS_B ? {jam:"Jam", tech:"Les"} : {ear:"Oor", iv:"Intervallen", fret:"Hals", tech:"Les"};
+const BLK_NAME = IS_J ? {wis:"Wissels", tech:"Les"} : IS_B ? {jam:"Jam", tech:"Les"} : {ear:"Oor", iv:"Intervallen", fret:"Hals", tech:"Les", song:"Nummer"};
 function blkGap(k){ const d = parseDay(today()); for(let n=1;n<=14;n++){ d.setDate(d.getDate()-1); if(isDone(dayId(dkey(d), k))) return n-1; } return 14; }
 function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k] = blkGap(k));
   const activeDays = Math.min(...DAYK.map(k => gaps[k]));            // hoeveel dagen geleden deed je überhaupt iets
@@ -6306,8 +6341,8 @@ function renderGmode(){ const el = $("gmodeBox"); if(!el) return; if(IS_J || IS_
   el.innerHTML = '<div class="gmode'+(E?' on':'')+'"><span class="small muted">Vandaag speel ik</span><div class="seg"><button type="button" data-gm="ak" aria-pressed="'+(!E)+'">'+ICO.guitar+'Akoestisch</button><button type="button" data-gm="el" aria-pressed="'+E+'">'+ICO.bolt+'Elektrisch</button></div>'+
     '<div class="gmap"><div><span class="'+(E?'':'act')+'">Hoofdroute</span><i><b style="width:'+(aDone/ALL.length*100)+'%"></b></i><span class="'+(E?'':'act')+'">'+aDone+'/'+ALL.length+'</span></div>'+
     '<div class="el"><span class="'+(E?'act':'')+'">⤷ Zijpad elektrisch</span><i><b style="width:'+(eDone/ELEC.length*100)+'%"></b></i><span class="'+(E?'act':'')+'">'+eDone+'/'+ELEC.length+'</span></div></div>'+
-    '<p class="small muted" style="margin:6px 0 0">'+(E ? 'Blok 1 t/m 3 blijven je hoofdroute. Alleen blok 4 is vandaag je elektrische les.' : 'Op elektrische dagen wordt blok 4 je zijpad; de rest blijft hetzelfde.')+'</p></div>'; }
-document.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if(!b) return; try{ localStorage.setItem(GMK, b.dataset.gm); }catch(_){} toast(b.dataset.gm==="el" ? "Elektrisch: blok 4 is nu je elektrische les. Blok 1 t/m 3 blijven hetzelfde." : "Akoestisch: blok 4 is weer je gewone les."); render(); });
+    '<p class="small muted" style="margin:6px 0 0">'+(E ? 'Blok 1 t/m 3 blijven je hoofdroute. Blok 4 (les) en blok 5 (nummer) zijn vandaag elektrisch.' : 'Op elektrische dagen worden blok 4 (les) en blok 5 (nummer) je zijpad; de rest blijft hetzelfde.')+'</p></div>'; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-gm]"); if(!b) return; try{ localStorage.setItem(GMK, b.dataset.gm); }catch(_){} toast(b.dataset.gm==="el" ? "Elektrisch: blok 4 en 5 zijn nu je elektrische les en nummer. Blok 1 t/m 3 blijven hetzelfde." : "Akoestisch: blok 4 is weer je gewone les."); render(); });
 function renderCatchUp(){ const el = $("catchUp"); if(!el) return; const C = catchUpInfo(), nm = k => (DAYK.indexOf(k)+1)+" ("+BLK_NAME[k]+")";
   if(!C.need.length){ el.innerHTML = ""; return; }
   const list = C.need.map(nm), lst = list.length>1 ? list.slice(0,-1).join(", ")+" en "+list.slice(-1) : list[0], maxGap = Math.max(...C.need.map(k => C.gaps[k]));
@@ -6359,7 +6394,7 @@ function render(){
   try{ if(!IS_J && !IS_B && !isDone("a0") && ["w1","w2","w3","w4","w5"].every(id => trDone(id))){ state.done["a0"] = {on:true, t:Date.now()}; save(); } }catch(e){ console.error(e); }
   try{ renderOefen(); }catch(e){ console.error(e); }
   setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); renderSetlist(); }catch(e){ console.error(e); } }, 0);
-  try{ renderEl(); renderSong(); }catch(e){ console.error(e); }
+  try{ renderSongBlk(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
