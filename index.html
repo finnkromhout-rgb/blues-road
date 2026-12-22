@@ -6328,11 +6328,11 @@ const blkOpen = {};
 /* ---- inhalen: blokken die je een paar dagen hebt overgeslagen gaan voor ---- */
 const BLK_NAME = IS_J ? {wis:"Wissels", tech:"Les"} : IS_B ? {jam:"Jam", tech:"Les"} : {ear:"Oor", iv:"Intervallen", fret:"Fretboard", tech:"Les", song:"Nummer"};
 function blkGap(k){ const d = parseDay(today()); for(let n=1;n<=14;n++){ d.setDate(d.getDate()-1); if(isDone(dayId(dkey(d), k))) return n-1; } return 14; }
-function catchUpInfo(){ const td = today(), gaps = {}; DAYK.forEach(k => gaps[k] = blkGap(k));
-  const activeDays = Math.min(...DAYK.map(k => gaps[k]));            // hoeveel dagen geleden deed je überhaupt iets
+function catchUpInfo(){ const td = today(), gaps = {}, CK = DAYK.filter(k => k!=="song"); CK.forEach(k => gaps[k] = blkGap(k));  // het nummer-blok telt niet mee voor inhalen
+  const activeDays = Math.min(...CK.map(k => gaps[k]));            // hoeveel dagen geleden deed je überhaupt iets
   if(activeDays > 0) return {need:[], lock:[], gaps};                 // was je weg: geen straf, gewoon opnieuw beginnen
-  const need = DAYK.filter(k => gaps[k] >= 2 && !isDone(dayId(td, k)));  // 2+ dagen overgeslagen terwijl je wel oefende
-  const lock = need.length ? DAYK.filter(k => gaps[k] === 0 && !need.includes(k) && !isDone(dayId(td, k))) : [];
+  const need = CK.filter(k => gaps[k] >= 2 && !isDone(dayId(td, k)));  // 2+ dagen overgeslagen terwijl je wel oefende
+  const lock = need.length ? CK.filter(k => gaps[k] === 0 && !need.includes(k) && !isDone(dayId(td, k))) : [];
   let ovr = false; try{ ovr = localStorage.getItem("bluesroad.ovr."+PROFILE)===td; }catch(e){}
   return {need, lock: ovr ? [] : lock, gaps, ovr}; }
 const andJoin = a => a.length>1 ? a.slice(0,-1).join(", ")+" en "+a[a.length-1] : (a[0]||"");
