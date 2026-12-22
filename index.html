@@ -1520,6 +1520,23 @@ body{word-spacing:.04em}
 @media (max-width:420px){ .tvrhythm.n3 .tvcell b{font-size:.5rem} .tvcell{height:40px} }
 .tvladder{flex-wrap:nowrap;gap:3px}.tvladder .tvs{min-width:0;padding:6px 0}.tvladder .tvs b{font-size:.8rem}
 @media (prefers-reduced-motion:reduce){ .tvs.on,.tvn.on,.tvbar.on,.tvcell.on{transform:none} }
+
+/* live hand */
+.tvd[class*=" hf"] text{font-size:11px}
+.tvd[class*=" hf"].r text{fill:#EAF1F7}
+.tvd[class*=" hf"].on text{fill:#0A1628}
+.tvd.hf1 circle{fill:#2A6F7B;stroke:#5299A3}.tvd.hf2 circle{fill:#24426A;stroke:#8DB7E0}.tvd.hf3 circle{fill:#3b5f8f;stroke:#8DB7E0}.tvd.hf4 circle{fill:#9C6A12;stroke:#F0B544}
+.tvd.r circle{stroke:#fff;stroke-width:2}
+.tvd.on circle{fill:var(--accent)!important;stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(240,181,68,.9))}.tvd.on text{fill:#0A1628}
+.tvlegend .hl1{background:#2A6F7B;color:#fff}.tvlegend .hl2{background:#24426A;color:#EAF1F7}.tvlegend .hl3{background:#3b5f8f;color:#fff}.tvlegend .hl4{background:#9C6A12;color:#fff}
+.tvhand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px;padding:10px 8px 6px;background:var(--surface);border-radius:14px;border:1px solid var(--line)}
+.hfg{display:flex;flex-direction:column;align-items:center;gap:4px;height:84px;justify-content:flex-end;position:relative}
+.hfg .tip{width:34px;height:34px;border-radius:50% 50% 45% 45%;display:grid;place-items:center;font-weight:700;background:#2a4a75;border:2px solid #5299A3;color:#EAF1F7;transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .15s}
+.hfg.pink .tip{border-color:#F0B544}
+.hfg.pr .tip{background:var(--accent);color:#0A1628;border-color:#fff;box-shadow:0 0 14px rgba(217,155,38,.6)}
+.hfg .str{display:block;width:100%;height:2px;background:#93A9C0;opacity:.6;border-radius:2px}
+.hfg small{font-size:.72rem;color:var(--muted)}
+.tvcue{font-size:.9rem;font-weight:600;margin:0 0 10px;min-height:2.4em}
 </style>
 </head>
 <body>
@@ -2948,7 +2965,7 @@ function renderToday(S, ci, wn, total){
    en akkoordreeks. Alles klinkt via pluck(); tik op een noot om hem te horen. */
 const TV = {};           // staat per les
 let tvTimers = [];
-function tvStopAll(){ tvTimers.forEach(clearTimeout); tvTimers = []; document.querySelectorAll(".tv .on").forEach(e => e.classList.remove("on")); document.querySelectorAll("[data-tva=play].busy").forEach(b => { b.classList.remove("busy"); b.textContent = b.dataset.lbl || "Speel"; }); }
+function tvStopAll(){ tvTimers.forEach(clearTimeout); tvTimers = []; Object.values(TV).forEach(x => x.run = 0); document.querySelectorAll(".tv .on").forEach(e => e.classList.remove("on")); document.querySelectorAll("[data-tva=play].busy").forEach(b => { b.classList.remove("busy"); b.textContent = b.dataset.lbl || "Speel"; }); }
 const LET = ["C","D","E","F","G","A","B"], LPC = [0,2,4,5,7,9,11];
 const DEG = {1:0,2:2,3:4,4:5,5:7,6:9,7:11,9:14,11:17,13:21};
 function degSemi(d){ const m = String(d).match(/^(bb|b|#)?(\d+)$/); const acc = m[1]==="b" ? -1 : m[1]==="bb" ? -2 : m[1]==="#" ? 1 : 0; return DEG[+m[2]] + acc; }
@@ -3044,12 +3061,43 @@ function tvRhythmPlay(s, st){ if(!ensureAudio()) return; const r = RH[st.o], n =
   tvTimers.push(setTimeout(() => tvDone(s), (8*beat + 0.3)*1000)); }
 
 function tvDone(s){ const el = document.querySelector('[data-tv="'+s.id+'"]'); if(!el) return; el.querySelectorAll(".on").forEach(e => e.classList.remove("on")); const b = el.querySelector("[data-tva=play]"); if(b){ b.classList.remove("busy"); b.textContent = b.dataset.lbl; } }
-function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1}); }
-function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
+/* live hals + hand: G majeur patroon 1 met minimale beweging (JustinGuitar, QvQ6sFfQjuA).
+   Bron per detail: start met vinger 2 op fret 3 van de lage E en alle vingers hangen al boven hun plek (1:20);
+   til alleen het minimum op, de pink raakt de snaar nog bijna (1:40); kruipen, niet springen (2:20);
+   omlaag springt vooral de pink weg (3:20, 5:20); begin met 5 mm, werk naar 2 mm (4:31); heel langzaam (2:00). */
+const HAND_UP = [[5,3],[5,5],[4,2],[4,3],[4,5],[3,2],[3,4],[3,5],[2,2],[2,4],[2,5],[1,3],[1,5],[0,2],[0,3],[0,5]]; // [snaar (0 = hoge e), fret]
+const HAND_SEQ = HAND_UP.concat(HAND_UP.slice(0,-1).reverse());
+const FINGER = f => f-1;            // fret 2 = wijsvinger (1) ... fret 5 = pink (4)
+const FNAME = ["wijs","middel","ring","pink"];
+function tvHand(s, st){
+  const i = st.hi==null ? -1 : st.hi, cur = i>=0 ? HAND_SEQ[i] : null, down = i >= HAND_UP.length, W = 300, x0 = 14, fw = (W - x0 - 8)/5.5, y0 = 16, sp = 24;
+  const fx = f => x0 + (f-0.5)*fw;
+  let g = '<line x1="'+x0+'" y1="'+y0+'" x2="'+x0+'" y2="'+(y0+5*sp)+'" stroke="currentColor" stroke-width="2" opacity=".5"/>';
+  for(let f=1; f<=6; f++){ const x = x0 + f*fw; g += '<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+5*sp)+'" stroke="currentColor" opacity=".25"/><text x="'+(x - fw/2)+'" y="'+(y0+5*sp+16)+'" class="tvfn">'+f+'</text>'; }
+  for(let k=0;k<6;k++) g += '<line x1="'+x0+'" y1="'+(y0+k*sp)+'" x2="'+(W-8)+'" y2="'+(y0+k*sp)+'" stroke="currentColor" stroke-width="'+(0.6+k*0.3)+'" opacity=".45"/>';
+  HAND_UP.forEach(([str,f], j) => { const fing = FINGER(f), on = cur && cur[0]===str && cur[1]===f, root = (str===5&&f===3)||(str===3&&f===5)||(str===0&&f===3);
+    g += '<g class="tvd hf'+fing+(on?" on":"")+(root?" r":"")+'" data-tva="note" data-m="'+(TVOPEN[str]+f)+'"><circle cx="'+fx(f)+'" cy="'+(y0+str*sp)+'" r="'+(on?14:11.5)+'"/><text x="'+fx(f)+'" y="'+(y0+str*sp+4)+'">'+fing+'</text></g>'; });
+  // hand: vier vingers, hoogte boven de snaar = hoe ver hij opgetild is
+  const pressed = cur ? FINGER(cur[1]) - 1 : -1;
+  const lift = k => pressed<0 ? 2 : k===pressed ? 0 : (st.bad && k===3 && down ? 14 : 2);
+  let h = '<div class="tvhand">'+[0,1,2,3].map(k => '<div class="hfg'+(k===pressed?" pr":"")+(k===3?" pink":"")+'"><span class="tip" style="transform:translateY('+(-lift(k)*2.4)+'px)">'+(k+1)+'</span><i class="str"></i><small>'+FNAME[k]+'</small></div>').join("")+'</div>';
+  const cue = i<0 ? "Vinger 2 op fret 3. Alle vingers hangen al boven hun plek." : down && pressed!==3 ? "Omlaag: de pink blijft laag, nét boven de snaar." : "Til op tot je de snaar nét niet raakt. Kruip naar de volgende plek.";
+  return '<div class="tvrow tvopts">'+[["Heel langzaam",1.6],["Langzaam",1.1],["Rustig",0.75]].map((t,j) => '<button type="button" class="tvc'+(st.sp===j?" sel":"")+'" data-tva="opt" data-v="'+j+'">'+t[0]+'</button>').join("")+'<span class="tvsp"></span><button type="button" class="tvc'+(st.bad?" sel":"")+'" data-tva="bad">Fout tonen</button></div>'+
+    '<svg class="tvfb" viewBox="0 0 '+W+' '+(y0+5*sp+22)+'" role="img" aria-label="G majeur patroon 1 met vingers">'+g+'</svg>'+
+    '<div class="tvlegend"><span class="hl1">1 wijs</span><span class="hl2">2 middel</span><span class="hl3">3 ring</span><span class="hl4">4 pink · 6 van de 16 noten</span></div>'+
+    h+'<p class="tvcue">'+esc(st.bad && down ? "Zo niet: de pink schiet weg. Hou hem op 2 mm." : cue)+'</p>'+
+    '<div class="tvrow"><button type="button" class="btn small" data-tva="play" data-lbl="Speel mee">'+(st.run?"Stop":"Speel mee")+'</button><span class="tvhint">Omhoog en weer omlaag, steeds opnieuw</span></div>';
+}
+function tvHandPlay(s, st){ if(!ensureAudio()) return; const step = [1.6,1.1,0.75][st.sp||0]; st.run = 1; let i = 0;
+  const tick = () => { if(!st.run) return; st.hi = i % HAND_SEQ.length; const [str,f] = HAND_SEQ[st.hi]; pluck(TVOPEN[str]+f, AC.currentTime+0.02, 0.5); const box = document.querySelector('[data-tv="'+s.id+'"]'); if(!box){ st.run = 0; return; } box.innerHTML = tvHand(s, st); i++; tvTimers.push(setTimeout(tick, step*1000)); };
+  tick(); }
+function tvState(s){ const V = s.viz; return TV[s.id] || (TV[s.id] = {o: V.sel||0, root: V.root||"C", t: (V.types||[""])[0] || "", k: 3, inv:0, lab:"d", q:0, ta:1, sp:0, hi:null, run:0, bad:0}); }
+function tvInner(s){ const st = tvState(s), t = s.viz.type; return t==="hand" ? tvHand(s, st) : t==="scale" ? tvScale(s, st) : t==="circle" ? tvCircle(s, st) : t==="chord" ? tvChord(s, st) : t==="prog" ? tvProg(s, st) : tvRhythm(s, st); }
 function tvHtml(s){ return s.viz ? '<div class="tv" data-tv="'+s.id+'">'+tvInner(s)+'</div>' : ''; }
-function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id); }
+function tvLookup(id){ return (typeof TH!=="undefined" && TH[id]) || ALL.find(x => x.id===id) || Object.values(TRAINERS).flatMap(t => t.steps).find(x => x.id===id); }
 document.addEventListener("click", e => { const a = e.target.closest("[data-tva]"); if(!a) return; const box = a.closest("[data-tv]"); if(!box) return; const s = tvLookup(box.dataset.tv); if(!s || !s.viz) return; const st = tvState(s), k = a.dataset.tva, v = a.dataset.v;
   if(k==="note"){ ensureAudio() && pluck(+a.dataset.m, AC.currentTime+0.02, 0.5); a.classList.add("on"); setTimeout(()=>a.classList.remove("on"), 450); return; }
+  if(s.viz.type==="hand" && (k==="play" || k==="opt" || k==="bad")){ const was = st.run; st.run = 0; tvStopAll(); if(k==="opt") st.sp = +v; if(k==="bad") st.bad = st.bad ? 0 : 1; if(k==="play" && !was) return tvHandPlay(s, st); if(k==="play") st.hi = null; box.innerHTML = tvHand(s, st); if(was && k!=="play") tvHandPlay(s, st); return; }
   if(k==="play"){ const busy = a.classList.contains("busy"); tvStopAll(); if(busy) return; a.classList.add("busy"); a.textContent = "Stop"; const t = s.viz.type; (t==="scale" ? tvScalePlay : t==="circle" ? tvCirclePlay : t==="chord" ? (x,y) => tvPlay([tvChordMidis(y)], 1.2, i => { if(i<0) tvDone(x); }) : t==="prog" ? tvProgPlay : tvRhythmPlay)(s, st); return; }
   if(k==="arp"){ tvStopAll(); const ms = tvChordMidis(st); tvPlay(ms, 0.38, i => box.querySelectorAll(".tvchord .tvn").forEach((n,j,all) => n.classList.toggle("on", i>=0 && all.length-1-j===i))); return; }
   tvStopAll();
@@ -4485,7 +4533,7 @@ const TRAINERS = {
    do:["Elke vinger heeft zijn eigen fret: wijsvinger fret 5, middelvinger 6, ringvinger 7, pink 8. Begin níet op fret 1, dat rekt te veel; daar werk je pas later naartoe. Rekt fret 5 nog te ver? Begin op fret 7 (7-8-9-10).","Speel 5-6-7-8 op de lage E, dan op de A-snaar, en zo door tot de hoge e. Daarna weer terug.","Warm eerst één keer op mét optillen: dan ontspant je hand. Daarna de echte oefening: laat elke vinger liggen nadat je hem gespeeld hebt. Pas als je naar de volgende snaar gaat, gaan ze mee. Zo train je dat je vingers los van elkaar werken en rek je je hand op.","Heel langzaam: speel een noot, voel of je hand ontspannen is, en speel dan pas de volgende. Vergeet niet te ademen. Snelheid komt later, uit ontspanning.","Je wijsvinger en pink mogen iets schuin op de snaar staan (± 45°), op de zijkant van je vingertop. Niet alles hoeft recht naar beneden.","Lukt het nog niet? Oefen eerst alleen je linkerhand, zonder plectrum. Daarna met je rechterhand erbij.","Zet de timer op 5 minuten en blijf al die tijd spelen. Twee keer op en neer is te weinig.","Je vooruitgang: kies elke keer op welke fret je begon (9, 7, 5 of 1). De eerste 3 à 4 weken langzaam hoger op de hals, daarna schuif je richting fret 1, waar ook je open akkoorden zitten (zoals de C, die juist om die rek vraagt)."],
    tab:"e|-----------------------------------------5-6-7-8-|\nB|---------------------------------5-6-7-8---------|\nG|-------------------------5-6-7-8-----------------|\nD|-----------------5-6-7-8-------------------------|\nA|---------5-6-7-8---------------------------------|\nE|-5-6-7-8-----------------------------------------|\n\nVingers: 1 = fret 5, 2 = fret 6, 3 = fret 7, 4 = fret 8.\nLaat ze liggen tot je naar de volgende snaar gaat. Terug: 8-7-6-5.",
    pass:"5 minuten spelen op 60 verschillende dagen, en je kunt hem ontspannen spelen vanaf fret 1. Lauren Bateman: houd hem minstens 60 à 90 dagen vol. De eerste 3 à 4 weken langzaam op fret 5 tot 8 (of hoger), daarna rek je je hand op en schuif je naar fret 1."},
-  {id:"w6", t:"Minimale beweging: vingers dicht bij de snaren", kind:"Vingers dichtbij", warm:true, video:"QvQ6sFfQjuA", ts:["1:24","Stap voor stap"], src:[["QvQ6sFfQjuA","0:32","Voor en na"],["QvQ6sFfQjuA","1:00","Ken de toonladder eerst uit je hoofd"],["QvQ6sFfQjuA","1:24","Stap voor stap"],["QvQ6sFfQjuA","4:31","Hoe dichtbij: 2 à 5 mm"],["QvQ6sFfQjuA","5:03","5 minuten per dag, een paar maanden"],["QvQ6sFfQjuA","5:36","Als je pink wegschiet"]], tool:{type:"timer", min:5, days:50},
+  {id:"w6", t:"Minimale beweging: vingers dicht bij de snaren", kind:"Vingers dichtbij", warm:true, viz:{type:"hand"}, video:"QvQ6sFfQjuA", ts:["1:24","Stap voor stap"], src:[["QvQ6sFfQjuA","0:32","Voor en na"],["QvQ6sFfQjuA","1:00","Ken de toonladder eerst uit je hoofd"],["QvQ6sFfQjuA","1:24","Stap voor stap"],["QvQ6sFfQjuA","4:31","Hoe dichtbij: 2 à 5 mm"],["QvQ6sFfQjuA","5:03","5 minuten per dag, een paar maanden"],["QvQ6sFfQjuA","5:36","Als je pink wegschiet"]], tool:{type:"timer", min:5, days:50},
    do:["De G-majeur-toonladder (patroon 1) heel langzaam omhoog en omlaag, met één doel: geen enkele vinger komt verder dan een paar millimeter van de snaren.","Ken de toonladder eerst uit je hoofd, zodat al je aandacht naar je vingers gaat (Justin).","Begin met je middelvinger op fret 3 van de lage E. Alle andere vingers hangen al boven de plek waar ze straks moeten.","Til een vinger alleen het minimum op, zodat hij de snaar nog bijna raakt. Laat hem daarna naar de volgende plek 'kruipen' in plaats van springen.","Te moeilijk? Sta eerst 5 mm toe en werk naar 2 mm (Justin, 4:31).","Zie je een vinger wegschieten, zeg dan hardop 'nee, terug', en zet hem goed. Zo langzaam dat het lukt; snelheid doet hier niet mee.","Omlaag is lastiger: vooral je pink wil dan wegschieten. Hou hem in de gaten.","Je rechterhand doet er niet toe: duim, of duim en wijsvinger om en om, allebei goed."],
    tab:"G majeur, patroon 1 (omhoog, daarna terug):\ne|-----------------------2-3-5-|\nB|-------------------3-5-------|\nG|-------------2-4-5-----------|\nD|-------2-4-5-----------------|\nA|-2-3-5-----------------------|\nE|3-5--------------------------|\n\nVingers: fret 2 = wijsvinger, 3 = middelvinger, 4 = ringvinger, 5 = pink.",
    pass:"5 minuten op 50 verschillende dagen. Justin: 5 minuten per dag, 5 dagen per week, 2 à 3 maanden; daarna heb je hem alleen nog nodig als je vingers bij een nummer weer gaan vliegen."}
@@ -5527,7 +5575,7 @@ function trStepHtml(step, key, state0){
   const T = TRAINERS[key];
   return '<div class="trstep '+state0+'"><div class="trhd"><span class="trdot">'+(state0==="done"?CHECK:'')+'</span><b>'+esc(step.t)+'</b>'+(step.kind&&state0==="cur"?'<span class="pill kind">'+esc(step.kind)+'</span>':'')+(state0==="cur"&&step.ts?'<a class="chip yt" href="'+tlink(step.video||T.video, step.ts[0])+'" target="_blank" rel="noopener">'+PLAY+' '+step.ts[0]+'</a>':'')+'</div>'+
     (state0==="cur"&&step.src?'<p class="srcrow"><span class="lbl" style="margin:0">Bron</span>'+step.src.map(x=>'<a class="chip'+(x[1]?' yt':'')+'" href="'+(x[1]?tlink(x[0], x[1]):x[0])+'" target="_blank" rel="noopener">'+(x[1]?PLAY+' '+x[1]+' · ':'↗ ')+esc(x[2])+'</a>').join("")+'</p>':'')+
-    (state0==="cur" ? '<div class="trbody"><ul class="todo"><li>'+esc(step.do[0]||"")+'</li></ul>'+(step.do.length>1 ? '<details class="fold"><summary>Zo doe je het verder <span class="cnt">'+(step.do.length-1)+'</span></summary><ul class="todo">'+step.do.slice(1).map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul></details>' : '')+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+drHtml(step)+trToolHtml(step)+(step.cards||[]).map(c => c==="spiek" ? spiekHtml(step) : c==="octaaf" ? octHtml(step) : "").join("")+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+drLine(step)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
+    (state0==="cur" ? '<div class="trbody">'+(step.viz ? tvHtml(step) : '')+'<ul class="todo"><li>'+esc(step.do[0]||"")+'</li></ul>'+(step.do.length>1 ? '<details class="fold"><summary>Zo doe je het verder <span class="cnt">'+(step.do.length-1)+'</span></summary><ul class="todo">'+step.do.slice(1).map(d=>'<li>'+esc(d)+'</li>').join("")+'</ul></details>' : '')+(step.tab?'<pre class="tab">'+esc(step.tab)+'</pre>':'')+drHtml(step)+trToolHtml(step)+(step.cards||[]).map(c => c==="spiek" ? spiekHtml(step) : c==="octaaf" ? octHtml(step) : "").join("")+'<div class="check" style="margin-top:12px"><b>Door als:</b> '+esc(step.pass)+drLine(step)+trProgressLine(step)+'</div><div class="btnrow" style="margin-top:0">'+(isDone("trp:"+step.id+":"+today()) ? '<span class="pill" style="color:var(--good)">✓ Vandaag geoefend</span>' : step.tool&&step.tool.goal ? '' : '<button class="btn small" type="button" data-trday="'+step.id+'">Vandaag geoefend · +10 XP</button>')+'<button class="btn small ghost" type="button" data-trdone="'+step.id+'">'+(step.tool&&step.tool.type==="quiz"?'Ik kan dit al, zet door':step.tool&&step.tool.goal?'Doel al gehaald? Zet door':'Ik kan deze, volgende stap')+'</button></div></div>' : '')+'</div>';
 }
 function trHtml(key, compact){
   const T = TRAINERS[key], cur = trCur(key), ci = cur ? T.steps.indexOf(cur) : T.steps.length;
