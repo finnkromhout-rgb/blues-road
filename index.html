@@ -1444,6 +1444,16 @@ body{word-spacing:.04em}
 .seg1.on,.seg1.jsel,.seg1[aria-pressed="true"]{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
 .goalcard{grid-template-columns:auto minmax(0,1fr) auto!important}
 .goalcard .daysum .pill{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+/* reeks: een vlam in plaats van de stip */
+.goalcard .gstreak{flex-direction:row!important;align-items:center;gap:6px!important}
+.goalcard .gstreak .flame{display:block;flex:none;position:static!important;transform:none!important;margin:0!important}
+.goalcard .gstreak .flame svg{width:30px;height:30px;display:block;fill:#2a4a75}
+.goalcard .gstreak .flame.on svg{fill:#F0A03A;filter:drop-shadow(0 0 8px rgba(240,160,58,.55))}
+.goalcard .gstreak b::before{display:none!important}
+.goalcard .gstreak > div{display:flex;flex-direction:column;align-items:flex-end}
+.goalcard .gstreak b{font-size:1.6rem;line-height:1}
+.goalcard .gstreak{max-width:118px;min-width:0}
+.goalcard .gstreak small{white-space:normal;line-height:1.2;text-align:right}
 </style>
 </head>
 <body>
