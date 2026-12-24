@@ -6597,8 +6597,10 @@ function iqInfo(){
 }
 iqLevel = iqDefault(); iqRenderLv();
 function iqPlay(){ if(!iq) return; const q = iq.qs[iq.i]; if(!ensureAudio()){ toast("Geluid afspelen lukt niet in deze browser."); return; }
-  iqSound(q.root, q.s, q.mode, AC.currentTime+0.08); }
-function iqSound(lo, st, mode, t){ const hi = lo+st;
+  iqSound(q.root, q.s, q.mode, iqAt(0.08)); }
+// wacht tot het vorige geluid klaar is, zodat vergelijken en de volgende vraag niet door elkaar klinken
+let iqBusy = 0; const iqAt = d => Math.max(AC.currentTime+d, iqBusy+0.5);
+function iqSound(lo, st, mode, t){ const hi = lo+st; iqBusy = Math.max(iqBusy, t+(mode==="samen" ? 1.2 : 2));
   if(mode==="samen"){ pluck(lo,t,0.4); pluck(hi,t,0.4); } else if(mode==="stijgend"){ pluck(lo,t); pluck(hi,t+0.8); } else { pluck(hi,t); pluck(lo,t+0.8); } }
 function iqShow(){
   const q = iq.qs[iq.i], set = iq.set || IQSETS[iq.level];
@@ -6611,7 +6613,7 @@ document.addEventListener("click", e => {
     const q = iq.qs[iq.i], s = +a.dataset.iqa, ok = s===q.s; iq.answered = true; sfx(ok?'good':'bad'); logEv({k:'iq', l:iq.level, s:q.s, a:s, m:(q.m!==undefined?q.m:MODEN.indexOf(q.mode))}); if(ok && !q.rep){ iq.score++; addXp(2, null); }
     // fout: zelfde interval komt 3 vragen later terug vanaf een andere root, tot je hem goed hebt (LibreTexts); je hoort eerst jouw antwoord, dan het goede (teoria.com)
     if(!ok){ let r; do { r = 45 + Math.floor(Math.random()*(64-45-q.s+1)); } while(Math.abs(r-q.root) < 2); iq.qs.splice(Math.min(iq.qs.length, iq.i+3), 0, {mode:q.mode, m:q.m, s:q.s, root:r, rep:true});
-      if(ensureAudio()){ const t = AC.currentTime+0.7; iqSound(q.root, s, q.mode, t); iqSound(q.root, q.s, q.mode, t+2); } }
+      if(ensureAudio()){ const t = iqAt(0.7); iqSound(q.root, s, q.mode, t); iqSound(q.root, q.s, q.mode, t+2.4); } }
     document.querySelectorAll("[data-iqa]").forEach(b => { const v=+b.dataset.iqa; b.disabled = true; if(v===q.s) b.classList.add("good"); else if(v===s) b.classList.add("bad"); });
     const last = iq.i===iq.qs.length-1;
     $("iqBody").insertAdjacentHTML("beforeend", '<p class="iqfb '+(ok?'ok':'no')+'">'+(ok?'Goed':'Het was een '+IVN[q.s].toLowerCase()+' ('+IVE[q.s]+'). Je hoort eerst jouw '+IVN[s].toLowerCase()+', dan de '+IVN[q.s].toLowerCase()+'. Hij komt zo nog een keer.')+' Noten: '+NAMES[q.root%12]+' en '+NAMES[(q.root+q.s)%12]+'.</p>'+(!ok && IVTIP[q.s] ? '<p class="iqtip">'+esc(IVTIP[q.s])+'</p>' : '')+(!ok && IVREF[q.s] ? '<p class="srcrow" style="margin:4px 0 8px"><button type="button" class="chip" data-ivref="'+q.s+':0">▶ Hoor de '+IVN[q.s].toLowerCase()+': '+esc(IVREF[q.s][0].n)+'</button></p>' : '')+'<button class="btn" type="button" id="iqNext">'+(last?'Bekijk score':'Volgende vraag')+'</button>');
