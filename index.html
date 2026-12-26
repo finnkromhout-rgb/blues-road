@@ -1470,22 +1470,23 @@ body{word-spacing:.04em}
 .replist{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
 .iqa .playing{outline:3px solid var(--accent);outline-offset:2px;animation:brPulse 1s ease-in-out infinite}
 .iqnow{display:block;margin-top:6px;font-weight:700;color:var(--accent);min-height:1.3em}
-#frOv{position:fixed;inset:0;z-index:200;background:#050d1a;display:grid;grid-template-rows:1fr auto;overscroll-behavior:contain;touch-action:manipulation}
+#frOv{position:fixed;inset:0;height:100vh;height:100dvh;z-index:200;background:#050d1a;display:flex;flex-direction:column;overscroll-behavior:contain;touch-action:manipulation}
+.frstage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 #frOv[hidden]{display:none}
-#frCv{width:100%;height:100%;display:block;grid-row:1;grid-column:1}
-.frhud{grid-row:1;grid-column:1;align-self:start;display:flex;gap:14px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 0;font:800 1.1rem var(--body);color:var(--ink);pointer-events:none}
+#frCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.frhud{position:absolute;top:0;left:0;right:0;display:flex;gap:14px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 0;font:800 1.1rem var(--body);color:var(--ink);pointer-events:none}
 .frhud #frScore{font-family:var(--serif);font-size:1.6rem}
 .frhud #frCombo{color:var(--accent)}
 .frhud #frLives{color:#ff6b5a;margin-left:auto;letter-spacing:2px}
 .frhud button{pointer-events:auto}
-.frmsg{grid-row:1;grid-column:1;align-self:end;justify-self:center;margin-bottom:8px;padding:6px 12px;border-radius:999px;background:rgba(10,22,40,.8);color:var(--ink);font-weight:700;font-size:.9rem;pointer-events:none}
+.frmsg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:rgba(10,22,40,.8);color:var(--ink);font-weight:700;font-size:.9rem;pointer-events:none}
 .frmsg:empty{display:none}
-.frkeys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#0A1628}
+.frkeys{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#0A1628}
 .frkeys button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:800 1.05rem var(--body);box-shadow:0 4px 0 var(--line);cursor:pointer}
 .frkeys button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .frkeys button.ok{background:#2f8f5b;border-color:#2f8f5b}
 .frkeys button.no{background:#a8352b;border-color:#a8352b}
-.frstart{grid-row:1/3;grid-column:1;align-self:center;justify-self:center;width:min(92vw,420px);background:rgba(19,39,68,.96);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;text-align:center;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.frstart{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:min(92vw,420px);max-height:90%;overflow:auto;background:rgba(19,39,68,.96);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;text-align:center;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .frstart[hidden]{display:none}
 .frstart h2{font-family:var(--serif);margin:0 0 8px}
 .frbig{font-family:var(--serif);font-size:3rem;font-weight:800;color:var(--accent);margin:4px 0}
@@ -6235,8 +6236,8 @@ function frCardHtml(){ const b = frBest();
   return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Benoem de noot (snaar + fret) voordat hij de lijn raakt: klik op de goede knop, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
 function frOpen(){
   let ov = $("frOv"); if(!ov){ ov = document.createElement("div"); ov.id = "frOv"; document.body.appendChild(ov); }
-  ov.innerHTML = '<canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
-    '<div class="frmsg" id="frMsg"></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
+  ov.innerHTML = '<div class="frstage"><canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
+    '<div class="frmsg" id="frMsg"></div></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
     '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Klikken op de knoppen</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar (microfoon)</button></div><p class="small muted">Klikken werkt stil, zonder microfoon. Je record: '+frBest()+'</p></div>';
   ov.hidden = false; document.body.classList.add("iqopen");
 }
