@@ -6232,12 +6232,12 @@ const FR_STR = ["E","A","D","G","B","e"];
 let FR = null;
 function frBest(){ try{ return +localStorage.getItem("bluesroad.fr."+PROFILE) || 0; }catch(e){ return 0; } }
 function frCardHtml(){ const b = frBest();
-  return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Noem de noot (snaar + fret) voordat hij de lijn raakt. Tik hem, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
+  return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Benoem de noot (snaar + fret) voordat hij de lijn raakt: klik op de goede knop, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
 function frOpen(){
   let ov = $("frOv"); if(!ov){ ov = document.createElement("div"); ov.id = "frOv"; document.body.appendChild(ov); }
   ov.innerHTML = '<canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
     '<div class="frmsg" id="frMsg"></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
-    '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Tikken</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar</button></div><p class="small muted">Tip: zeg de noot hardop (TrueFire). Je record: '+frBest()+'</p></div>';
+    '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Klikken op de knoppen</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar (microfoon)</button></div><p class="small muted">Klikken werkt stil, zonder microfoon. Je record: '+frBest()+'</p></div>';
   ov.hidden = false; document.body.classList.add("iqopen");
 }
 function frStart(mode){
