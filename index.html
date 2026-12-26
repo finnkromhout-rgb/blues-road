@@ -1470,6 +1470,31 @@ body{word-spacing:.04em}
 .replist{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px}
 .iqa .playing{outline:3px solid var(--accent);outline-offset:2px;animation:brPulse 1s ease-in-out infinite}
 .iqnow{display:block;margin-top:6px;font-weight:700;color:var(--accent);min-height:1.3em}
+#frOv{position:fixed;inset:0;z-index:200;background:#050d1a;display:grid;grid-template-rows:1fr auto;overscroll-behavior:contain;touch-action:manipulation}
+#frOv[hidden]{display:none}
+#frCv{width:100%;height:100%;display:block;grid-row:1;grid-column:1}
+.frhud{grid-row:1;grid-column:1;align-self:start;display:flex;gap:14px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 0;font:800 1.1rem var(--body);color:var(--ink);pointer-events:none}
+.frhud #frScore{font-family:var(--serif);font-size:1.6rem}
+.frhud #frCombo{color:var(--accent)}
+.frhud #frLives{color:#ff6b5a;margin-left:auto;letter-spacing:2px}
+.frhud button{pointer-events:auto}
+.frmsg{grid-row:1;grid-column:1;align-self:end;justify-self:center;margin-bottom:8px;padding:6px 12px;border-radius:999px;background:rgba(10,22,40,.8);color:var(--ink);font-weight:700;font-size:.9rem;pointer-events:none}
+.frmsg:empty{display:none}
+.frkeys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#0A1628}
+.frkeys button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:800 1.05rem var(--body);box-shadow:0 4px 0 var(--line);cursor:pointer}
+.frkeys button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.frkeys button.ok{background:#2f8f5b;border-color:#2f8f5b}
+.frkeys button.no{background:#a8352b;border-color:#a8352b}
+.frstart{grid-row:1/3;grid-column:1;align-self:center;justify-self:center;width:min(92vw,420px);background:rgba(19,39,68,.96);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;text-align:center;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.frstart[hidden]{display:none}
+.frstart h2{font-family:var(--serif);margin:0 0 8px}
+.frbig{font-family:var(--serif);font-size:3rem;font-weight:800;color:var(--accent);margin:4px 0}
+.frcard{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px;margin-bottom:12px;background:linear-gradient(135deg,var(--surface),#1d2f55)}
+.frcard-art{width:56px;height:56px;border-radius:14px;background:linear-gradient(180deg,#1c120a,#4a2f1a);position:relative;overflow:hidden;perspective:80px}
+.frcard-art i{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3cf,#D99B26 55%,#7a4f0c);animation:frFly 2.4s linear infinite}
+.frcard-art i:nth-child(1){left:8px;animation-delay:0s}.frcard-art i:nth-child(2){left:21px;animation-delay:.8s}.frcard-art i:nth-child(3){left:34px;animation-delay:1.6s}
+@keyframes frFly{from{top:-4px;transform:scale(.4)}to{top:52px;transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.frcard-art i{animation:none;top:20px}}
 .stepkop{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--ink)}
 .stepkop span,.vwarm>summary .ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1206;font:800 .9rem var(--body);flex:none}
 .vwarm.klaar>summary .ic{background:var(--good,#4caf7a);color:#fff}
@@ -1859,6 +1884,7 @@ body.iqopen{overflow:hidden}
     <h1>Jammen</h1>
     <p>Kies een key, druk op play en speel mee.</p>
   </div>
+  <div id="frCardBox"></div>
   <details class="card jamdet" id="toneCard" style="padding:14px"><summary><b>Mijn klank: amp en gitaar</b> <span class="muted">· per nummer</span></summary><div data-tonebox></div></details>
   <details class="card jamdet" id="roadCard" style="padding:14px"><summary><b>Gewoon spelen: de chord roadmap</b> <span class="muted">· Andrew Clarke</span></summary>
     <p class="small muted" style="margin:6px 0 8px">Geen backing track nodig: kies een key, speel een willekeurige reeks akkoorden en strooi er pentatonic loopjes tussen. <a class="chip yt" href="https://www.youtube.com/watch?v=rN8iiBprnnk" target="_blank" rel="noopener">▶ De les (11 min)</a></p>
@@ -6201,6 +6227,104 @@ if(!IS_J) document.addEventListener("click", e => {
     const el = b.closest("#jamBoxB,#jamReal"); if(el){ el.dataset.sel = ""; renderJamB(el); } if(!IS_B) renderJam(); if(was) jbLoad(jb.sel); return; }
   if(e.target.closest("[data-jbstart]")) jbLoad(jb.sel);
 });
+/* ---------- Fret Runner: 3D-spel voor de noten op de hals (zelfde stof als Leer de hals) ---------- */
+const FR_STR = ["E","A","D","G","B","e"];
+let FR = null;
+function frBest(){ try{ return +localStorage.getItem("bluesroad.fr."+PROFILE) || 0; }catch(e){ return 0; } }
+function frCardHtml(){ const b = frBest();
+  return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Noem de noot (snaar + fret) voordat hij de lijn raakt. Tik hem, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
+function frOpen(){
+  let ov = $("frOv"); if(!ov){ ov = document.createElement("div"); ov.id = "frOv"; document.body.appendChild(ov); }
+  ov.innerHTML = '<canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
+    '<div class="frmsg" id="frMsg"></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
+    '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Tikken</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar</button></div><p class="small muted">Tip: zeg de noot hardop (TrueFire). Je record: '+frBest()+'</p></div>';
+  ov.hidden = false; document.body.classList.add("iqopen");
+}
+function frStart(mode){
+  FR = {mode, notes:[], parts:[], score:0, combo:0, best:0, hits:0, lives:3, spawn:0.6, t:0, scroll:0, miss:[], flash:0, shake:0, last:performance.now(), ev:-1};
+  $("frStart").hidden = true; $("frMsg").textContent = ""; frHud();
+  if(mode==="mic"){ micStart().then(ok => { if(!FR) return; if(!ok){ $("frMsg").textContent = (MIC.err || "Microfoon lukt niet")+". Tik de noten maar."; FR.mode = "tik"; return; }
+    FR.unsub = micSub(n => { if(!FR || !n || n.ev===FR.ev || n.evAt!==undefined && performance.now()-n.evAt > 400) return; FR.ev = n.ev; frAnswer(n.pc); }); }); }
+  ensureAudio(); requestAnimationFrame(frLoop);
+}
+function frClose(){ if(FR && FR.unsub) FR.unsub(); FR = null; const ov = $("frOv"); if(ov){ ov.hidden = true; ov.innerHTML = ""; } document.body.classList.remove("iqopen"); const j = $("frCardBox"); if(j) j.innerHTML = frCardHtml(); }
+function frHud(){ if(!FR) return; $("frScore").textContent = FR.score; $("frCombo").textContent = FR.combo >= 3 ? FR.combo+"x combo" : ""; $("frLives").innerHTML = "♥".repeat(FR.lives)+'<span style="opacity:.25">'+"♥".repeat(3-FR.lives)+'</span>'; }
+const frMaxFret = () => Math.min(12, 5 + 2*Math.floor(FR.hits/6));
+const frSpeed = () => Math.min(0.5, 0.17 + FR.hits*0.008);   // diepte per seconde: start ~6 s per noot
+function frSpawn(){ const s = Math.floor(Math.random()*6), f = Math.floor(Math.random()*(frMaxFret()+1));
+  if(FR.notes.some(n => n.s===s && n.z > 0.8)) return; FR.notes.push({s, f, pc:(OPENM[s]+f)%12, z:1.25}); }
+function frTarget(){ return FR.notes.reduce((a,n) => !a || n.z < a.z ? n : a, null); }
+function frAnswer(pc){ if(!FR || FR.over) return; const t = frTarget(); if(!t) return;
+  const key = document.querySelector('[data-frk="'+pc+'"]');
+  if(pc === t.pc){ FR.combo++; FR.hits++; FR.score += 10*(1+Math.floor(FR.combo/5)); FR.notes.splice(FR.notes.indexOf(t),1); frBurst(t, true);
+    if(AC) pluck(OPENM[t.s]+t.f, AC.currentTime+0.01, 0.4); if(key){ key.classList.add("ok"); setTimeout(() => key.classList.remove("ok"), 250); } }
+  else { FR.combo = 0; FR.shake = 0.3; if(key){ key.classList.add("no"); setTimeout(() => key.classList.remove("no"), 300); } if(AC) tone(130, AC.currentTime+0.01, 0.15, 0.06, "square"); }
+  frHud(); }
+function frBurst(n, ok){ const p = frProj(n.s, Math.max(n.z,0)); for(let i=0;i<(ok?26:10);i++){ const a = Math.random()*Math.PI*2, v = 80+Math.random()*260; FR.parts.push({x:p.x, y:p.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-80, life:0.7+Math.random()*0.4, ok}); } }
+let FRW = 0, FRH = 0;
+function frProj(s, z, xo){ const d = 1 + z*2.6, x = (s - 2.5)/2.5*0.8 + (xo||0); return {x: FRW/2 + x*FRW*0.5/d, y: FRH*0.04 + (FRH*0.8 - FRH*0.04)/d, d}; }
+function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
+  const dt = Math.min(0.05, (now - FR.last)/1000); FR.last = now;
+  const dpr = Math.min(2, window.devicePixelRatio||1), W = cv.clientWidth, H = cv.clientHeight;
+  if(cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+  FRW = W; FRH = H; const c = cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0);
+  if(!FR.over && !document.hidden){
+    FR.t += dt; FR.scroll = (FR.scroll + dt*frSpeed()*1.6) % 0.25; FR.spawn -= dt;
+    if(FR.spawn <= 0){ frSpawn(); FR.spawn = Math.max(0.95, 2.4 - FR.hits*0.04); }
+    FR.notes.forEach(n => n.z -= dt*frSpeed());
+    const gone = FR.notes.filter(n => n.z <= 0);
+    gone.forEach(n => { FR.lives--; FR.combo = 0; FR.shake = 0.4; FR.miss.push(n); frBurst(n, false); if(AC) pluck(OPENM[n.s]+n.f, AC.currentTime+0.01, 0.3);
+      $("frMsg").textContent = "Dat was "+NAMES[n.pc]+" ("+FR_STR[n.s]+"-snaar, fret "+n.f+")"; });
+    if(gone.length){ FR.notes = FR.notes.filter(n => n.z > 0); frHud(); if(FR.lives <= 0) frOver(); }
+  }
+  const sh = FR.shake > 0 ? (FR.shake -= dt, (Math.random()-0.5)*14*FR.shake) : 0;
+  c.save(); c.translate(sh, 0);
+  // lucht
+  const bg = c.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#050d1a"); bg.addColorStop(0.5,"#0A1628"); bg.addColorStop(1,"#132744"); c.fillStyle = bg; c.fillRect(-20,0,W+40,H);
+  const glow = c.createRadialGradient(W/2, H*0.1, 0, W/2, H*0.1, W*0.7); glow.addColorStop(0,"rgba(217,155,38,.28)"); glow.addColorStop(1,"rgba(217,155,38,0)"); c.fillStyle = glow; c.fillRect(0,0,W,H);
+  // hals (trapezium in perspectief)
+  const L0 = frProj(-0.6, 0), R0 = frProj(5.6, 0), L1 = frProj(-0.6, 1.4), R1 = frProj(5.6, 1.4);
+  const wood = c.createLinearGradient(0, L1.y, 0, L0.y); wood.addColorStop(0,"#1c120a"); wood.addColorStop(1,"#4a2f1a");
+  c.beginPath(); c.moveTo(L0.x, L0.y); c.lineTo(R0.x, R0.y); c.lineTo(R1.x, R1.y); c.lineTo(L1.x, L1.y); c.closePath(); c.fillStyle = wood; c.fill();
+  // frets die naar je toe schuiven
+  for(let k=0; k<8; k++){ const z = k*0.25 - FR.scroll; if(z < 0 || z > 1.4) continue; const a = frProj(-0.6, z), b = frProj(5.6, z);
+    c.strokeStyle = "rgba(200,210,225,"+(0.85/a.d+0.1)+")"; c.lineWidth = 3/a.d; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+    if(k%2){ const m = frProj(2.5, z+0.125); c.fillStyle = "rgba(240,230,210,"+(0.6/m.d)+")"; c.beginPath(); c.arc(m.x, m.y, 7/m.d, 0, 7); c.fill(); } }
+  // snaren
+  for(let s=0;s<6;s++){ const a = frProj(s, 0), b = frProj(s, 1.4); c.strokeStyle = s<3 ? "#c9a86a" : "#dfe6ee"; c.lineWidth = 3.2 - s*0.4; c.globalAlpha = .85; c.beginPath(); c.moveTo(a.x, a.y+30); c.lineTo(b.x, b.y); c.stroke(); c.globalAlpha = 1;
+    c.fillStyle = "#93A9C0"; c.font = "700 14px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.fillText(FR_STR[s], a.x, a.y+48); }
+  // de lijn
+  const la = frProj(-0.6, 0), lb = frProj(5.6, 0); c.shadowColor = "#D99B26"; c.shadowBlur = 18; c.strokeStyle = "#D99B26"; c.lineWidth = 4; c.beginPath(); c.moveTo(la.x, la.y); c.lineTo(lb.x, lb.y); c.stroke(); c.shadowBlur = 0;
+  // noten (ver eerst)
+  const tg = frTarget();
+  FR.notes.slice().sort((a,b) => b.z-a.z).forEach(n => { const p = frProj(n.s, Math.max(0,n.z)), r = Math.max(7, 26/p.d * Math.min(1.3, W/420)), al = Math.min(1, (1.25-n.z)*4);
+    c.globalAlpha = al;
+    if(n===tg){ c.shadowColor = "#fff"; c.shadowBlur = 22; }
+    const g = c.createRadialGradient(p.x - r*0.35, p.y - r*0.4, r*0.1, p.x, p.y, r); g.addColorStop(0, n===tg ? "#fff3cf" : "#f6d38a"); g.addColorStop(0.55, "#D99B26"); g.addColorStop(1, "#7a4f0c");
+    c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); c.shadowBlur = 0;
+    if(n===tg){ c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2.5; c.beginPath(); c.arc(p.x, p.y, r+5+Math.sin(now/120)*2, 0, 7); c.stroke(); }
+    c.fillStyle = "#1a1206"; c.font = "800 "+Math.round(r*0.95)+"px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n.f, p.x, p.y+1); c.textBaseline = "alphabetic"; c.globalAlpha = 1; });
+  // vonken
+  FR.parts = FR.parts.filter(q => (q.life -= dt) > 0); FR.parts.forEach(q => { q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 420*dt; c.globalAlpha = Math.min(1, q.life*1.5); c.fillStyle = q.ok ? "#ffd477" : "#ff6b5a"; c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); }); c.globalAlpha = 1;
+  if(FR.combo >= 5){ c.fillStyle = "rgba(217,155,38,.9)"; c.font = "800 22px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.fillText(FR.combo+"x", W/2, H*0.07+10); }
+  c.restore();
+  requestAnimationFrame(frLoop);
+}
+function frOver(){ FR.over = true; const best = frBest(), rec = FR.score > best; try{ if(rec) localStorage.setItem("bluesroad.fr."+PROFILE, FR.score); }catch(e){}
+  const xp = Math.min(50, Math.round(FR.score/20)); if(xp) addXp(xp, "Fret Runner: +"+xp+" XP");
+  const seen = {}, miss = FR.miss.filter(n => { const k = n.s+","+n.f; if(seen[k]) return false; return seen[k] = true; }).slice(0,6);
+  const st = $("frStart"); st.hidden = false;
+  st.innerHTML = '<h2>'+(rec ? "Nieuw record" : "Game over")+'</h2><p class="frbig">'+FR.score+'</p><p>'+FR.hits+' noten goed'+(rec ? '' : ' · record '+best)+(xp ? ' · +'+xp+' XP' : '')+'</p>'+
+    (miss.length ? '<p class="lbl">Deze gingen mis</p><p>'+miss.map(n => '<b>'+NAMES[n.pc]+'</b> = '+FR_STR[n.s]+'-snaar, fret '+n.f).join('<br>')+'</p>' : '')+
+    '<div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="'+FR.mode+'">Nog een keer</button><button class="btn ghost" type="button" data-frclose>Klaar</button></div>';
+  if(rec) celebrate();
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-frstart]")){ frOpen(); return; }
+  const g = e.target.closest("[data-frgo]"); if(g){ if(FR && FR.unsub) FR.unsub(); frStart(g.dataset.frgo); return; }
+  if(e.target.closest("[data-frclose]")){ frClose(); return; }
+  const k = e.target.closest("[data-frk]"); if(k){ frAnswer(+k.dataset.frk); }
+});
 /* ---------- blok 5: nummer van nu (naast de les) ---------- */
 function songBodyHtml(s, L, i){
   const extra = s.id==="a3" ? '<div id="ffSlot"></div>' : s.id==="x5" ? '<div id="blSlot"></div>' : '';
@@ -6397,6 +6521,7 @@ function render(){
   try{ renderOefen(); }catch(e){ console.error(e); }
   setTimeout(() => { try{ renderGmode(); renderCatchUp(); blkAccordion(); applyFolds(); renderSetlist(); }catch(e){ console.error(e); } }, 0);
   try{ renderSongBlk(); }catch(e){ console.error(e); }
+  try{ const fb = $("frCardBox"); if(fb && !FR) fb.innerHTML = frCardHtml(); }catch(e){ console.error(e); }
   backupInfo(); autoDayFromToday(); if(IS_J) renderWis(); try{ renderJam(); }catch(e){ console.error(e); } try{ if(!akq) renderAkq(); }catch(e){ console.error(e); }
   const S = sched(), ci = curIdx(), wn = weekNo(), total = Math.round(state.months*52/12);
   const doneN = ALL.filter(s=>isDone(s.id)).length;
