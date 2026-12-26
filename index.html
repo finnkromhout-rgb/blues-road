@@ -1479,7 +1479,8 @@ body{word-spacing:.04em}
 .frhud #frCombo{color:var(--accent)}
 .frhud #frLives{color:#ff6b5a;margin-left:auto;letter-spacing:2px}
 .frhud button{pointer-events:auto}
-.frmsg{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:rgba(10,22,40,.8);color:var(--ink);font-weight:700;font-size:.9rem;pointer-events:none}
+.frhud [data-frmap][aria-pressed="false"]{opacity:.55}
+.frmsg{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:rgba(10,22,40,.8);color:var(--ink);font-weight:700;font-size:.9rem;pointer-events:none}
 .frmsg:empty{display:none}
 .frkeys{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#0A1628}
 .frkeys button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:800 1.05rem var(--body);box-shadow:0 4px 0 var(--line);cursor:pointer}
@@ -6236,13 +6237,13 @@ function frCardHtml(){ const b = frBest();
   return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Benoem de noot (snaar + fret) voordat hij de lijn raakt: klik op de goede knop, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
 function frOpen(){
   let ov = $("frOv"); if(!ov){ ov = document.createElement("div"); ov.id = "frOv"; document.body.appendChild(ov); }
-  ov.innerHTML = '<div class="frstage"><canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
+  ov.innerHTML = '<div class="frstage"><canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frmap aria-pressed="true">Kaart</button><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
     '<div class="frmsg" id="frMsg"></div></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
     '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Klikken op de knoppen</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar (microfoon)</button></div><p class="small muted">Klikken werkt stil, zonder microfoon. Je record: '+frBest()+'</p></div>';
   ov.hidden = false; document.body.classList.add("iqopen");
 }
 function frStart(mode){
-  FR = {mode, notes:[], parts:[], score:0, combo:0, best:0, hits:0, lives:3, spawn:0.6, t:0, scroll:0, miss:[], flash:0, shake:0, last:performance.now(), ev:-1};
+  FR = {map: FR ? FR.map : frMapOn(), mode, notes:[], parts:[], score:0, combo:0, best:0, hits:0, lives:3, spawn:0.6, t:0, scroll:0, miss:[], flash:0, shake:0, last:performance.now(), ev:-1};
   $("frStart").hidden = true; $("frMsg").textContent = ""; frHud();
   if(mode==="mic"){ micStart().then(ok => { if(!FR) return; if(!ok){ $("frMsg").textContent = (MIC.err || "Microfoon lukt niet")+". Tik de noten maar."; FR.mode = "tik"; return; }
     FR.unsub = micSub(n => { if(!FR || !n || n.ev===FR.ev || n.evAt!==undefined && performance.now()-n.evAt > 400) return; FR.ev = n.ev; frAnswer(n.pc); }); }); }
@@ -6263,7 +6264,7 @@ function frAnswer(pc){ if(!FR || FR.over) return; const t = frTarget(); if(!t) r
   frHud(); }
 function frBurst(n, ok){ const p = frProj(n.s, Math.max(n.z,0)); for(let i=0;i<(ok?26:10);i++){ const a = Math.random()*Math.PI*2, v = 80+Math.random()*260; FR.parts.push({x:p.x, y:p.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-80, life:0.7+Math.random()*0.4, ok}); } }
 let FRW = 0, FRH = 0;
-function frProj(s, z, xo){ const d = 1 + z*2.6, x = (s - 2.5)/2.5*0.8 + (xo||0); return {x: FRW/2 + x*FRW*0.5/d, y: FRH*0.04 + (FRH*0.8 - FRH*0.04)/d, d}; }
+function frProj(s, z, xo){ const d = 1 + z*2.6, x = (s - 2.5)/2.5*0.8 + (xo||0); const bot = FR && FR.map ? 0.68 : 0.8; return {x: FRW/2 + x*FRW*0.5/d, y: FRH*0.04 + (FRH*bot - FRH*0.04)/d, d}; }
 function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
   const dt = Math.min(0.05, (now - FR.last)/1000); FR.last = now;
   const dpr = Math.min(2, window.devicePixelRatio||1), W = cv.clientWidth, H = cv.clientHeight;
@@ -6309,6 +6310,7 @@ function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
     c.fillStyle = "#1a1206"; c.font = "800 "+Math.round(r*0.95)+"px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n.f, p.x, p.y+1); c.textBaseline = "alphabetic"; c.globalAlpha = 1; });
   // vonken
   FR.parts = FR.parts.filter(q => (q.life -= dt) > 0); FR.parts.forEach(q => { q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 420*dt; c.globalAlpha = Math.min(1, q.life*1.5); c.fillStyle = q.ok ? "#ffd477" : "#ff6b5a"; c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); }); c.globalAlpha = 1;
+  if(FR.map) frMini(c, W, H, tg);
   if(tg && !FR.over){ const txt = FR_STR[tg.s]+"-snaar · fret "+tg.f, ff = getComputedStyle(document.body).fontFamily; c.font = "800 26px "+ff; const tw = c.measureText(txt).width, bx = W/2 - tw/2 - 18, by = H*0.075;
     c.fillStyle = "rgba(10,22,40,.88)"; c.strokeStyle = "#D99B26"; c.lineWidth = 2; c.beginPath(); if(c.roundRect) c.roundRect(bx, by, tw+36, 46, 23); else c.rect(bx, by, tw+36, 46); c.fill(); c.stroke();
     c.fillStyle = "#fff3cf"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W/2, by+24); c.textBaseline = "alphabetic"; }
@@ -6316,6 +6318,19 @@ function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
   c.restore();
   requestAnimationFrame(frLoop);
 }
+function frMapOn(){ try{ return localStorage.getItem("bluesroad.frmap")!=="0"; }catch(e){ return true; } }
+// bovenaanzicht van de hals (zoals in een diagram): hoge e boven, fret 0-12, stip op de noot die je nu moet benoemen
+function frMini(c, W, H, tg){ const ff = getComputedStyle(document.body).fontFamily, x0 = 26, x1 = W-12, h = 62, y0 = H-h-22, sw = h/5, fw = (x1-x0)/12;
+  c.fillStyle = "rgba(10,22,40,.92)"; c.fillRect(0, y0-12, W, h+40);
+  c.fillStyle = "#3a2616"; c.fillRect(x0, y0, x1-x0, h);
+  [3,5,7,9].forEach(f => { c.fillStyle = "rgba(240,230,210,.35)"; c.beginPath(); c.arc(x0+(f-0.5)*fw, y0+h/2, 4, 0, 7); c.fill(); });
+  c.fillStyle = "rgba(240,230,210,.35)"; [1.5,3.5].forEach(k => { c.beginPath(); c.arc(x0+11.5*fw, y0+k*sw, 4, 0, 7); c.fill(); });
+  for(let f=0; f<=12; f++){ c.strokeStyle = f===0 ? "#eee" : "rgba(200,210,225,.6)"; c.lineWidth = f===0 ? 4 : 1.2; c.beginPath(); c.moveTo(x0+f*fw, y0); c.lineTo(x0+f*fw, y0+h); c.stroke(); }
+  c.font = "700 10px "+ff; c.textAlign = "center"; c.fillStyle = "#93A9C0"; for(let f=1; f<=12; f++) c.fillText(f, x0+(f-0.5)*fw, y0+h+13);
+  for(let s=0; s<6; s++){ const y = y0 + (5-s)*sw; c.strokeStyle = s===(tg&&tg.s) ? "#ffd477" : (s<3 ? "#c9a86a" : "#dfe6ee"); c.lineWidth = s===(tg&&tg.s) ? 2.5 : 1.4 - s*0.1; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
+    c.fillStyle = "#93A9C0"; c.textAlign = "right"; c.fillText(FR_STR[s], x0-8, y+3.5); }
+  if(tg){ const x = tg.f===0 ? x0-0 : x0+(tg.f-0.5)*fw, y = y0+(5-tg.s)*sw; c.save(); c.shadowColor = "#ffd477"; c.shadowBlur = 12; c.fillStyle = "#D99B26"; c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.fill(); c.restore(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 7.5, 0, 7); c.stroke(); }
+  c.textAlign = "center"; }
 function frOver(){ FR.over = true; const best = frBest(), rec = FR.score > best; try{ if(rec) localStorage.setItem("bluesroad.fr."+PROFILE, FR.score); }catch(e){}
   const xp = Math.min(50, Math.round(FR.score/20)); if(xp) addXp(xp, "Fret Runner: +"+xp+" XP");
   const seen = {}, miss = FR.miss.filter(n => { const k = n.s+","+n.f; if(seen[k]) return false; return seen[k] = true; }).slice(0,6);
@@ -6329,6 +6344,7 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-frstart]")){ frOpen(); return; }
   const g = e.target.closest("[data-frgo]"); if(g){ if(FR && FR.unsub) FR.unsub(); frStart(g.dataset.frgo); return; }
   if(e.target.closest("[data-frclose]")){ frClose(); return; }
+  const mb = e.target.closest("[data-frmap]"); if(mb && FR){ FR.map = !FR.map; mb.setAttribute("aria-pressed", FR.map); try{ localStorage.setItem("bluesroad.frmap", FR.map ? "1" : "0"); }catch(e2){} return; }
   const k = e.target.closest("[data-frk]"); if(k){ frAnswer(+k.dataset.frk); }
 });
 /* ---------- blok 5: nummer van nu (naast de les) ---------- */
