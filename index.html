@@ -6294,11 +6294,13 @@ function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
   // snaren
   for(let s=0;s<6;s++){ const a = frProj(s, 0), b = frProj(s, 1.4); c.strokeStyle = s<3 ? "#c9a86a" : "#dfe6ee"; c.lineWidth = 3.2 - s*0.4; c.globalAlpha = .85; c.beginPath(); c.moveTo(a.x, a.y+30); c.lineTo(b.x, b.y); c.stroke(); c.globalAlpha = 1;
     c.fillStyle = "#93A9C0"; c.font = "700 14px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.fillText(FR_STR[s], a.x, a.y+48); }
+  // snaar van de noot die je nu moet benoemen licht op
+  { const tg0 = frTarget(); if(tg0){ const a = frProj(tg0.s, 0), b = frProj(tg0.s, 1.4); c.save(); c.shadowColor = "#ffd477"; c.shadowBlur = 16; c.strokeStyle = "rgba(255,212,119,.9)"; c.lineWidth = 5; c.beginPath(); c.moveTo(a.x, a.y+30); c.lineTo(b.x, b.y); c.stroke(); c.restore(); } }
   // de lijn
   const la = frProj(-0.6, 0), lb = frProj(5.6, 0); c.shadowColor = "#D99B26"; c.shadowBlur = 18; c.strokeStyle = "#D99B26"; c.lineWidth = 4; c.beginPath(); c.moveTo(la.x, la.y); c.lineTo(lb.x, lb.y); c.stroke(); c.shadowBlur = 0;
   // noten (ver eerst)
   const tg = frTarget();
-  FR.notes.slice().sort((a,b) => b.z-a.z).forEach(n => { const p = frProj(n.s, Math.max(0,n.z)), r = Math.max(7, 26/p.d * Math.min(1.3, W/420)), al = Math.min(1, (1.25-n.z)*4);
+  FR.notes.slice().sort((a,b) => b.z-a.z).forEach(n => { const p = frProj(n.s, Math.max(0,n.z)), r = Math.max(13, 30/p.d * Math.min(1.3, W/420)), al = Math.min(1, (1.25-n.z)*4);
     c.globalAlpha = al;
     if(n===tg){ c.shadowColor = "#fff"; c.shadowBlur = 22; }
     const g = c.createRadialGradient(p.x - r*0.35, p.y - r*0.4, r*0.1, p.x, p.y, r); g.addColorStop(0, n===tg ? "#fff3cf" : "#f6d38a"); g.addColorStop(0.55, "#D99B26"); g.addColorStop(1, "#7a4f0c");
@@ -6307,7 +6309,10 @@ function frLoop(now){ if(!FR) return; const cv = $("frCv"); if(!cv) return;
     c.fillStyle = "#1a1206"; c.font = "800 "+Math.round(r*0.95)+"px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(n.f, p.x, p.y+1); c.textBaseline = "alphabetic"; c.globalAlpha = 1; });
   // vonken
   FR.parts = FR.parts.filter(q => (q.life -= dt) > 0); FR.parts.forEach(q => { q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 420*dt; c.globalAlpha = Math.min(1, q.life*1.5); c.fillStyle = q.ok ? "#ffd477" : "#ff6b5a"; c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); }); c.globalAlpha = 1;
-  if(FR.combo >= 5){ c.fillStyle = "rgba(217,155,38,.9)"; c.font = "800 22px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.fillText(FR.combo+"x", W/2, H*0.07+10); }
+  if(tg && !FR.over){ const txt = FR_STR[tg.s]+"-snaar · fret "+tg.f, ff = getComputedStyle(document.body).fontFamily; c.font = "800 26px "+ff; const tw = c.measureText(txt).width, bx = W/2 - tw/2 - 18, by = H*0.075;
+    c.fillStyle = "rgba(10,22,40,.88)"; c.strokeStyle = "#D99B26"; c.lineWidth = 2; c.beginPath(); if(c.roundRect) c.roundRect(bx, by, tw+36, 46, 23); else c.rect(bx, by, tw+36, 46); c.fill(); c.stroke();
+    c.fillStyle = "#fff3cf"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(txt, W/2, by+24); c.textBaseline = "alphabetic"; }
+  if(FR.combo >= 5){ c.fillStyle = "rgba(217,155,38,.9)"; c.font = "800 22px "+getComputedStyle(document.body).fontFamily; c.textAlign = "center"; c.fillText(FR.combo+"x combo", W/2, H*0.075+78); }
   c.restore();
   requestAnimationFrame(frLoop);
 }
