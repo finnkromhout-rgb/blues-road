@@ -1498,6 +1498,12 @@ body{word-spacing:.04em}
 .frcard-art i:nth-child(1){left:8px;animation-delay:0s}.frcard-art i:nth-child(2){left:21px;animation-delay:.8s}.frcard-art i:nth-child(3){left:34px;animation-delay:1.6s}
 @keyframes frFly{from{top:-4px;transform:scale(.4)}to{top:52px;transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.frcard-art i{animation:none;top:20px}}
+.frcard{grid-template-columns:auto 1fr}
+.frmodes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frmodes .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;height:auto;padding:10px 12px;white-space:normal}
+.frmodes .btn small,.frshapes .btn small{font-weight:600;font-size:.74rem;color:inherit;opacity:.78}
+.frshapes{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0}
+.frshapes .btn{flex-direction:column;height:auto;padding:10px 6px;display:flex;align-items:center}
 .stepkop{display:flex;align-items:center;gap:10px;margin:18px 0 10px;font-family:var(--serif);font-size:1.2rem;font-weight:700;color:var(--ink)}
 .stepkop span,.vwarm>summary .ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a1206;font:800 .9rem var(--body);flex:none}
 .vwarm.klaar>summary .ic{background:var(--good,#4caf7a);color:#fff}
@@ -6234,15 +6240,18 @@ if(!IS_J) document.addEventListener("click", e => {
 const FR_STR = ["E","A","D","G","B","e"];
 let FR = null;
 function frBest(k){ try{ return +localStorage.getItem("bluesroad.fr."+PROFILE+(k ? ".s"+k : "")) || 0; }catch(e){ return 0; } }
-function frCardHtml(){ const b = frBest();
-  return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">Noten vliegen in 3D over de hals op je af. Benoem de noot (snaar + fret) voordat hij de lijn raakt: klik op de goede knop, of speel hem op je gitaar.</p>'+(b ? '<p class="small" style="margin:6px 0 0">Je record: <b>'+b+'</b></p>' : '')+'</div><button class="btn" type="button" data-frstart>Speel</button></div>'; }
-function frOpen(){
+function frCardHtml(){
+  return '<div class="card frcard"><div class="frcard-art" aria-hidden="true"><i></i><i></i><i></i></div><div><b>Fret Runner</b><p class="small muted" style="margin:4px 0 0">3D-spel: noten vliegen over de hals op je af.</p></div>'+
+    '<div class="frmodes"><button class="btn" type="button" data-frstart="noten"><b>Noten</b><small>Benoem de noot · klikken of gitaar</small></button><button class="btn" type="button" data-frstart="vorm"><b>Vormen</b><small>Speel een pentatonic shape · alleen gitaar</small></button></div></div>'; }
+function frOpen(kind){
   let ov = $("frOv"); if(!ov){ ov = document.createElement("div"); ov.id = "frOv"; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="frstage"><canvas id="frCv"></canvas><div class="frhud"><span id="frScore">0</span><span id="frCombo"></span><span id="frLives"></span><button type="button" class="btn small ghost" data-frmap aria-pressed="true">Kaart</button><button type="button" class="btn small ghost" data-frclose>Stop</button></div>'+
     '<div class="frmsg" id="frMsg"></div></div><div class="frkeys">'+NAMES.map((n,i) => '<button type="button" data-frk="'+i+'">'+n+'</button>').join("")+'</div>'+
-    '<div class="frstart" id="frStart"><h2>Fret Runner</h2><p>Een noot komt over een snaar aanvliegen, het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de hals.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Klikken op de knoppen</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar (microfoon)</button></div><p class="small muted">Klikken werkt stil, zonder microfoon. Je record: '+frBest()+'</p>'+
-    '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3 style="margin:0 0 6px;font-family:var(--serif)">Vormen spelen</h3><p class="small">Alleen met je gitaar. De noten van een A minor pentatonic shape komen op volgorde, omhoog en weer omlaag. Speel ze echt; de microfoon luistert mee.</p><div class="row" style="gap:6px;justify-content:center;flex-wrap:wrap">'+[1,2,3,4,5].map(k => '<button class="btn small'+(k>1?' ghost':'')+'" type="button" data-frshape="'+k+'">Shape '+k+'</button>').join('')+'</div><p class="small muted">Uit je lessen: shape 1, 2, 3, 4 en 5 (Reis, fase 2 en 3).</p></div>';
-  ov.hidden = false; document.body.classList.add("iqopen");
+    '<div class="frstart" id="frStart">'+(kind==="vorm" ?
+      '<h2>Vormen spelen</h2><p>Alleen met je gitaar. De noten van een A minor pentatonic shape komen op volgorde, omhoog en weer omlaag. Speel ze echt: de microfoon luistert mee.</p><div class="frshapes">'+[1,2,3,4,5].map(k => '<button class="btn" type="button" data-frshape="'+k+'">Shape '+k+(frBest(k) ? '<small>record '+frBest(k)+'</small>' : '')+'</button>').join('')+'</div><p class="small muted">Uit je lessen: shape 1, 2, 3, 4 en 5 (Reis, fase 2 en 3).</p>' :
+      '<h2>Noten</h2><p>Een noot komt over een snaar aanvliegen; het getal is de fret. Welke noot is het? Hoe verder je komt, hoe sneller en hoe hoger op de neck.</p><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" type="button" data-frgo="tik">Klikken op de knoppen</button><button class="btn ghost" type="button" data-frgo="mic">Spelen op gitaar (microfoon)</button></div><p class="small muted">Klikken werkt stil, zonder microfoon. Je record: '+frBest()+'</p>')+
+      '<button class="btn small ghost" type="button" data-frclose style="margin-top:10px">Terug</button></div>';
+  ov.hidden = false; ov.classList.toggle("vorm", kind==="vorm"); document.body.classList.add("iqopen");
 }
 // A minor pentatonic, 2 noten per snaar vanaf de k-de noot op de lage E (shape 1 = fret 5); shape 4 en 5 een octaaf lager zodat ze op de neck passen
 function frShape(k){ const pcs = [9,0,2,4,7]; let m = 40+[5,8,10,12,15][k-1]; const up = [];
@@ -6354,7 +6363,7 @@ function frOver(){ FR.over = true; const best = frBest(FR.shape), rec = FR.score
   if(rec) celebrate();
 }
 document.addEventListener("click", e => {
-  if(e.target.closest("[data-frstart]")){ frOpen(); return; }
+  const fs = e.target.closest("[data-frstart]"); if(fs){ frOpen(fs.dataset.frstart); return; }
   const g = e.target.closest("[data-frgo]"); if(g){ if(FR && FR.unsub) FR.unsub(); frStart(g.dataset.frgo, +g.dataset.frsh || 0); return; }
   const sh = e.target.closest("[data-frshape]"); if(sh){ if(FR && FR.unsub) FR.unsub(); frStart("mic", +sh.dataset.frshape); return; }
   if(e.target.closest("[data-frclose]")){ frClose(); return; }
